@@ -709,7 +709,7 @@ if(N.player){
   let lastH='';
   renderPlayer=function(){
     if(PRIV)return;const p=PUBS;
-    if(!p||p.v==='_idle'){N.timer(null);lastH='';N.cover(N.waitHTML({title:'الـhost يجهّز اللعبة',sub:'أول ما تبدأ الجولة بتطلع عندك هنا'}));return}
+    if(!p||p.v==='_idle'){N.timer(null);lastH='';N.cover(N.waitHTML({title:'المضيف يجهّز اللعبة',sub:'أول ما تبدأ الجولة بتطلع عندك هنا'}));return}
     N.cover(null);const v=p.v==='_wait'?'pass':p.v;const el=$('#v-'+v);if(!el)return;
     const key=v+'|'+p.html;if(key!==lastH||S.view!==v){lastH=key;el.innerHTML=p.html;el.setAttribute('data-mirror','');el.removeAttribute('data-npriv');_show(v);
       if(v==='result')setTimeout(()=>{$$('.tl.imp').forEach((t,k)=>setTimeout(()=>{t.classList.add('hit');tone(220,.3,'sawtooth',.2);vib(120);sparks(t,'#ff5f45',20)},k*350))},400);

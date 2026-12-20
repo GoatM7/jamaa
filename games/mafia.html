@@ -1108,7 +1108,7 @@ if(N.host){
 /* ===== شاشاتي الخاصة ===== */
 function privShow(m){
   PRIV={...m,sel:null};N.cover(null);N.timer(null);
-  if(m.ri){N.setPeek('دوري',roleHTML(m.ri));try{localStorage.setItem('jm_role'+N.ns(),JSON.stringify({gs:new URLSearchParams(location.search).get('gs'),ri:m.ri}))}catch(e){}}
+  if(m.ri){try{localStorage.setItem('jm_role'+N.ns(),JSON.stringify({gs:new URLSearchParams(location.search).get('gs'),ri:m.ri}))}catch(e){}}
   document.body.classList.toggle('night',!!m.night);
   const app=$('#app');app.innerHTML=m.html;app.removeAttribute('data-mirror');app.setAttribute('data-npriv','');N.privOn=true;app.scrollTop=0;
   const pre=$('[data-npriv] [data-a="sel"][aria-pressed="true"]');if(pre)PRIV.sel=+pre.dataset.v;
@@ -1117,7 +1117,7 @@ function privShow(m){
 function privWait(t){const app=$('#app');app.innerHTML=`<section class="view">${N.waitHTML({title:t||'تم ✓',sub:'ننتظر الباقين…'})}</section>`;}
 function privDone(){if(PRIV)done[PRIV.rid+'|'+(PRIV.res!=null?'r':'')]=1;N.privOn=false;PRIV=null;if(N.host){render();return}privWait();renderPlayer()}
 N.handlers.flip=b=>{if(!PRIV)return;const fl=$('[data-npriv] .flip');if(!fl||fl.classList.contains('on'))return;fl.classList.add('on');SFX.flip();vib(30);setTimeout(()=>{const rc=$('[data-npriv] .back .rc');if(rc&&PRIV&&PRIV.ri)sparks(rc,PRIV.ri.col,16)},350);const s=$('[data-npriv] [data-a="seen"]');if(s){s.disabled=false;s.className='btn p';s.textContent='شفت دوري، أخفه'}};
-N.handlers.seen=b=>{if(!PRIV)return;SFX.tap();N.act({k:'seen',rid:PRIV.rid});privDone()};
+N.handlers.seen=b=>{if(!PRIV)return;if(PRIV.ri)N.setPeek('دوري',roleHTML(PRIV.ri));SFX.tap();N.act({k:'seen',rid:PRIV.rid});privDone()};
 N.handlers.sel=b=>{if(!PRIV)return;PRIV.sel=+b.dataset.v;SFX.pick();$$('[data-npriv] [data-a="sel"]').forEach(x=>x.setAttribute('aria-pressed',String(+x.dataset.v===PRIV.sel)));const c=$('[data-npriv] [data-a="confirm"]');if(c)c.disabled=false};
 N.handlers.confirm=b=>{if(!PRIV||PRIV.sel==null)return;const det=PRIV.kind==='night'&&$('[data-npriv] [data-a="confirm"]')&&/اكشف/.test(b.textContent);
   N.act({k:'pick',rid:PRIV.rid,v:PRIV.sel});if(PRIV.kind==='vote')SFX.stamp();else SFX.tap();
@@ -1134,7 +1134,7 @@ if(N.player){
   try{const r=JSON.parse(localStorage.getItem('jm_role'+N.ns())||'null');if(r&&r.gs===new URLSearchParams(location.search).get('gs'))N.setPeek('دوري',roleHTML(r.ri))}catch(e){}
   renderPlayer=function(){
     if(PRIV)return;const p=PUBS;
-    if(!p||p.v==='_idle'){N.timer(null);lastH='';document.body.classList.remove('night');N.cover(N.waitHTML({title:'الـhost يجهّز اللعبة',sub:'أول ما تتوزع الأدوار بيطلع دورك هنا'}));return}
+    if(!p||p.v==='_idle'){N.timer(null);lastH='';document.body.classList.remove('night');N.cover(N.waitHTML({title:'المضيف يجهّز اللعبة',sub:'أول ما تتوزع الأدوار بيطلع دورك هنا'}));return}
     N.cover(null);document.body.classList.toggle('night',!!p.night);
     const app=$('#app');if(p.html!==lastH||app.hasAttribute('data-npriv')){lastH=p.html;app.innerHTML=p.html;app.setAttribute('data-mirror','');app.removeAttribute('data-npriv');app.scrollTop=0;requestAnimationFrame(()=>$$('.fl').forEach(x=>x.style.width=x.dataset.w+'%'))}
     N.timer(p.tm||null);

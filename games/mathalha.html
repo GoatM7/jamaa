@@ -881,7 +881,7 @@ if(N.player){
   let lastH='';
   renderPlayer=function(){
     if(PRIV)return;const p=PUBS;
-    if(!p||p.v==='_idle'){N.timer(null);lastH='';N.cover(N.waitHTML({title:'الـhost يجهّز اللعبة',sub:'أول ما يبدأ الدور بيطلع عندك هنا'}));return}
+    if(!p||p.v==='_idle'){N.timer(null);lastH='';N.cover(N.waitHTML({title:'المضيف يجهّز اللعبة',sub:'أول ما يبدأ الدور بيطلع عندك هنا'}));return}
     N.cover(null);const v=p.v==='_wait'?'ready':p.v;const el=$('#v-'+v);if(!el)return;
     const key=v+'|'+p.html;if(key!==lastH||S.view!==v){lastH=key;el.innerHTML=p.html;if(p.c)el.style.setProperty('--c',p.c);el.setAttribute('data-mirror','');el.removeAttribute('data-npriv');_show(v);
       if(v==='win'){confetti();tone(523,.15);tone(659,.15,'sine',.25,.15);tone(784,.35,'sine',.25,.3)}}
