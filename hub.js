@@ -6,6 +6,7 @@ import {firebaseConfig} from './firebase-config.js';
 const AS=(new URLSearchParams(location.search).get('as')||'').replace(/\W/g,'').slice(0,8);
 const app=AS?initializeApp(firebaseConfig,'t_'+AS):initializeApp(firebaseConfig),auth=getAuth(app),db=getDatabase(app);
 const $=s=>document.querySelector(s);
+const digits=s=>String(s||'').replace(/[\u0660-\u0669]/g,d=>d.charCodeAt(0)-0x660).replace(/[\u06F0-\u06F9]/g,d=>d.charCodeAt(0)-0x6F0).replace(/\D/g,'');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const PCOL=['#4b3fd9','#10bfa4','#ff5f45','#8b5cf6','#f59e0b','#0ea5e9','#e2489f','#16a34a','#ef4444','#6366f1','#14b8a6','#a855f7','#d97706','#0891b2','#be185d','#65a30d'];
 const LSK='jamaa_room'+(AS?'_'+AS:'');
@@ -50,7 +51,7 @@ window.__room={
   onAct:f=>{const s={f,seen:{}};actCbs.add(s);gameSubs.add({t:'act',s});setTimeout(()=>replayActs(s),0);return()=>actCbs.delete(s)},
   backToLobby
 };
-window.__hub={home:()=>{if(isHost())confirmBox('ترجعون للغرفة؟','اللعبة تتسكّر عند الكل','إيه، رجعنا',backToLobby);else toast('الـhost هو اللي يرجّع الكل للغرفة')},games:GAMES};
+window.__hub={home:()=>{if(isHost())confirmBox('ترجعون للغرفة؟','اللعبة تتسكّر عند الكل','إيه، رجعنا',backToLobby);else toast('المضيف هو اللي يرجّع الكل للغرفة')},games:GAMES};
 const emit=(t,v)=>gameSubs.forEach(s=>{if(s.t===t)try{s.f(v)}catch(e){console.error(e)}});
 let actsV={};
 function replayActs(s){Object.entries(actsV).forEach(([u,a])=>fireAct(s,u,a))}
@@ -86,7 +87,7 @@ async function createRoom(){
   busy(false);
 }
 async function joinRoom(c,name,silent){
-  c=(c||'').replace(/\D/g,'');name=name||cleanName();
+  c=digits(c);name=name||cleanName();
   if(!silent){if(!name){setErr('اكتب اسمك أول');$('#nm').focus();return false}if(c.length!==4){setErr('الكود 4 أرقام');$('#cd').focus();return false}}
   setErr('');busy(true);
   try{
@@ -105,7 +106,7 @@ async function joinRoom(c,name,silent){
 function enterRoom(){
   unsubs.forEach(f=>f());unsubs=[];
   history.replaceState(null,'',location.pathname+'?r='+code+(AS?'&as='+AS:''));
-  $('#code').textContent=code;pane('s-lobby');markOnline();
+  $('#code').textContent=code;pane('s-lobby');markOnline();keepAwake();
   unsubs.push(onValue(R('meta'),s=>{const m=s.val();const was=meta;meta=m;if(!m){kicked('الغرفة انقفلت');return}onMeta(was)}));
   unsubs.push(onValue(R('members'),s=>{members=s.val()||{};if(code&&uid&&!members[uid]&&meta){kicked('طلعت من الغرفة');return}renderLobby();emit('pl',playerList());checkHost()}));
   unsubs.push(onValue(R('pub'),s=>{pubV=s.val();emit('pub',pubV)}));
@@ -138,19 +139,19 @@ function onMeta(was){
 function renderLobby(){
   if(!meta)return;const pl=Object.entries(members).filter(([u,m])=>m&&m.name).sort((a,b)=>(a[1].j||0)-(b[1].j||0));
   $('#pn').textContent=`(${pl.length})`;
-  $('#pl').innerHTML=pl.map(([u,m])=>`<span class="pc ${m.on===false?'off':''} ${u===uid?'me':''}"><span class="av" style="--k:${PCOL[(m.c||0)%PCOL.length]}">${esc(m.name.charAt(0))}</span>${esc(m.name)}${u===meta.host?`<span class="cr">الـhost${meta.hp===false?' (يدير بس)':''}</span>`:''}${m.on===false?'<span class="wt">غير متصل</span>':''}${isHost()&&u!==uid?`<button class="kx" type="button" data-kick="${u}" aria-label="إخراج ${esc(m.name)}">×</button>`:''}</span>`).join('');
-  $('#waitt').textContent=members[meta.host]?`${members[meta.host].name} يختار اللعبة…`:'الـhost يختار اللعبة…';
+  $('#pl').innerHTML=pl.map(([u,m])=>`<span class="pc ${m.on===false?'off':''} ${u===uid?'me':''}"><span class="av" style="--k:${PCOL[(m.c||0)%PCOL.length]}">${esc(m.name.charAt(0))}</span>${esc(m.name)}${u===meta.host?`<span class="cr">المضيف${meta.hp===false?' (يدير بس)':''}</span>`:''}${m.on===false?'<span class="wt">غير متصل</span>':''}${isHost()&&u!==uid?`<button class="kx" type="button" data-kick="${u}" aria-label="إخراج ${esc(m.name)}">×</button>`:''}</span>`).join('');
+  $('#waitt').textContent=members[meta.host]?`${members[meta.host].name} يختار اللعبة…`:'المضيف يختار اللعبة…';
 }
 let hoT=null;
 function checkHost(){
   clearTimeout(hoT);if(!meta||isHost()){$('#hostoff').hidden=true;return}
   const h=members[meta.host];const off=!h||h.on===false;
   if(!off){$('#hostoff').hidden=true;return}
-  hoT=setTimeout(()=>{const h2=members[meta&&meta.host];if(meta&&!isHost()&&(!h2||h2.on===false))$('#hostoff').hidden=false},6000);
+  hoT=setTimeout(()=>{const h2=members[meta&&meta.host];if(meta&&!isHost()&&(!h2||h2.on===false))$('#hostoff').hidden=false},20000);
 }
 async function claimHost(){
-  try{await update(R('meta'),{host:uid,game:null,gs:(meta.gs||0)+1});await set(R('pub'),null);await set(R('priv'),null);await set(R('act'),null);$('#hostoff').hidden=true;toast('صرت الـhost')}
-  catch(e){console.error(e);toast('ما قدرنا، يمكن الـhost رجع')}
+  try{await update(R('meta'),{host:uid,game:null,gs:(meta.gs||0)+1});await set(R('pub'),null);await set(R('priv'),null);await set(R('act'),null);$('#hostoff').hidden=true;toast('صرت المضيف')}
+  catch(e){console.error(e);toast('ما قدرنا، يمكن المضيف رجع')}
 }
 
 /* اللعبة */
@@ -176,7 +177,7 @@ async function backToLobby(){if(!isHost())return;try{await update(R(),{pub:null,
 /* أحداث */
 $('#mk').addEventListener('click',createRoom);
 $('#jn').addEventListener('click',()=>joinRoom($('#cd').value));
-$('#cd').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,4);setErr('')});
+$('#cd').addEventListener('input',e=>{e.target.value=digits(e.target.value).slice(0,4);setErr('')});
 $('#nm').addEventListener('input',()=>setErr(''));
 $('#cd').addEventListener('keydown',e=>{if(e.key==='Enter')joinRoom($('#cd').value)});
 $('#nm').addEventListener('keydown',e=>{if(e.key==='Enter'){if(($('#cd').value||'').length===4)joinRoom($('#cd').value);else $('#nm').blur()}});
@@ -187,7 +188,13 @@ $('#list').addEventListener('click',e=>{const c=e.target.closest('.gc');if(!c)re
 const link=()=>location.origin+location.pathname+'?r='+code;
 $('#share').addEventListener('click',async()=>{const t=`تعال العب معنا في جمعة 🎉\nالكود: ${code}`;try{if(navigator.share){await navigator.share({title:'جمعة',text:t,url:link()});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(t+'\n'+link());toast('نسخت الرابط، الصقه للربع')}catch(e){prompt('انسخ الرابط:',link())}});
 $('#copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(code);toast('نسخت الكود '+code)}catch(e){toast('الكود: '+code)}});
-$('#claim').addEventListener('click',claimHost);
+$('#claim').addEventListener('click',()=>confirmBox('تصير أنت المضيف؟','اللعبة الحالية بتوقف وترجعون للغرفة','إيه، أصير المضيف',claimHost));
+
+/* إبقاء الشاشة شغّالة داخل الغرفة */
+let wl=null;
+async function keepAwake(){try{if(!code||!('wakeLock' in navigator)||document.visibilityState!=='visible'||wl)return;wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}catch(e){wl=null}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){keepAwake();if(code&&uid&&members[uid])markOnline()}});
+document.addEventListener('click',keepAwake,{passive:true});
 
 /* بداية */
 (async()=>{
