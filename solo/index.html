@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>جمعة</title>
+<meta name="claude:search" content="تطبيق 18 لعبة جماعية على جوال واحد للجمعات: مثّلها، برا السالفة، شفرة، المافيا، تحداني، الكلمة الممنوعة، كاهوت، قدّرها، رتّبها، جاوب عنه، انسجام الفريق، التلميحات، الحروف المبعثرة، وش اللي تغيّر، كلمة وحدة، مزاد الكلمات، لمّح باللون، وعدّوا للعشرين. واجهة فاتحة ملوّنة، وكل لعبة لها بطاقة بتصميمها الخاص. يشبه ألعاب الحفلات وألعاب الكلمات مثل Charades و Spyfall و Password و Mafia.">
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marhey:wght@600;700&family=Lalezar&family=Lemonada:wght@700&family=Changa:wght@800&family=Readex+Pro:wght@400;500;600&family=El+Messiri:wght@700&family=Rakkas&family=Kufam:wght@900&family=Baloo+Bhaijaan+2:wght@800&family=Reem+Kufi:wght@700&family=Alexandria:wght@900&family=Playpen+Sans+Arabic:wght@800&family=Aref+Ruqaa:wght@700&family=Handjet:wght@900&family=Cairo:wght@900&family=Katibeh&family=Mada:wght@900&family=Noto+Kufi+Arabic:wght@900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#ffffff;--ink:#1d1630;--mut:#6b6280;--pink:#ff4d6d;--ind:#4b3fd9;--lime:#c6f432;--sun:#ffc93c;--ol:3px solid var(--ink)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.5 "Readex Pro",system-ui,sans-serif}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#hub{position:fixed;inset:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));transition:opacity .25s}
+#hub.off{opacity:0;pointer-events:none}
+.conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.conf i{position:absolute;top:-20px;width:10px;height:14px;border-radius:3px;opacity:.55;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.head{position:relative;z-index:1;text-align:center;padding:clamp(2px,1.2vh,16px) 0 clamp(8px,1.8vh,18px);width:100%;max-width:520px;margin:0 auto}
+.deck{position:relative;height:clamp(44px,8vh,82px);width:clamp(100px,28vw,140px);margin:0 auto clamp(2px,.8vh,8px)}
+.deck span{position:absolute;inset:0 22%;border:var(--ol);border-radius:14px;box-shadow:0 4px 0 var(--ink);transform-origin:50% 120%;animation:fan 4.5s ease-in-out infinite}
+.deck span:nth-child(1){background:var(--pink);--r:-18deg}
+.deck span:nth-child(2){background:var(--ind);--r:0deg;animation-delay:.15s}
+.deck span:nth-child(3){background:var(--lime);--r:18deg;animation-delay:.3s}
+.deck span::after{content:"";position:absolute;inset:22% 26%;border:2.5px dashed rgba(255,255,255,.75);border-radius:50%}
+.deck span:nth-child(3)::after{border-color:rgba(29,22,48,.45)}
+@keyframes fan{0%,100%{transform:rotate(var(--r))}50%{transform:rotate(calc(var(--r)*1.35)) translateY(-4px)}}
+h1{margin:0;font:700 clamp(36px,7vh,62px)/1.05 "Marhey",sans-serif;letter-spacing:0;color:var(--ink);text-shadow:3px 3px 0 var(--sun)}
+h1{animation:hop .7s .1s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes hop{from{transform:translateY(18px) scale(.6);opacity:0}}
+.sub{margin:6px 0 0;color:var(--mut);font-weight:500;font-size:clamp(14px,2vh,16px)}
+</style>
+<div id="hub">
+<div class="conf" id="conf" aria-hidden="true"></div>
+<header class="head">
+  <div class="deck" aria-hidden="true"><span></span><span></span><span></span></div>
+  <h1 id="logo" aria-label="جمعة">جمعة</h1>
+  <p class="sub">وش نلعب اليوم؟ <span style="opacity:.75">• جوال واحد</span></p>
+  <a href="../index.html" style="display:inline-block;margin-top:8px;background:#fff;color:#141026;border:2.5px solid #141026;border-radius:999px;padding:4px 12px;font:700 13px/1.6 sans-serif;text-decoration:none;box-shadow:2px 2px 0 #141026">🌐 العب أونلاين بغرفة</a>
+</header>
+
+<style>
+.list{position:relative;z-index:1;display:grid;gap:clamp(10px,1.8vh,18px);width:100%;max-width:520px;margin:0 auto;flex:1;grid-auto-rows:minmax(min-content,1fr);max-height:760px;padding-bottom:6px}
+.gc{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:clamp(100px,19vh,172px);padding:clamp(10px,1.6vh,16px) 14px;text-align:start;overflow:hidden;transition:transform .18s cubic-bezier(.3,1.5,.5,1);animation:rise .55s cubic-bezier(.3,1.4,.5,1) both}
+.gc:active{transform:scale(.97)}
+.gc:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+@keyframes rise{from{transform:translateY(30px);opacity:0}}
+.gc .tx{flex:1;display:grid;gap:4px;position:relative;z-index:1}
+.gc h2{margin:0;font-size:clamp(26px,4.4vh,40px);line-height:1.1;white-space:nowrap}
+.gc p{margin:0;font-size:clamp(13px,1.8vh,16px);line-height:1.35}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px}
+.chips span{font-size:12.5px;font-weight:600;padding:1px 9px;border-radius:999px}
+.gc .art{width:30%;max-width:140px;flex:none;position:relative;z-index:1}
+.gc .art svg{display:block;width:100%;height:auto}
+.go{position:absolute;inset-inline-start:auto;bottom:10px;left:12px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;z-index:2}
+
+/* مثّلها */
+.m{background:#fff;border:var(--ol);border-radius:22px;box-shadow:0 6px 0 var(--ink)}
+.m::before{content:"";position:absolute;inset:-40%;background:repeating-conic-gradient(from 0deg at 20% 50%,#fff3f5 0 8deg,#fff 8deg 16deg);z-index:0}
+.m h2{font-family:"Lalezar",sans-serif;font-weight:400;color:var(--ink);-webkit-text-stroke:0;text-shadow:2px 2px 0 #ffd84d}
+.m p{color:#5b4f6e;font-weight:500}
+.m .chips span{background:#fff;border:2px solid var(--ink);color:var(--ink)}
+.m .go{background:#ff4d6d;color:#fff;border:2.5px solid var(--ink)}
+.bal{animation:bob 3s ease-in-out infinite;transform-origin:50% 100%}
+.bal:nth-child(2){animation-delay:.5s}.bal:nth-child(3){animation-delay:1s}
+@keyframes bob{50%{transform:translateY(-6px) rotate(3deg)}}
+
+/* برا السالفة */
+.b{background:linear-gradient(150deg,#5a4ff0,#2f25a8);border-radius:24px;box-shadow:0 22px 40px -22px rgba(47,37,168,.8),0 2px 0 rgba(255,255,255,.25) inset;color:#fff}
+.b::before{content:"";position:absolute;top:0;right:18px;width:96px;height:12px;background:rgba(255,255,255,.18);border-radius:0 0 10px 10px}
+.b::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 18% 30%,rgba(255,255,255,.18),transparent 45%);z-index:0}
+.b h2{font-family:"Lemonada",sans-serif;font-weight:700;font-size:clamp(21px,3.7vh,32px)}
+.b p{color:#dcd9ff}
+.b .chips span{background:rgba(255,255,255,.16);color:#fff}
+.b .go{background:#ffb020;color:#1b1f4a}
+.lens{animation:scan 4s ease-in-out infinite}
+@keyframes scan{50%{transform:translate(-8px,4px) rotate(-8deg)}}
+
+/* شفرة */
+.s{background:#f2faf5;border:2.5px solid #111827;border-radius:14px;box-shadow:6px 6px 0 #111827;background-image:linear-gradient(#dcefe3 1px,transparent 1px),linear-gradient(90deg,#dcefe3 1px,transparent 1px);background-size:18px 18px}
+.s h2{font-family:"Changa",sans-serif;font-weight:800;color:#111827}
+.s h2 em{font-style:normal;background:#c6f432;padding:0 8px;border:2.5px solid #111827;border-radius:8px;box-shadow:3px 3px 0 #111827;display:inline-block;transform:rotate(-2deg)}
+.s p{color:#3b4454;font-weight:500}
+.s .chips span{background:#fff;border:2px solid #111827;border-radius:8px;color:#111827}
+.s .go{background:#c6f432;color:#111827;border:2.5px solid #111827;border-radius:10px}
+.dial{animation:spin 6s cubic-bezier(.6,0,.3,1) infinite;transform-origin:60px 78px}
+@keyframes spin{0%,20%{transform:rotate(0)}35%,55%{transform:rotate(120deg)}70%,100%{transform:rotate(-60deg)}}
+.shk{animation:shk 6s ease-in-out infinite;transform-origin:60px 40px}
+@keyframes shk{0%,80%,100%{transform:none}86%{transform:translateY(-8px)}}
+
+ /* المافيا */
+.f{background:#fff;border-radius:20px;box-shadow:0 0 0 2.5px #1d1a22 inset,0 6px 0 #d0213f;background-image:radial-gradient(circle at 85% 50%,#ffe3e8 0,transparent 55%),repeating-linear-gradient(135deg,#fff 0 14px,#fff7f8 14px 28px)}
+.f::after{content:"";position:absolute;top:0;bottom:0;right:0;width:9px;background:#d0213f}
+.f h2{font-family:"El Messiri",sans-serif;font-weight:700;color:#1d1a22}
+.f h2 span{color:#d0213f}
+.f p{color:#5a5262;font-weight:500}
+.f .chips span{background:#1d1a22;color:#fff}
+.f .go{background:#d0213f;color:#fff}
+.f .art{width:26%;max-width:120px}
+.f .art svg{animation:sneak 4s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes sneak{0%,60%,100%{transform:none}70%{transform:translateX(-6px) rotate(-4deg)}85%{transform:translateX(4px) rotate(3deg)}}
+.f .blink{animation:fblink 4s infinite;transform-origin:80px 78px;transform-box:view-box}
+@keyframes fblink{0%,94%,100%{transform:none}96%{transform:scaleY(.1)}}
+/* كل الألعاب تحت بعض */
+.list{grid-auto-rows:auto!important;max-height:none!important;flex:none!important;padding-bottom:18px}
+.gc{min-height:clamp(112px,16vh,150px)!important;padding-block:12px!important;animation-delay:0s}
+.gc .art{width:27%;max-width:118px}
+.gc h2{font-size:clamp(25px,4vh,38px)}
+.gc p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#hub{overflow-y:auto}
+.th{background:linear-gradient(150deg,#4a3ff0,#2a20a8);border:var(--ol);border-radius:22px;box-shadow:0 6px 0 var(--ink);color:#fff}.th::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 20%,rgba(255,201,60,.35),transparent 40%);z-index:0}.th h2{font-family:"Rakkas",serif;font-weight:400;color:#ffc93c;text-shadow:3px 3px 0 #1a1446}.th p{color:#e2deff}.th .chips span{background:rgba(255,255,255,.16);color:#fff}
+.tb{background:#fff6e6;border:var(--ol);border-radius:18px;box-shadow:5px 5px 0 var(--ink)}.tb::before{content:"";position:absolute;inset:0 0 auto 0;height:8px;background:#ff3b4e}.tb h2{font-family:"Kufam",sans-serif;font-weight:900;color:#ff3b4e;text-shadow:2px 2px 0 #ffd23f;font-size:clamp(23px,3.8vh,34px)}.tb p{color:#6b4a4e;font-weight:500}.tb .chips span{background:#fff;border:2px solid var(--ink)}
+.kh{background:#6c2bd9;border:var(--ol);border-radius:22px;box-shadow:0 6px 0 var(--ink);color:#fff}.kh::before{content:"⚡";position:absolute;left:-10px;top:-30px;font-size:120px;opacity:.18;z-index:0;transform:rotate(-15deg)}.kh h2{font-family:"Baloo Bhaijaan 2",sans-serif;font-weight:800;color:#fff;text-shadow:3px 3px 0 #22104a}.kh p{color:#eadcff}.kh .chips span{background:#ffd23f;color:#22104a}
+.qd{background:#fff4e3;border:var(--ol);border-radius:22px;box-shadow:0 6px 0 var(--ink)}.qd::before{content:"";position:absolute;width:220px;height:220px;left:-90px;bottom:-110px;border-radius:50%;background:repeating-radial-gradient(circle,#ffe0b3 0 14px,#fff4e3 14px 28px);z-index:0}.qd h2{font-family:"Reem Kufi",sans-serif;font-weight:700;color:#ff7a00;text-shadow:2px 2px 0 #2b1a05}.qd p{color:#7d6448;font-weight:500}.qd .chips span{background:#2ec4b6;color:#fff}
+.rt{background:#0ca678;border:var(--ol);border-radius:16px;box-shadow:6px 6px 0 var(--ink);color:#fff}.rt h2{font-family:"Alexandria",sans-serif;font-weight:900;color:#fff;text-shadow:3px 3px 0 #0b2a1c}.rt p{color:#dcfbeb}.rt .chips span{background:#ffd43b;color:#0b2a1c;border-radius:8px}
+.jw{background:#fff0f6;border:var(--ol);border-radius:26px;box-shadow:0 6px 0 var(--ink)}.jw::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 10% 90%,#ffdeeb,transparent 45%);z-index:0}.jw h2{font-family:"Marhey",sans-serif;font-weight:700;color:#e64980;text-shadow:2px 2px 0 #3a0d22}.jw p{color:#86536b;font-weight:500}.jw .chips span{background:#fff;border:2px solid #e64980;color:#3a0d22}
+.in{background:linear-gradient(160deg,#7c56f0,#5b34d1);border:var(--ol);border-radius:22px;box-shadow:0 6px 0 var(--ink);color:#fff}.in h2{font-family:"Playpen Sans Arabic",sans-serif;font-weight:800;color:#fff;text-shadow:3px 3px 0 #1f1147;font-size:clamp(22px,3.6vh,32px)}.in p{color:#e5dbff}.in .chips span{background:#63e6be;color:#1f1147}
+.hn{background:#fff8e1;border:var(--ol);border-radius:22px;box-shadow:0 6px 0 var(--ink)}.hn::before{content:"";position:absolute;width:160px;height:160px;left:-50px;top:-60px;border-radius:50%;background:radial-gradient(circle,#ffe8a3,transparent 70%);z-index:0}.hn h2{font-family:"Aref Ruqaa",serif;font-weight:700;color:#2d1e00;text-shadow:3px 3px 0 #f59f00}.hn p{color:#7a6640;font-weight:500}.hn .chips span{background:#1f2937;color:#ffd43b}
+.hr{background:#d6336c;border:var(--ol);border-radius:20px;box-shadow:0 6px 0 var(--ink);color:#fff}.hr::before{content:"ب ع ث ر";position:absolute;left:-6px;bottom:-14px;font:48px "Lalezar";color:rgba(255,255,255,.13);letter-spacing:6px;z-index:0}.hr h2{font-family:"Lalezar",sans-serif;font-weight:400;color:#ffe066;text-shadow:3px 3px 0 #33081a;font-size:clamp(24px,3.9vh,36px)}.hr p{color:#ffe3ee}.hr .chips span{background:rgba(255,255,255,.2);color:#fff}
+.tg{background:#eaf4ff;border:var(--ol);border-radius:18px;box-shadow:5px 5px 0 var(--ink);background-image:linear-gradient(#d0e8ff 2px,transparent 2px),linear-gradient(90deg,#d0e8ff 2px,transparent 2px);background-size:22px 22px}.tg h2{font-family:"Handjet",sans-serif;font-weight:900;color:#1c7ed6;text-shadow:3px 3px 0 #ffd43b;font-size:clamp(30px,5vh,44px)}.tg p{color:#50698a;font-weight:500}.tg .chips span{background:#1c7ed6;color:#fff;border-radius:6px}
+.kl{background:#12b886;border:var(--ol);border-radius:22px;box-shadow:0 6px 0 var(--ink);color:#fff}.kl::before{content:"";position:absolute;width:140px;height:40px;left:-20px;top:22px;background:#ff922b;border:2.5px solid var(--ink);border-radius:10px;transform:rotate(-12deg);opacity:.5;z-index:0}.kl h2{font-family:"Cairo",sans-serif;font-weight:900;color:#fff;text-shadow:3px 3px 0 #06261c}.kl p{color:#d3fbec}.kl .chips span{background:#06261c;color:#fff}
+.mz{background:#fff4e6;border:var(--ol);border-radius:14px;box-shadow:6px 6px 0 #e8590c,6px 6px 0 2.5px var(--ink)}.mz h2{font-family:"Katibeh",serif;font-weight:400;color:#e8590c;text-shadow:2px 2px 0 #2b1200;font-size:clamp(32px,5.2vh,46px)}.mz p{color:#7c5a3c;font-weight:500}.mz .chips span{background:#2b1200;color:#ffd43b}
+.lw{background:#fff;border:var(--ol);border-radius:22px;box-shadow:0 6px 0 var(--ink)}.lw::before{content:"";position:absolute;inset:auto 0 0 0;height:10px;background:linear-gradient(90deg,#e03131,#f59f00,#37b24d,#1c7ed6,#9c36b5);z-index:0}.lw h2{font-family:"Mada",sans-serif;font-weight:900;background:linear-gradient(90deg,#e03131,#f59f00,#37b24d,#1c7ed6,#9c36b5);-webkit-background-clip:text;background-clip:text;color:transparent}.lw p{color:#74527d;font-weight:500}.lw .chips span{background:#f3d9fa;color:#2a0b33}
+.ad{background:#2b8a3e;border:var(--ol);border-radius:22px;box-shadow:0 6px 0 var(--ink);color:#fff}.ad::before{content:"20";position:absolute;left:8px;top:-18px;font:900 90px "Noto Kufi Arabic",sans-serif;color:rgba(255,255,255,.1);z-index:0}.ad h2{font-family:"Noto Kufi Arabic",sans-serif;font-weight:900;color:#ffd43b;text-shadow:3px 3px 0 #0b2912;font-size:clamp(22px,3.6vh,32px)}.ad p{color:#d3f9d8}.ad .chips span{background:rgba(255,255,255,.18);color:#fff}
+.foot{position:relative;z-index:1;text-align:center;color:var(--mut);font-size:13px;margin-top:clamp(10px,2vh,18px)}
+</style>
+<main class="list" id="list"></main>
+</div>
+
+<style>
+#stage{position:fixed;inset:0;z-index:5;background:#fff;display:none}
+#stage.on{display:block}
+#stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:transparent}
+#wipe{position:fixed;inset:0;z-index:9;pointer-events:none;clip-path:circle(0 at 50% 50%);display:grid;place-items:center}
+#wipe.go{transition:clip-path .5s cubic-bezier(.7,0,.3,1)}
+#wipe b{font-size:42px;opacity:0;transition:opacity .2s .25s}
+#wipe.go b{opacity:1}
+#wipe.out{transition:opacity .3s;opacity:0}
+</style>
+<div id="stage"><iframe id="frame" title="اللعبة" allow="autoplay; fullscreen"></iframe></div>
+<div id="wipe" aria-hidden="true"><b id="wipeT"></b></div>
+
+<script>
+{
+/* لإضافة لعبة جديدة: حط ملفها في games/ وأضف سطر هنا مع رسمتها */
+const ART={
+m:`<svg viewBox="0 0 140 130" aria-hidden="true"><g stroke="#1d1630" stroke-width="3"><path d="M44 74 Q40 98 56 124 M74 66 Q78 96 66 124 M104 76 Q100 100 84 124" fill="none" stroke-width="2"/><g class="bal"><ellipse cx="42" cy="48" rx="24" ry="29" fill="#ff4d6d"/><ellipse cx="34" cy="38" rx="6" ry="9" fill="#fff" opacity=".6" stroke="none"/></g><g class="bal"><ellipse cx="74" cy="38" rx="25" ry="30" fill="#3bb8ff"/><ellipse cx="66" cy="28" rx="6" ry="9" fill="#fff" opacity=".6" stroke="none"/></g><g class="bal"><ellipse cx="106" cy="50" rx="23" ry="28" fill="#7b5cff"/><ellipse cx="98" cy="40" rx="5" ry="8" fill="#fff" opacity=".6" stroke="none"/></g></g></svg>`,
+b:`<svg viewBox="0 0 140 130" aria-hidden="true"><path d="M30 56 Q70 30 110 56 L104 64 Q70 46 36 64Z" fill="#1b1f4a"/><path d="M44 40 Q70 8 96 40 L96 52 Q70 44 44 52Z" fill="#1b1f4a"/><rect x="44" y="44" width="52" height="7" fill="#ffb020"/><ellipse cx="70" cy="86" rx="26" ry="28" fill="#ffe2c4"/><rect x="50" y="80" width="40" height="10" rx="5" fill="#1b1f4a"/><path d="M62 104 Q70 108 78 104" stroke="#1b1f4a" stroke-width="3" fill="none" stroke-linecap="round"/><g class="lens"><circle cx="108" cy="92" r="17" fill="rgba(255,255,255,.25)" stroke="#fff" stroke-width="5"/><path d="M96 104 L82 120" stroke="#ffb020" stroke-width="7" stroke-linecap="round"/></g></svg>`,
+s:`<svg viewBox="0 0 120 120" aria-hidden="true"><g class="shk"><path d="M36 54V38a24 24 0 0 1 48 0v16" fill="none" stroke="#111827" stroke-width="9" stroke-linecap="round"/></g><rect x="18" y="50" width="84" height="60" rx="12" fill="#c6f432" stroke="#111827" stroke-width="4"/><g class="dial"><circle cx="60" cy="78" r="18" fill="#fff" stroke="#111827" stroke-width="3.5"/><path d="M60 62v8M60 86v8M44 78h8M68 78h8" stroke="#111827" stroke-width="3" stroke-linecap="round"/><circle cx="60" cy="78" r="4" fill="#ff6a2c" stroke="#111827" stroke-width="2"/></g></svg>`
+};
+ART.f=`<svg  viewBox="0 0 160 172" aria-hidden="true"><defs><pattern id="shm" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#fff"/><rect width="4.5" height="4.5" fill="#d0213f"/><rect x="4.5" y="4.5" width="4.5" height="4.5" fill="#e9505f" opacity=".55"/></pattern></defs><ellipse cx="80" cy="170" rx="56" ry="4" fill="#1d1a22" opacity=".08"/><path d="M20 172c3-36 26-56 60-56s57 20 60 56z" fill="#2c2240"/><path d="M66 118l14 34 14-34z" fill="#fff"/><path d="M76 126l4 34 4-34-4-5z" fill="#d0213f"/><path d="M58 120l22 40-8-40zM102 120l-22 40 8-40z" fill="#3a2f54"/>
+<circle cx="44" cy="80" r="7" fill="#f5c9ab"/><circle cx="116" cy="80" r="7" fill="#f5c9ab"/><circle cx="80" cy="76" r="37" fill="#ffdcc2"/><path d="M58 66q10-6 18 0M84 66q10-6 18 0" stroke="#1d1a22" stroke-width="5" fill="none" stroke-linecap="round" transform="rotate(0)"/>
+<g class="blink"><ellipse cx="67" cy="78" rx="5" ry="3.6" fill="#1d1a22"/><ellipse cx="93" cy="78" rx="5" ry="3.6" fill="#1d1a22"/></g>
+<path d="M60 96c8-6 14-6 20-1 6-5 12-5 20 1-3 8-12 8-20 4-8 4-17 4-20-4z" fill="#1d1a22"/><path d="M72 106q8 4 16 0" stroke="#1d1a22" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M22 50c16 9 100 9 116 0-5 9-24 15-58 15S27 59 22 50z" fill="#2c2240"/><path d="M42 52l7-30c2-9 11-12 18-7l13 8 13-8c7-5 16-2 18 7l7 30c-24 6-52 6-76 0z" fill="#3a2f54"/><path d="M44 44c24 5 48 5 72 0l2 8c-25 6-51 6-76 0z" fill="#d0213f"/></svg>`;
+Object.assign(ART,{"th": "<svg viewBox=\"0 0 240 220\"><g transform=\"rotate(-6 120 120)\"><rect x=\"20\" y=\"118\" width=\"60\" height=\"40\" rx=\"8\" fill=\"#3b2fd9\" stroke=\"#1a1446\" stroke-width=\"5\"/><rect x=\"160\" y=\"118\" width=\"60\" height=\"40\" rx=\"8\" fill=\"#5a4ff0\" stroke=\"#1a1446\" stroke-width=\"5\"/><text x=\"50\" y=\"146\" text-anchor=\"middle\" font-size=\"20\" fill=\"#fff\" font-family=\"Rakkas,Arial\">400</text><text x=\"190\" y=\"146\" text-anchor=\"middle\" font-size=\"20\" fill=\"#fff\" font-family=\"Rakkas,Arial\">600</text></g><path d=\"M78 40h84v34c0 32-18 54-42 54S78 106 78 74z\" fill=\"#ffc93c\" stroke=\"#1a1446\" stroke-width=\"6\" stroke-linejoin=\"round\"/><path d=\"M78 50H58c0 26 12 40 26 42M162 50h20c0 26-12 40-26 42\" fill=\"none\" stroke=\"#1a1446\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M108 128h24v28h-24z\" fill=\"#ffc93c\" stroke=\"#1a1446\" stroke-width=\"6\"/><rect x=\"84\" y=\"156\" width=\"72\" height=\"26\" rx=\"6\" fill=\"#3b2fd9\" stroke=\"#1a1446\" stroke-width=\"6\"/><path d=\"M120 58l7 14 15 2-11 10 3 15-14-8-14 8 3-15-11-10 15-2z\" fill=\"#fff\" stroke=\"#1a1446\" stroke-width=\"4\" stroke-linejoin=\"round\"/><circle cx=\"40\" cy=\"44\" r=\"6\" fill=\"#ff4d6d\"/><circle cx=\"204\" cy=\"40\" r=\"8\" fill=\"#10bfa4\" stroke=\"#1a1446\" stroke-width=\"3\"/><path d=\"M200 86l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z\" fill=\"#ffc93c\" stroke=\"#1a1446\" stroke-width=\"3\"/></svg>", "tb": "<svg viewBox=\"0 0 240 220\"><g transform=\"rotate(-8 120 110)\"><rect x=\"46\" y=\"30\" width=\"130\" height=\"170\" rx=\"18\" fill=\"#fff\" stroke=\"#2a1215\" stroke-width=\"6\"/><rect x=\"46\" y=\"30\" width=\"130\" height=\"54\" rx=\"18\" fill=\"#ff3b4e\" stroke=\"#2a1215\" stroke-width=\"6\"/><rect x=\"66\" y=\"100\" width=\"90\" height=\"12\" rx=\"6\" fill=\"#ffd9a8\"/><rect x=\"66\" y=\"124\" width=\"70\" height=\"12\" rx=\"6\" fill=\"#ffd9a8\"/><rect x=\"66\" y=\"148\" width=\"82\" height=\"12\" rx=\"6\" fill=\"#ffd9a8\"/><rect x=\"66\" y=\"172\" width=\"60\" height=\"12\" rx=\"6\" fill=\"#ffd9a8\"/><text x=\"111\" y=\"68\" text-anchor=\"middle\" font-size=\"26\" font-weight=\"900\" fill=\"#fff\" font-family=\"Kufam,Arial\">؟؟؟</text></g><g transform=\"translate(150 118)\"><circle r=\"54\" fill=\"#ffd23f\" stroke=\"#2a1215\" stroke-width=\"6\"/><circle r=\"36\" fill=\"#fff\" stroke=\"#ff3b4e\" stroke-width=\"11\"/><path d=\"M-25 25L25-25\" stroke=\"#ff3b4e\" stroke-width=\"11\" stroke-linecap=\"round\"/></g><path d=\"M28 40c-10 6-14 18-8 28\" stroke=\"#2a1215\" stroke-width=\"5\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M14 30c-14 10-18 30-8 44\" stroke=\"#2a1215\" stroke-width=\"5\" fill=\"none\" stroke-linecap=\"round\" opacity=\".5\"/></svg>", "kh": "<svg viewBox=\"0 0 240 220\"><g stroke=\"#22104a\" stroke-width=\"6\" stroke-linejoin=\"round\"><rect x=\"18\" y=\"122\" width=\"96\" height=\"40\" rx=\"12\" fill=\"#fff\"/><rect x=\"126\" y=\"122\" width=\"96\" height=\"40\" rx=\"12\" fill=\"#fff\"/><rect x=\"18\" y=\"170\" width=\"96\" height=\"40\" rx=\"12\" fill=\"#fff\"/><rect x=\"126\" y=\"170\" width=\"96\" height=\"40\" rx=\"12\" fill=\"#ffd23f\"/><circle cx=\"114\" cy=\"68\" r=\"58\" fill=\"#6c2bd9\"/></g><path d=\"M126 18l-38 58h26l-10 44 40-62h-27z\" fill=\"#ffd23f\" stroke=\"#22104a\" stroke-width=\"6\" stroke-linejoin=\"round\"/><g font-family=\"Baloo Bhaijaan 2,Arial\" font-weight=\"800\" font-size=\"22\" fill=\"#22104a\" text-anchor=\"middle\"><text x=\"96\" y=\"149\">أ</text><text x=\"204\" y=\"149\">ب</text><text x=\"96\" y=\"197\">ج</text><text x=\"204\" y=\"197\">د</text></g><g stroke=\"#22104a\" stroke-width=\"5\" stroke-linecap=\"round\"><path d=\"M28 40l14 8M30 76h16M196 40l-14 8M196 76h-16\"/></g></svg>", "qd": "<svg viewBox=\"0 0 240 220\"><circle cx=\"112\" cy=\"116\" r=\"84\" fill=\"#fff\" stroke=\"#2b1a05\" stroke-width=\"6\"/><circle cx=\"112\" cy=\"116\" r=\"62\" fill=\"#ff7a00\" stroke=\"#2b1a05\" stroke-width=\"5\"/><circle cx=\"112\" cy=\"116\" r=\"40\" fill=\"#fff\" stroke=\"#2b1a05\" stroke-width=\"5\"/><circle cx=\"112\" cy=\"116\" r=\"18\" fill=\"#2ec4b6\" stroke=\"#2b1a05\" stroke-width=\"5\"/><path d=\"M118 110l74-62\" stroke=\"#2b1a05\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M188 40l20-6-8 20-14 4z\" fill=\"#2ec4b6\" stroke=\"#2b1a05\" stroke-width=\"5\" stroke-linejoin=\"round\"/><g font-family=\"Arial\" font-weight=\"800\" fill=\"#2b1a05\"><text x=\"18\" y=\"40\" font-size=\"26\">۱۲</text><text x=\"186\" y=\"196\" font-size=\"22\">۹۹؟</text></g></svg>", "rt": "<svg viewBox=\"0 0 240 220\"><g stroke=\"#0b2a1c\" stroke-width=\"6\" stroke-linejoin=\"round\"><rect x=\"24\" y=\"150\" width=\"46\" height=\"46\" rx=\"8\" fill=\"#ffd43b\"/><rect x=\"76\" y=\"112\" width=\"46\" height=\"84\" rx=\"8\" fill=\"#0ca678\"/><rect x=\"128\" y=\"74\" width=\"46\" height=\"122\" rx=\"8\" fill=\"#7048e8\"/><rect x=\"180\" y=\"36\" width=\"46\" height=\"160\" rx=\"8\" fill=\"#f76707\"/></g><g font-family=\"Arial\" font-weight=\"900\" font-size=\"28\" fill=\"#fff\" text-anchor=\"middle\"><text x=\"47\" y=\"184\" fill=\"#0b2a1c\">1</text><text x=\"99\" y=\"146\">2</text><text x=\"151\" y=\"108\">3</text><text x=\"203\" y=\"70\">4</text></g><path d=\"M30 120c20-50 70-90 130-100\" fill=\"none\" stroke=\"#0b2a1c\" stroke-width=\"5\" stroke-dasharray=\"2 12\" stroke-linecap=\"round\"/><path d=\"M150 12l16 8-12 14\" fill=\"none\" stroke=\"#0b2a1c\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "jw": "<svg viewBox=\"0 0 240 220\"><ellipse cx=\"120\" cy=\"104\" rx=\"70\" ry=\"86\" fill=\"#fff\" stroke=\"#3a0d22\" stroke-width=\"6\"/><ellipse cx=\"120\" cy=\"104\" rx=\"54\" ry=\"70\" fill=\"#ffdeeb\" stroke=\"#3a0d22\" stroke-width=\"4\"/><circle cx=\"120\" cy=\"92\" r=\"26\" fill=\"#e64980\" stroke=\"#3a0d22\" stroke-width=\"5\"/><path d=\"M80 160c6-24 22-34 40-34s34 10 40 34\" fill=\"#e64980\" stroke=\"#3a0d22\" stroke-width=\"5\"/><path d=\"M96 40c8-6 18-8 26-6\" stroke=\"#fff\" stroke-width=\"6\" stroke-linecap=\"round\" fill=\"none\"/><rect x=\"104\" y=\"188\" width=\"32\" height=\"24\" rx=\"4\" fill=\"#3a0d22\"/><g font-family=\"Arial\" font-weight=\"900\" fill=\"#3a0d22\"><text x=\"18\" y=\"70\" font-size=\"40\">؟</text><text x=\"196\" y=\"150\" font-size=\"34\">؟</text></g><circle cx=\"206\" cy=\"52\" r=\"14\" fill=\"#ffd43b\" stroke=\"#3a0d22\" stroke-width=\"4\"/></svg>", "in": "<svg viewBox=\"0 0 240 220\"><g stroke=\"#1f1147\" stroke-width=\"6\" stroke-linejoin=\"round\"><path d=\"M28 60h86a14 14 0 0 1 14 14v40a14 14 0 0 1-14 14H64l-22 20v-20H28a14 14 0 0 1-14-14V74a14 14 0 0 1 14-14z\" fill=\"#7048e8\"/><path d=\"M212 82h-86a14 14 0 0 0-14 14v40a14 14 0 0 0 14 14h50l22 20v-20h14a14 14 0 0 0 14-14V96a14 14 0 0 0-14-14z\" fill=\"#63e6be\"/></g><g font-family=\"Arial\" font-weight=\"900\" font-size=\"28\" text-anchor=\"middle\"><text x=\"71\" y=\"104\" fill=\"#fff\">تفاح</text><text x=\"169\" y=\"126\" fill=\"#1f1147\">تفاح</text></g><path d=\"M112 26l6 12 13 2-10 9 3 13-12-7-12 7 3-13-10-9 13-2z\" fill=\"#ffd43b\" stroke=\"#1f1147\" stroke-width=\"4\" stroke-linejoin=\"round\"/><path d=\"M60 186q30 22 60 0t60 0\" fill=\"none\" stroke=\"#1f1147\" stroke-width=\"5\" stroke-linecap=\"round\"/></svg>", "hn": "<svg viewBox=\"0 0 240 220\"><path d=\"M120 22c-38 0-64 28-64 62 0 24 14 38 24 50 8 10 10 20 10 30h60c0-10 2-20 10-30 10-12 24-26 24-50 0-34-26-62-64-62z\" fill=\"#ffd43b\" stroke=\"#2d1e00\" stroke-width=\"6\" stroke-linejoin=\"round\"/><rect x=\"90\" y=\"164\" width=\"60\" height=\"16\" rx=\"5\" fill=\"#fff\" stroke=\"#2d1e00\" stroke-width=\"5\"/><rect x=\"96\" y=\"180\" width=\"48\" height=\"16\" rx=\"5\" fill=\"#fff\" stroke=\"#2d1e00\" stroke-width=\"5\"/><path d=\"M106 204h28\" stroke=\"#2d1e00\" stroke-width=\"6\" stroke-linecap=\"round\"/><text x=\"120\" y=\"118\" text-anchor=\"middle\" font-size=\"64\" font-family=\"Aref Ruqaa,serif\" font-weight=\"700\" fill=\"#2d1e00\">؟</text><g stroke=\"#f59f00\" stroke-width=\"6\" stroke-linecap=\"round\"><path d=\"M30 60l-16-8M28 98H10M210 60l16-8M212 98h18M60 22l-8-14M180 22l8-14\"/></g></svg>", "hr": "<svg viewBox=\"0 0 240 220\"><g stroke=\"#33081a\" stroke-width=\"6\" stroke-linejoin=\"round\"><rect x=\"22\" y=\"60\" width=\"58\" height=\"64\" rx=\"12\" fill=\"#fff\" transform=\"rotate(-12 51 92)\"/><rect x=\"92\" y=\"36\" width=\"58\" height=\"64\" rx=\"12\" fill=\"#ffe066\" transform=\"rotate(8 121 68)\"/><rect x=\"160\" y=\"70\" width=\"58\" height=\"64\" rx=\"12\" fill=\"#d6336c\" transform=\"rotate(-6 189 102)\"/><rect x=\"70\" y=\"128\" width=\"58\" height=\"64\" rx=\"12\" fill=\"#5f3dc4\" transform=\"rotate(10 99 160)\"/><rect x=\"140\" y=\"140\" width=\"58\" height=\"64\" rx=\"12\" fill=\"#fff\" transform=\"rotate(-10 169 172)\"/></g><g font-family=\"Lalezar,Arial\" font-size=\"40\" text-anchor=\"middle\"><text x=\"51\" y=\"106\" fill=\"#33081a\" transform=\"rotate(-12 51 92)\">ب</text><text x=\"121\" y=\"82\" fill=\"#33081a\" transform=\"rotate(8 121 68)\">ع</text><text x=\"189\" y=\"116\" fill=\"#fff\" transform=\"rotate(-6 189 102)\">ث</text><text x=\"99\" y=\"174\" fill=\"#fff\" transform=\"rotate(10 99 160)\">ر</text><text x=\"169\" y=\"186\" fill=\"#33081a\" transform=\"rotate(-10 169 172)\">م</text></g></svg>", "tg": "<svg viewBox=\"0 0 240 220\"><g stroke=\"#0a2540\" stroke-width=\"5\" stroke-linejoin=\"round\"><rect x=\"40\" y=\"30\" width=\"48\" height=\"48\" rx=\"10\" fill=\"#fff\"/><rect x=\"96\" y=\"30\" width=\"48\" height=\"48\" rx=\"10\" fill=\"#fff\"/><rect x=\"152\" y=\"30\" width=\"48\" height=\"48\" rx=\"10\" fill=\"#fff\"/><rect x=\"40\" y=\"86\" width=\"48\" height=\"48\" rx=\"10\" fill=\"#fff\"/><rect x=\"96\" y=\"86\" width=\"48\" height=\"48\" rx=\"10\" fill=\"#ffd43b\"/><rect x=\"152\" y=\"86\" width=\"48\" height=\"48\" rx=\"10\" fill=\"#fff\"/><rect x=\"40\" y=\"142\" width=\"48\" height=\"48\" rx=\"10\" fill=\"#fff\"/><rect x=\"96\" y=\"142\" width=\"48\" height=\"48\" rx=\"10\" fill=\"#fff\"/><rect x=\"152\" y=\"142\" width=\"48\" height=\"48\" rx=\"10\" fill=\"#fff\"/></g><g font-size=\"28\" text-anchor=\"middle\"><text x=\"64\" y=\"64\">🍎</text><text x=\"120\" y=\"64\">⚽</text><text x=\"176\" y=\"64\">🐱</text><text x=\"64\" y=\"120\">🚗</text><text x=\"120\" y=\"120\">❓</text><text x=\"176\" y=\"120\">🌙</text><text x=\"64\" y=\"176\">🎈</text><text x=\"120\" y=\"176\">🍩</text><text x=\"176\" y=\"176\">🔑</text></g><g transform=\"translate(150 150)\"><circle r=\"34\" fill=\"none\" stroke=\"#1c7ed6\" stroke-width=\"9\"/><path d=\"M24 24l26 26\" stroke=\"#1c7ed6\" stroke-width=\"12\" stroke-linecap=\"round\"/></g></svg>", "kl": "<svg viewBox=\"0 0 240 220\"><g stroke=\"#06261c\" stroke-width=\"6\" stroke-linejoin=\"round\"><rect x=\"20\" y=\"40\" width=\"92\" height=\"56\" rx=\"12\" fill=\"#fff\" transform=\"rotate(-8 66 68)\"/><rect x=\"128\" y=\"34\" width=\"92\" height=\"56\" rx=\"12\" fill=\"#ff922b\" transform=\"rotate(6 174 62)\"/><rect x=\"60\" y=\"116\" width=\"120\" height=\"64\" rx=\"14\" fill=\"#12b886\"/></g><g font-family=\"Cairo,Arial\" font-weight=\"900\" text-anchor=\"middle\"><text x=\"66\" y=\"78\" font-size=\"24\" fill=\"#06261c\" transform=\"rotate(-8 66 68)\">بحر</text><text x=\"174\" y=\"72\" font-size=\"24\" fill=\"#fff\" transform=\"rotate(6 174 62)\">بحر</text><text x=\"120\" y=\"160\" font-size=\"30\" fill=\"#fff\">رمل</text></g><path d=\"M30 70l70-10M140 50l70 20\" stroke=\"#e03131\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M120 186v24\" stroke=\"#06261c\" stroke-width=\"6\" stroke-linecap=\"round\"/><circle cx=\"120\" cy=\"210\" r=\"0\"/></svg>", "mz": "<svg viewBox=\"0 0 240 220\"><g transform=\"rotate(-30 120 100)\"><rect x=\"70\" y=\"40\" width=\"110\" height=\"52\" rx=\"12\" fill=\"#e8590c\" stroke=\"#2b1200\" stroke-width=\"6\"/><rect x=\"60\" y=\"46\" width=\"18\" height=\"40\" rx=\"6\" fill=\"#ffd43b\" stroke=\"#2b1200\" stroke-width=\"5\"/><rect x=\"172\" y=\"46\" width=\"18\" height=\"40\" rx=\"6\" fill=\"#ffd43b\" stroke=\"#2b1200\" stroke-width=\"5\"/><rect x=\"114\" y=\"92\" width=\"22\" height=\"100\" rx=\"8\" fill=\"#a0522d\" stroke=\"#2b1200\" stroke-width=\"6\"/></g><rect x=\"40\" y=\"176\" width=\"130\" height=\"26\" rx=\"8\" fill=\"#2b1200\"/><rect x=\"56\" y=\"160\" width=\"98\" height=\"20\" rx=\"6\" fill=\"#a0522d\" stroke=\"#2b1200\" stroke-width=\"5\"/><g font-family=\"Katibeh,Arial\" font-size=\"40\" fill=\"#2b1200\"><text x=\"178\" y=\"60\">+٣</text><text x=\"16\" y=\"70\">٧</text></g><path d=\"M186 140l14-8M190 160h18M180 120l10-14\" stroke=\"#2b1200\" stroke-width=\"5\" stroke-linecap=\"round\"/></svg>", "lw": "<svg viewBox=\"0 0 240 220\"><g stroke=\"#2a0b33\" stroke-width=\"5\"><path d=\"M118 20c54 0 98 36 98 82 0 30-22 40-46 40-18 0-26 12-18 26 10 18-8 34-34 34-54 0-98-40-98-90S64 20 118 20z\" fill=\"#fff\"/></g><circle cx=\"70\" cy=\"78\" r=\"17\" fill=\"#e03131\" stroke=\"#2a0b33\" stroke-width=\"4\"/><circle cx=\"116\" cy=\"56\" r=\"17\" fill=\"#f59f00\" stroke=\"#2a0b33\" stroke-width=\"4\"/><circle cx=\"164\" cy=\"70\" r=\"17\" fill=\"#37b24d\" stroke=\"#2a0b33\" stroke-width=\"4\"/><circle cx=\"184\" cy=\"114\" r=\"15\" fill=\"#1c7ed6\" stroke=\"#2a0b33\" stroke-width=\"4\"/><circle cx=\"62\" cy=\"130\" r=\"17\" fill=\"#9c36b5\" stroke=\"#2a0b33\" stroke-width=\"4\"/><path d=\"M196 160l30-62\" stroke=\"#2a0b33\" stroke-width=\"10\" stroke-linecap=\"round\"/><path d=\"M196 160l-8 18 16-10z\" fill=\"#e03131\" stroke=\"#2a0b33\" stroke-width=\"4\" stroke-linejoin=\"round\"/></svg>", "ad": "<svg viewBox=\"0 0 240 220\"><circle cx=\"120\" cy=\"112\" r=\"84\" fill=\"#fff\" stroke=\"#0b2912\" stroke-width=\"6\"/><circle cx=\"120\" cy=\"112\" r=\"84\" fill=\"none\" stroke=\"#2b8a3e\" stroke-width=\"14\" stroke-dasharray=\"390 600\" transform=\"rotate(-90 120 112)\"/><text x=\"120\" y=\"138\" text-anchor=\"middle\" font-family=\"Noto Kufi Arabic,Arial\" font-weight=\"900\" font-size=\"76\" fill=\"#2b8a3e\">20</text><g stroke=\"#0b2912\" stroke-width=\"5\" stroke-linejoin=\"round\"><path d=\"M18 36h44a10 10 0 0 1 10 10v14a10 10 0 0 1-10 10H40l-12 10V70h-10A10 10 0 0 1 8 60V46a10 10 0 0 1 10-10z\" fill=\"#ffd43b\"/><path d=\"M222 150h-44a10 10 0 0 0-10 10v14a10 10 0 0 0 10 10h22l12 10v-10h10a10 10 0 0 0 10-10v-14a10 10 0 0 0-10-10z\" fill=\"#e8590c\"/></g><g font-family=\"Arial\" font-weight=\"900\" text-anchor=\"middle\"><text x=\"40\" y=\"62\" font-size=\"22\" fill=\"#0b2912\">7</text><text x=\"200\" y=\"176\" font-size=\"22\" fill=\"#fff\">7</text></g><path d=\"M100 22l10 10M140 22l-10 10\" stroke=\"#e03131\" stroke-width=\"6\" stroke-linecap=\"round\"/></svg>"});
+const GAMES=[
+ {id:'mathalha',file:'games/mathalha.html',t:'m',name:'مثّلها',desc:'مثّل الكلمة بدون كلام، وفريقك يخمّنها قبل الوقت',chips:['فريقين','تمثيل'],bg:'#ffffff',wc:'#ff4d6d',wt:'#fff'},
+ {id:'bara',file:'games/bara.html',t:'b',name:'برا السالفة',desc:'الكل يعرف الكلمة إلا واحد… لمّحوا واكشفوه',chips:['فردي','3 إلى 12 لاعب'],bg:'#f6f8ff',wc:'#4b3fd9',wt:'#fff'},
+ {id:'shifra',file:'games/shifra.html',t:'s',name:'شفرة',desc:'تلميح بكلمة وحدة، وأول فريق يفكّها ياخذ النقطة',chips:['فريقين','4 لاعبين وأكثر'],bg:'#f2faf5',wc:'#c6f432',wt:'#111827',em:1},
+ {id:'mafia',file:'games/mafia.html',t:'f',name:'المافيا',html:'ال<span>مافيا</span>',desc:'فيه قاتل بينكم… اكشفوه قبل يخلص عليكم',chips:['فردي','4 إلى 16 لاعب'],bg:'#f6f1ea',wc:'#d0213f',wt:'#fff'}
+,
+ {id:'tahadi',file:'games/tahadi.html',t:'th',name:"تحداني",desc:"لوحة فئات وأسئلة 200 و400 و600… واللي يغلط يسرقونه",chips:["فريقين", "2 لاعبين وأكثر"],bg:'#f2efff',wc:'#3b2fd9',wt:'#ffc93c'},
+ {id:'taboo',file:'games/taboo.html',t:'tb',name:"الكلمة الممنوعة",desc:"اشرح الكلمة لفريقك بدون ما تقول الممنوعات",chips:["فريقين", "4 لاعبين وأكثر"],bg:'#fff6e6',wc:'#ff3b4e',wt:'#fff'},
+ {id:'kahoot',file:'games/kahoot.html',t:'kh',name:"البرق",desc:"سؤال وأربع خيارات… جاوب صح وبأسرع وقت",chips:["فردي أو فريقين", "لاعب وأكثر"],bg:'#f6f0ff',wc:'#6c2bd9',wt:'#ffd23f'},
+ {id:'qadir',file:'games/qadir.html',t:'qd',name:"قدّرها",desc:"سؤال جوابه رقم… الأقرب للرقم الصحيح يفوز",chips:["فردي أو فريقين", "2 لاعبين وأكثر"],bg:'#fff4e3',wc:'#ff7a00',wt:'#fff'},
+ {id:'rattib',file:'games/rattib.html',t:'rt',name:"رتّبها",desc:"أربع أشياء… رتّبها صح قبل يخلص الوقت",chips:["فردي أو فريقين", "لاعب وأكثر"],bg:'#eafaf1',wc:'#0ca678',wt:'#fff'},
+ {id:'jawib',file:'games/jawib.html',t:'jw',name:"جاوب عنه",desc:"كم تعرف ربعك؟ توقّع وش بيختار صاحب الدور",chips:["فردي أو فريقين", "3 لاعبين وأكثر"],bg:'#fff0f6',wc:'#e64980',wt:'#fff'},
+ {id:'insijam',file:'games/insijam.html',t:'in',name:"انسجام الفريق",desc:"اكتبوا نفس الجواب… بدون ما تتفقون",chips:["فردي أو فريقين", "3 لاعبين وأكثر"],bg:'#f3f0ff',wc:'#7048e8',wt:'#63e6be'},
+ {id:'hints',file:'games/hints.html',t:'hn',name:"التلميحات",desc:"تلميح ورا تلميح… اللي يعرفها بدري ياخذ أكثر",chips:["فردي أو فريقين", "2 لاعبين وأكثر"],bg:'#fff8e1',wc:'#f59f00',wt:'#2d1e00'},
+ {id:'huruf',file:'games/huruf.html',t:'hr',name:"الحروف المبعثرة",desc:"حروف ملخبطة… أول واحد يرتبها ياخذ النقاط",chips:["فردي أو فريقين", "2 لاعبين وأكثر"],bg:'#fff0f5',wc:'#d6336c',wt:'#ffe066'},
+ {id:'taghayar',file:'games/taghayar.html',t:'tg',name:"وش اللي تغيّر",desc:"احفظ الشبكة… وبعدها اكتشف الرمز اللي تغيّر",chips:["فردي أو فريقين", "لاعب وأكثر"],bg:'#eaf4ff',wc:'#1c7ed6',wt:'#ffd43b'},
+ {id:'kalima',file:'games/kalima.html',t:'kl',name:"كلمة وحدة",desc:"كل واحد يكتب تلميح بكلمة… والمكرر ينشطب!",chips:["كلنا فريق أو فريقين", "3 لاعبين وأكثر"],bg:'#e6fcf5',wc:'#12b886',wt:'#fff'},
+ {id:'mazad',file:'games/mazad.html',t:'mz',name:"مزاد الكلمات",desc:"كم تقدر تعدّد؟ زاود… وأثبت كلامك",chips:["فريقين", "2 لاعبين وأكثر"],bg:'#fff4e6',wc:'#e8590c',wt:'#fff'},
+ {id:'lawn',file:'games/lawn.html',t:'lw',name:"لمّح باللون",desc:"لون سري وتلميح بكلمة… مين يقرّب أكثر؟",chips:["فردي أو فريقين", "3 لاعبين وأكثر"],bg:'#fbf0ff',wc:'#9c36b5',wt:'#fff'},
+ {id:'adoo',file:'games/adoo.html',t:'ad',name:"عدّوا للعشرين",desc:"كل واحد يقول رقم… وإذا تكلمتوا مع بعض نرجع للصفر!",chips:["كلنا فريق أو فريقين", "3 لاعبين وأكثر"],bg:'#ebfbee',wc:'#2b8a3e',wt:'#ffd43b'}
+];
+const $=s=>document.querySelector(s);
+const ARROW='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
+$('#list').innerHTML=GAMES.map((g,i)=>`<button class="gc ${g.t}" data-id="${g.id}" style="animation-delay:${Math.min(i,8)*.07}s"><div class="tx"><h2>${g.em?`<em>${g.name}</em>`:(g.html||g.name)}</h2><p>${g.desc}</p><div class="chips">${g.chips.map(c=>`<span>${c}</span>`).join('')}</div></div><div class="art">${ART[g.t]}</div></button>`).join('');
+
+/* قصاصات */
+const CC=['#ff4d6d','#3bb8ff','#7b5cff','#c6f432','#ffc93c','#4b3fd9'];
+$('#conf').innerHTML=Array.from({length:14},(_,i)=>`<i style="left:${(i*7.3+3)%100}%;background:${CC[i%6]};animation-duration:${9+(i*37)%8}s;animation-delay:-${(i*53)%11}s"></i>`).join('');
+
+/* صوت نقرة خفيف */
+let ac=null;const tap=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(520,ac.currentTime);o.frequency.exponentialRampToValueAtTime(900,ac.currentTime+.08);g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.14);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.15)}catch(e){}};
+
+const hub=$('#hub'),stage=$('#stage'),frame=$('#frame'),wipe=$('#wipe');
+let cur=null;
+function open(id,x,y,anim){
+  const g=GAMES.find(g=>g.id===id);if(!g)return;cur=id;
+  if(location.hash!=='#'+id)history.pushState({jm:1},'','#'+id);
+  const load=()=>{try{frame.contentWindow.location.replace(new URL(g.file,location.href).href)}catch(e){frame.src=g.file}stage.style.background=g.bg;stage.classList.add('on');hub.classList.add('off')};
+  if(!anim){load();return}
+  wipe.className='';wipe.style.background=g.wc;wipe.style.color=g.wt;$('#wipeT').textContent=g.name;
+  $('#wipeT').style.fontFamily=getComputedStyle(document.querySelector(`.gc.${g.t} h2`)).fontFamily;
+  wipe.style.clipPath=`circle(0 at ${x}px ${y}px)`;wipe.offsetWidth;
+  wipe.className='go';wipe.style.clipPath=`circle(150% at ${x}px ${y}px)`;
+  setTimeout(()=>{load();const done=()=>{wipe.className='go out';setTimeout(()=>{wipe.className='';wipe.style.clipPath='circle(0 at 50% 50%)'},320)};let fired=false;frame.onload=()=>{if(!fired){fired=true;setTimeout(done,120)}};setTimeout(()=>{if(!fired){fired=true;done()}},2500)},520);
+}
+function home(){
+  cur=null;frame.onload=null;
+  if(location.hash){if(history.state&&history.state.jm)history.back();else history.replaceState(null,'',location.pathname+location.search)}
+  hub.classList.remove('off');stage.classList.remove('on');setTimeout(()=>{if(!cur){try{frame.contentWindow.location.replace('about:blank')}catch(e){frame.removeAttribute('src')}}},50);
+  document.querySelectorAll('.gc').forEach((c,i)=>{c.style.animation='none';c.offsetWidth;c.style.animation='';c.style.animationDelay=(Math.min(i,6)*.05)+'s'});
+}
+window.__hub={home,games:GAMES};
+
+$('#list').addEventListener('click',e=>{const c=e.target.closest('.gc');if(!c)return;tap();const r=c.getBoundingClientRect();open(c.dataset.id,r.left+r.width/2,r.top+r.height/2,true)});
+addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(!id)home();else if(id!==cur)open(id,innerWidth/2,innerHeight/2,false)});
+const start=location.hash.slice(1);if(GAMES.some(g=>g.id===start))open(start,0,0,false);
+}
+</script>
+</body>
+</html>
