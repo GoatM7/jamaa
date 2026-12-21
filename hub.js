@@ -54,7 +54,7 @@ window.__room={
   members:()=>members||{},
   onMeta:f=>{const s={t:'meta',f};gameSubs.add(s);return()=>gameSubs.delete(s)},
   onMembers:f=>{const s={t:'mem',f};gameSubs.add(s);return()=>gameSubs.delete(s)},
-  sub:(p,f)=>{if(!code)return()=>{};const u=onValue(R(p),x=>{try{f(x.val())}catch(e){console.error(e)}},e=>console.warn('sub',p,e&&e.code));tgSubs.add(u);return()=>{u();tgSubs.delete(u)}},
+  sub:(p,f,oe)=>{if(!code)return()=>{};const u=onValue(R(p),x=>{try{f(x.val())}catch(e){console.error(e)}},e=>{console.warn('sub',p,e&&e.code);try{oe&&oe(e)}catch(_){}});tgSubs.add(u);return()=>{u();tgSubs.delete(u)}},
   put:(p,v)=>{if(!code)return Promise.resolve();return set(R(p),v==null?null:(v&&v['.sv']?v:keepTS(v))).catch(e=>console.warn('put',p,e&&e.code))},
   get:async p=>{try{return (await get(R(p))).val()}catch(e){console.warn('get',p,e&&e.code);return null}},
   TS:serverTimestamp(),
