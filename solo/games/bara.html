@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f8ff">
+<title>برا السالفة</title>
+<meta name="claude:search" content="لعبة جماعية على جوال واحد: لاعب واحد برا السالفة ما يعرف الكلمة السرية والباقي يعرفونها. كشف بالسر بالضغط المطوّل، ترتيب الأسئلة، تصويت سري، كشف اللاعب، وتخمين من خمس خيارات مع حساب نقاط تلقائي. تصميم فاتح بطابع ملفات سرية وتحقيق.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lemonada:wght@500;600;700&family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f6f8ff;--ink:#1b1f4a;--mut:#6a6f99;--line:#e6e9fb;--card:#fff;--ind:#4b3fd9;--ind2:#2f25a8;--vio:#8b5cf6;--teal:#10bfa4;--coral:#ff5f45;--gold:#ffb020;--fd:"Lemonada","Readex Pro",sans-serif;--fb:"Readex Pro",system-ui,sans-serif;--sh:0 1px 0 #fff inset,0 22px 44px -26px rgba(27,31,74,.45),0 3px 10px -4px rgba(27,31,74,.12)}
+:root[data-theme=dark],:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16.5px/1.6 var(--fb);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:var(--fd);font-weight:700;line-height:1.5;margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--vio);outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.world{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:linear-gradient(180deg,#fbfcff,#eef1ff)}
+.world::before{content:"";position:absolute;inset:-80px;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Ctext x='12' y='38' font-size='30' font-family='Arial' font-weight='700' fill='%231b1f4a'%3E%3F%3C/text%3E%3Ctext x='56' y='82' font-size='22' font-family='Arial' font-weight='700' fill='%231b1f4a' transform='rotate(18 60 70)'%3E%3F%3C/text%3E%3C/svg%3E");animation:drift 50s linear infinite}
+@keyframes drift{to{transform:translate(90px,90px)}}
+.blob{position:absolute;border-radius:50%;filter:blur(50px);opacity:.55;animation:blob 16s ease-in-out infinite}
+.blob.a{width:320px;height:320px;background:#9ff0df;top:-90px;right:-110px}
+.blob.b{width:360px;height:360px;background:#cfc2ff;bottom:-140px;left:-140px;animation-delay:-6s}
+.blob.c{width:200px;height:200px;background:#ffd2c7;top:45%;right:-90px;animation-delay:-10s}
+@keyframes blob{50%{transform:translate(20px,30px) scale(1.12)}}
+
+.app{position:relative;z-index:1;max-width:520px;margin:0 auto;height:100%;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;display:flex;flex-direction:column;padding:max(14px,calc(env(safe-area-inset-top) + 8px)) max(18px,env(safe-area-inset-right)) max(16px,calc(env(safe-area-inset-bottom) + 10px)) max(18px,env(safe-area-inset-left))}
+.view{flex:1;display:flex;flex-direction:column;gap:clamp(10px,1.8vh,16px);animation:vin .45s cubic-bezier(.2,.9,.25,1.15)}
+@keyframes vin{from{opacity:0;transform:translateY(18px)}}
+.view>*{animation:rise .55s cubic-bezier(.2,.9,.25,1.1) backwards}
+.view>*:nth-child(2){animation-delay:.05s}.view>*:nth-child(3){animation-delay:.1s}.view>*:nth-child(4){animation-delay:.15s}.view>*:nth-child(5){animation-delay:.2s}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+.center{justify-content:center;align-items:center;text-align:center}
+
+.btn{position:relative;overflow:hidden;min-height:clamp(52px,7.2vh,62px);padding:0 24px;border-radius:999px;font-family:var(--fb);font-weight:600;font-size:clamp(17px,2.5vh,19px);display:flex;align-items:center;justify-content:center;gap:10px;width:100%;transition:transform .12s,filter .2s}
+.btn:active{transform:scale(.97)}
+.btn svg{width:22px;height:22px;flex:none}
+.p{background:linear-gradient(180deg,#6457f0,#4b3fd9 55%,#3a2fc4);color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 -3px 0 rgba(0,0,0,.15) inset,0 14px 26px -12px rgba(75,63,217,.8)}
+.p::before{content:"";position:absolute;inset:3px 18px auto;height:42%;border-radius:999px;background:linear-gradient(rgba(255,255,255,.35),transparent)}
+.p:disabled{background:#d9dbf0;box-shadow:none;color:#fff}
+.p:disabled::before{display:none}
+.s{background:#fff;color:var(--ind);box-shadow:0 0 0 1.5px var(--line) inset,0 10px 20px -16px rgba(27,31,74,.5)}
+.t{background:linear-gradient(180deg,#2bd8bd,#10bfa4);color:#fff;box-shadow:0 -3px 0 rgba(0,0,0,.12) inset,0 14px 26px -12px rgba(16,191,164,.8)}
+.c{background:linear-gradient(180deg,#ff7d66,#ff5f45);color:#fff;box-shadow:0 -3px 0 rgba(0,0,0,.12) inset,0 14px 26px -12px rgba(255,95,69,.8)}
+.link{min-height:44px;color:var(--mut);font-weight:500;font-size:15px;text-decoration:underline;text-underline-offset:6px;align-self:center;padding:0 12px}
+.card{background:var(--card);border-radius:28px;padding:18px;box-shadow:0 0 0 1px var(--line) inset,var(--sh)}
+.top{display:flex;align-items:center;gap:10px}
+.top .ttl{flex:1;font-family:var(--fd);font-weight:700;font-size:22px;color:var(--ind)}
+.ic{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:999px;background:#fff;box-shadow:0 0 0 1.5px var(--line) inset,0 8px 16px -12px rgba(27,31,74,.5);font-weight:600;font-size:15px;color:var(--ink)}
+.ic svg{width:20px;height:20px;color:var(--ind)}
+.hint{color:var(--mut);font-size:15px;margin:0}
+.lab{font-weight:700;font-size:17px;margin:0 0 8px}
+.pill{align-self:center;background:#fff;border-radius:999px;padding:6px 16px;font-weight:600;font-size:15px;box-shadow:0 0 0 1.5px var(--line) inset}
+.pill b{color:var(--ind)}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,calc(100% + 60px));visibility:hidden;width:min(92vw,460px);background:var(--ink);color:#fff;padding:13px 18px;border-radius:18px;font-weight:500;text-align:center;z-index:90;transition:transform .35s cubic-bezier(.2,1.3,.4,1)}
+.toast.on{transform:translate(-50%,0);visibility:visible}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;color:#fff;font-family:var(--fb);font-weight:700;line-height:1;font-size:19px;padding-bottom:.06em;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.55),transparent 42%),var(--k);box-shadow:0 6px 12px -6px var(--k)}
+.av.xl{width:clamp(84px,14vh,120px);height:clamp(84px,14vh,120px);font-size:clamp(34px,6vh,50px)}
+.spark{position:fixed;pointer-events:none;z-index:85;width:9px;height:9px;border-radius:50%;animation:spk .9s ease-out forwards}
+@keyframes spk{to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
+.bob{animation:bob 3.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+</style>
+</head>
+<body>
+<div class="world" aria-hidden="true"><i class="blob a"></i><i class="blob b"></i><i class="blob c"></i></div>
+<div class="app">
+
+<style>
+#v-home{justify-content:space-between;text-align:center}
+.mascot{width:min(70%,36vh,280px);margin:clamp(4px,2vh,24px) auto 0}
+.mascot .eye{animation:look 5s ease-in-out infinite}
+@keyframes look{0%,30%{transform:translateX(0)}40%,60%{transform:translateX(-7px)}70%,90%{transform:translateX(7px)}}
+.mascot .lid{animation:blink 5s infinite;transform-origin:center 128px}
+@keyframes blink{0%,46%,50%,100%{transform:scaleY(0)}48%{transform:scaleY(1)}}
+.mascot .mag{animation:mag 4s ease-in-out infinite;transform-origin:250px 210px}
+@keyframes mag{50%{transform:rotate(-10deg) translate(-6px,-4px)}}
+.logo{font-family:var(--fd);font-weight:700;font-size:clamp(42px,min(13vw,7.2vh),62px);line-height:1.35;background:linear-gradient(135deg,#2f25a8,#6d4cf0 55%,#10bfa4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{margin:0;color:var(--mut);font-size:clamp(15px,2.2vh,17px)}
+.stamp{display:inline-block;margin-top:8px;border:2.5px solid var(--coral);color:var(--coral);font-family:var(--fd);font-weight:700;font-size:14px;padding:0 12px;border-radius:8px;transform:rotate(-6deg);opacity:.9}
+.hb{display:grid;gap:12px}
+</style>
+<section class="view" id="v-home">
+  <div class="top" style="justify-content:flex-end"><button class="ic" data-a="howto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg>طريقة اللعب</button></div>
+  <div>
+    <svg class="mascot bob" viewBox="0 0 300 260" aria-hidden="true">
+      <defs><linearGradient id="hat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a4ff0"/><stop offset="1" stop-color="#2f25a8"/></linearGradient><radialGradient id="face" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e9ecff"/></radialGradient></defs>
+      <ellipse cx="150" cy="246" rx="90" ry="10" fill="#1b1f4a" opacity=".08"/>
+      <path d="M58 150c0-55 41-92 92-92s92 37 92 92v34c0 30-24 50-54 50h-76c-30 0-54-20-54-50z" fill="url(#face)" stroke="#dfe3fb" stroke-width="2"/>
+      <g class="eye"><circle cx="118" cy="132" r="19" fill="#fff" stroke="#1b1f4a" stroke-width="4"/><circle cx="182" cy="132" r="19" fill="#fff" stroke="#1b1f4a" stroke-width="4"/><circle cx="123" cy="134" r="8" fill="#1b1f4a"/><circle cx="187" cy="134" r="8" fill="#1b1f4a"/><circle cx="126" cy="131" r="2.5" fill="#fff"/><circle cx="190" cy="131" r="2.5" fill="#fff"/></g>
+      <g class="lid"><rect x="96" y="110" width="44" height="44" rx="22" fill="#e9ecff"/><rect x="160" y="110" width="44" height="44" rx="22" fill="#e9ecff"/></g>
+      <path d="M128 180q22 14 44 0" stroke="#1b1f4a" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M40 96q110-30 220 0l-6 16q-104-24-208 0z" fill="#1d1868"/>
+      <path d="M76 98c4-46 34-74 74-74s70 28 74 74q-74-18-148 0z" fill="url(#hat)"/>
+      <path d="M78 86q72-16 144 0l-1 12q-71-15-142 0z" fill="#ff5f45"/>
+      <text x="150" y="70" text-anchor="middle" font-family="Lemonada,Readex Pro" font-weight="700" font-size="34" fill="#fff" opacity=".95">؟</text>
+      <g class="mag"><circle cx="246" cy="196" r="30" fill="rgba(16,191,164,.15)" stroke="#10bfa4" stroke-width="8"/><path d="M226 218l-26 26" stroke="#1b1f4a" stroke-width="12" stroke-linecap="round"/><path d="M236 182q8-6 18 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></g>
+    </svg>
+    <h1 class="logo">برا السالفة</h1>
+    <p class="sub">واحد منكم ما يدري وش السالفة… مين؟</p>
+    <span class="stamp">سري للغاية</span>
+  </div>
+  <div class="hb">
+    <button class="btn p" data-a="resume" id="b-res" hidden>كمّل اللعبة</button>
+    <button class="btn p" data-a="setup" id="b-new">لعبة جديدة</button>
+    <button class="btn s" data-a="settings">الإعدادات</button>
+  </div>
+</section>
+
+<style>
+.inp{width:100%;min-height:52px;border-radius:16px;border:1.5px solid var(--line);background:#fff;padding:0 16px;font-size:17px}
+.inp:focus{outline:0;border-color:var(--ind);box-shadow:0 0 0 4px rgba(75,63,217,.14)}
+.addrow{display:flex;gap:8px}.addrow .inp{flex:1}
+.addrow button{flex:none;width:56px;border-radius:16px;background:var(--ind);color:#fff;font-size:28px;box-shadow:0 10px 18px -10px rgba(75,63,217,.9)}
+.plist{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pchip{display:inline-flex;align-items:center;gap:8px;background:#fff;border-radius:999px;padding:4px 6px 4px 4px;box-shadow:0 0 0 1.5px var(--line) inset;font-weight:600;animation:chip .35s cubic-bezier(.3,1.5,.5,1)}
+@keyframes chip{from{transform:scale(.6);opacity:0}}
+.pchip .av{width:32px;height:32px;font-size:14px}
+.pchip button{width:28px;height:28px;border-radius:50%;color:var(--mut);font-size:18px}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;background:#eef0ff;border-radius:16px;padding:5px}
+.seg button{min-height:46px;border-radius:12px;font-weight:600;color:var(--mut);font-size:15px}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ind);box-shadow:0 6px 14px -8px rgba(27,31,74,.4)}
+.stepper{display:inline-flex;align-items:center;gap:4px;background:#eef0ff;border-radius:16px;padding:4px}
+.stepper button{width:44px;height:44px;border-radius:12px;background:#fff;font-size:22px;font-weight:700;color:var(--ind)}
+.stepper output{min-width:48px;text-align:center;font-weight:700;font-size:20px;direction:ltr;unicode-bidi:isolate}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.grow{flex:1}
+.tog{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;text-align:start;font-weight:600}
+.tog span{flex:1}.tog small{display:block;font-weight:400;color:var(--mut);font-size:13.5px}
+.tog i{width:50px;height:30px;border-radius:99px;background:#dfe2f5;position:relative;flex:none;transition:.2s}
+.tog i::after{content:"";position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:.25s cubic-bezier(.3,1.5,.5,1)}
+.tog[aria-pressed=true] i{background:var(--teal)}.tog[aria-pressed=true] i::after{right:23px}
+.foot{position:sticky;bottom:0;padding:12px 0 calc(4px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#eef1ff 35%)}
+</style>
+<section class="view" id="v-setup" hidden>
+  <div class="top"><span class="ttl">تجهيز اللعبة</span><button class="ic" data-a="home" aria-label="رجوع">رجوع</button></div>
+  <div class="card"><p class="lab">اللاعبين <span class="hint" id="pcount"></span></p>
+    <div class="addrow"><input class="inp" id="pin" placeholder="اكتب اسم لاعب" enterkeyhint="done" aria-label="اسم لاعب"><button data-a="addP" aria-label="إضافة">+</button></div>
+    <div class="plist" id="plist"></div></div>
+  <div class="card" id="opts"></div>
+  <div class="foot"><button class="btn p" data-a="start" id="b-start">ابدأ اللعبة</button></div>
+</section>
+
+<style>
+.ranks{display:grid;gap:8px}
+.rk{display:flex;align-items:center;gap:12px;background:#fff;border-radius:20px;padding:clamp(6px,1.2vh,10px) 12px;box-shadow:0 0 0 1px var(--line) inset,0 12px 24px -20px rgba(27,31,74,.5)}
+.rk .nm{flex:1;font-weight:600;font-size:17px}
+.rk .pt{font-weight:700;font-size:22px;color:var(--ind);min-width:34px;text-align:center;direction:ltr}
+.rk .pos{width:26px;text-align:center;color:var(--mut);font-weight:700}
+.rk.lead{background:linear-gradient(135deg,#efeaff,#e3fbf6)}
+.rk .av{width:40px;height:40px;font-size:16px}
+.ranks.scroll{max-height:46vh;overflow:auto;padding:2px}
+</style>
+<section class="view" id="v-board" hidden>
+  <div class="top"><span class="ttl">برا السالفة</span><button class="ic" data-a="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.4"/><circle cx="10" cy="17" r="2.4"/></svg>الإعدادات</button></div>
+  <div class="pill" id="b-pill"></div>
+  <div class="ranks scroll" id="b-ranks"></div>
+  <div style="margin-top:auto;display:grid;gap:10px"><button class="btn p" data-a="newRound">ابدأ الجولة</button><button class="link" data-a="undo" id="b-undo" hidden>تراجع عن آخر جولة</button></div>
+</section>
+
+<style>
+.passbox{display:grid;gap:clamp(8px,1.6vh,14px);justify-items:center}
+.passbox .nm{font-family:var(--fd);font-weight:700;font-size:clamp(34px,min(11vw,6.4vh),52px);line-height:1.4}
+.dots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.dots i{width:10px;height:10px;border-radius:50%;background:#d9dcf3}.dots i.on{background:var(--teal)}.dots i.cur{background:var(--ind);transform:scale(1.3)}
+</style>
+<section class="view center" id="v-pass" hidden></section>
+
+<style>
+.folder{position:relative;width:100%;height:clamp(270px,46vh,400px);perspective:1200px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;cursor:pointer}
+.folder .in{position:absolute;inset:0;transition:transform .55s cubic-bezier(.3,1.25,.5,1);transform-style:preserve-3d}
+.folder.show .in{transform:rotateY(180deg)}
+.folder .front{visibility:visible;transition:visibility 0s .22s}.folder.show .front{visibility:hidden}
+.folder .back{visibility:hidden;transition:visibility 0s .22s}.folder.show .back{visibility:visible}
+.face{position:absolute;inset:0;border-radius:30px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;place-content:center;gap:12px;text-align:center;padding:24px;overflow:hidden}
+.front{background:linear-gradient(150deg,#5a4ff0,#3a2fc4 60%,#2a218f);color:#fff;box-shadow:0 24px 44px -20px rgba(47,37,168,.8)}
+.front::before{content:"";position:absolute;top:-1px;right:30px;width:120px;height:30px;border-radius:0 0 16px 16px;background:rgba(255,255,255,.14)}
+.front::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(-45deg,rgba(255,255,255,.04) 0 14px,transparent 14px 28px)}
+.front .st{position:relative;z-index:1;justify-self:center;border:3px solid #ffb020;color:#ffb020;font-family:var(--fd);font-weight:700;font-size:20px;padding:0 16px;border-radius:10px;transform:rotate(-8deg)}
+.front .fp{position:relative;z-index:1;width:84px;justify-self:center;opacity:.9;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.08);opacity:1}}
+.front b{position:relative;z-index:1;font-size:19px;font-weight:600}
+.back{transform:rotateY(180deg);background:#fff;box-shadow:0 0 0 1px var(--line) inset,0 24px 44px -24px rgba(27,31,74,.5)}
+.back.crew{background:linear-gradient(160deg,#ffffff,#e8fbf7)}
+.back.imp{background:linear-gradient(160deg,#fff4f1,#ffe0d9)}
+.back .k{font-weight:600;color:var(--mut)}
+.back .w{font-family:var(--fd);font-weight:700;font-size:clamp(34px,min(11vw,6.6vh),54px);line-height:1.45;color:var(--ink);overflow-wrap:anywhere}
+.back.imp .w{color:var(--coral)}
+.chip{justify-self:center;background:#fff;border-radius:999px;padding:6px 16px;font-weight:600;box-shadow:0 0 0 1.5px var(--line) inset}
+.back.imp .chip{box-shadow:0 0 0 1.5px #ffc6ba inset}
+</style>
+<section class="view" id="v-reveal" hidden></section>
+
+<style>
+.duel{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;text-align:center}
+.duel .p1,.duel .p2{display:grid;justify-items:center;gap:8px}
+.duel .nm{font-family:var(--fd);font-weight:700;font-size:clamp(20px,min(6vw,3.4vh),28px);line-height:1.4}
+.duel .arrow{width:54px;color:var(--ind);animation:nudge 1.2s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateX(-8px)}}
+.qcard{padding:clamp(18px,3vh,28px) 16px}
+.qcard .say{text-align:center;color:var(--mut);font-weight:600;margin-top:8px}
+.prog{height:8px;border-radius:9px;background:#e3e6fb;overflow:hidden}.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--ind));transition:width .4s}
+.tmr{align-self:center;font-weight:700;font-size:15px;background:#fff;border-radius:999px;padding:6px 14px;box-shadow:0 0 0 1.5px var(--line) inset;direction:ltr}
+.tmr.low{color:var(--coral);box-shadow:0 0 0 1.5px #ffc6ba inset;animation:pulse 1s infinite}
+.hseq{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.hs .av{width:34px;height:34px;font-size:14px;opacity:.45;transition:.3s}
+.hs.done .av{opacity:1;filter:grayscale(.2)}
+.hs.cur .av{opacity:1;transform:scale(1.25);box-shadow:0 0 0 3px #fff,0 0 0 5px var(--ind)}
+.tips{background:rgba(255,255,255,.7);border-radius:18px;padding:10px 14px;font-size:14.5px;color:var(--mut);box-shadow:0 0 0 1px var(--line) inset}
+</style>
+<section class="view" id="v-ask" hidden></section>
+
+<style>
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.vt{display:grid;justify-items:center;gap:6px;padding:12px 6px;border-radius:22px;background:#fff;box-shadow:0 0 0 1.5px var(--line) inset;font-weight:600;transition:transform .15s,box-shadow .2s}
+.vt:active{transform:scale(.95)}
+.vt[aria-pressed=true]{box-shadow:0 0 0 3px var(--coral) inset,0 14px 26px -14px rgba(255,95,69,.7);transform:translateY(-2px)}
+.vt[aria-pressed=true] .av{animation:pulse .9s infinite}
+.vt{position:relative}.vt[aria-pressed=true]{background:#fff3ef}.vt[aria-pressed=true]::after{content:"✓";position:absolute;top:8px;left:10px;width:22px;height:22px;border-radius:50%;background:var(--coral);color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center;line-height:1}
+.vgrid.scroll{max-height:48vh;overflow:auto;padding:4px}
+</style>
+<section class="view" id="v-vote" hidden></section>
+
+<style>
+.tally{display:grid;gap:7px}
+.tl{display:flex;align-items:center;gap:10px;background:#fff;border-radius:18px;padding:7px 12px;box-shadow:0 0 0 1px var(--line) inset}
+.tl .av{width:36px;height:36px;font-size:15px}
+.tl .tx{flex:1}.tl .tn{font-weight:600;font-size:15.5px}.tl .tv{font-size:13px;color:var(--mut);line-height:1.5}
+.tl .vc{flex:none;font-weight:700;font-size:14px;background:#fff1d6;color:#b26b00;border-radius:999px;padding:3px 10px}
+.tl .vc.z{background:#f1f2fa;color:var(--mut)}
+.back.imp .mates{display:grid;gap:6px;justify-items:center}.back.imp .mrow{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.back.imp .mchip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 4px;font-weight:700}.back.imp .mchip .av{width:26px;height:26px;font-size:13px;border-radius:9px}
+.catb{min-height:40px;width:auto;padding:0 14px;font-size:14px}.catg{display:flex;flex-wrap:wrap;gap:8px}.catc{min-height:40px;padding:0 14px;border-radius:999px;background:#fff;box-shadow:0 0 0 2px #e3e6f5 inset;font-weight:600;font-size:14.5px;color:#6b7090}.catc[aria-pressed=true]{background:var(--ind);color:#fff;box-shadow:none}.vneed{margin:0 0 6px;text-align:center;font-weight:700;color:var(--coral)}
+.impav{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+.tl.imp{box-shadow:0 0 0 2.5px var(--coral) inset;background:#fff7f5}
+.tl.imp .vc{background:var(--coral);color:#fff}
+.tag-imp{display:inline-block;border:2px solid var(--coral);color:var(--coral);font-family:var(--fd);font-weight:700;font-size:11px;padding:0 6px;border-radius:6px;transform:rotate(-6deg) scale(2);opacity:0;transition:transform .35s cubic-bezier(.3,1.6,.5,1),opacity .2s}
+.tl.imp.hit .tag-imp{transform:rotate(-6deg) scale(1);opacity:1}
+.ptsbox{display:grid;gap:7px}
+.pl{display:flex;align-items:center;gap:10px;border-radius:16px;padding:9px 12px;font-size:14.5px}
+.pl span:first-child{flex:1}
+.pl.ok{background:#e3fbf6;color:#0b6e5f}.pl.surv{background:#fff1ec;color:#b8361f}.pl.next{background:#f1f2fa;color:var(--mut)}
+.pl .plus{font-weight:700;font-size:15px;background:#fff;border-radius:999px;padding:2px 10px;flex:none}
+.pl .plus.soft{opacity:.8}
+.av.lg{width:clamp(64px,10vh,86px);height:clamp(64px,10vh,86px);font-size:clamp(26px,4.4vh,36px)}
+.big-reveal{display:grid;justify-items:center;gap:8px;text-align:center}
+.big-reveal .nm{font-family:var(--fd);font-weight:700;font-size:clamp(26px,min(9vw,4.6vh),40px);color:var(--coral);line-height:1.4}
+.ov{position:fixed;inset:0;z-index:70;overflow:hidden;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;background:rgba(246,248,255,.94);backdrop-filter:blur(8px)}
+.ov .msg{font-family:var(--fd);font-weight:700;font-size:clamp(34px,10vw,52px);line-height:1.4;animation:zoom .7s cubic-bezier(.2,1.4,.4,1)}
+@keyframes zoom{from{transform:scale(2);opacity:0}}
+.spot{width:clamp(110px,18vh,150px);height:clamp(110px,18vh,150px);border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#fff 55%,transparent 56%),conic-gradient(var(--ind),var(--teal),var(--ind));animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spot .av{animation:spin 1s linear infinite reverse}
+</style>
+<section class="view" id="v-result" hidden></section>
+
+<style>
+.opts{display:grid;gap:10px}
+.op{min-height:clamp(52px,7.6vh,64px);border-radius:20px;background:#fff;box-shadow:0 0 0 1.5px var(--line) inset,0 12px 22px -18px rgba(27,31,74,.5);font-family:var(--fd);font-weight:600;font-size:clamp(17px,2.6vh,21px);transition:transform .15s}
+.op:active{transform:scale(.97)}
+.op.right{background:linear-gradient(180deg,#2bd8bd,#10bfa4);color:#fff;box-shadow:0 14px 26px -12px rgba(16,191,164,.8)}
+.op.wrong{background:linear-gradient(180deg,#ff7d66,#ff5f45);color:#fff}
+.op.dim{opacity:.45}
+.gain{display:grid;gap:8px}
+.gn{display:flex;align-items:center;gap:10px;background:#fff;border-radius:18px;padding:8px 12px;box-shadow:0 0 0 1px var(--line) inset}
+.gn .nm{flex:1;font-weight:600}
+.gn b{color:var(--teal);font-size:20px;direction:ltr}
+.gn small{color:var(--mut)}
+</style>
+<section class="view" id="v-guess" hidden></section>
+<section class="view" id="v-sum" hidden></section>
+
+<style>
+.trophy{width:clamp(54px,9vh,130px);margin:0 auto}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#fff;border-radius:20px;padding:12px;text-align:center;box-shadow:0 0 0 1px var(--line) inset}
+.stat small{color:var(--mut);display:block}.stat b{font-size:16px}
+.conf{position:fixed;inset:0;pointer-events:none;z-index:80;overflow:hidden}
+.conf i{position:absolute;top:-20px;width:9px;height:14px;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+<section class="view" id="v-win" hidden></section>
+</div>
+
+<style>
+.sheet{position:fixed;inset:0;z-index:60;background:rgba(27,31,74,.4);backdrop-filter:blur(3px);display:flex;align-items:flex-end;justify-content:center}
+.shp{width:100%;max-width:520px;max-height:92%;background:#f6f8ff;border-radius:30px 30px 0 0;display:flex;flex-direction:column;overflow:hidden;animation:up .35s cubic-bezier(.2,1.2,.4,1)}
+@keyframes up{from{transform:translateY(60px);opacity:0}}
+.shh{display:flex;align-items:center;gap:10px;padding:16px 18px 8px}
+.shh h2{flex:1;font-size:22px;color:var(--ind)}
+.shb{overflow-y:auto;overscroll-behavior:contain;padding:6px 18px calc(26px + env(safe-area-inset-bottom));display:grid;gap:14px;align-content:start}
+.srow{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.srow:last-child{border-bottom:0}.srow .nm{flex:1;font-weight:600}
+.how{display:grid;gap:10px;counter-reset:h}
+.how div{display:flex;gap:12px;align-items:flex-start;background:#fff;border-radius:18px;padding:12px 14px;box-shadow:0 0 0 1px var(--line) inset}
+.how div::before{counter-increment:h;content:counter(h);flex:none;width:34px;height:34px;border-radius:50%;background:linear-gradient(180deg,#6457f0,#3a2fc4);color:#fff;font-weight:700;display:grid;place-items:center}
+.how b{display:block}.how span{color:var(--mut);font-size:14.5px}
+.danger{background:#ffece8;color:#d23d24}
+</style>
+<div class="sheet" id="sheet" hidden><div class="shp" role="dialog"><div class="shh"><h2 id="sh-t"></h2><button class="ic" data-a="closeSheet">إغلاق</button></div><div class="shb" id="shb"></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+<div class="conf" id="conf"></div>
+
+<script>
+const BANK=[
+{id:'animals',n:'حيوانات',w:'قطة/كلب/أسد/فيل/زرافة/قرد/أرنب/حصان/جمل/دجاجة/بطة/سمكة/ثعبان/فراشة/نحلة/بقرة/خروف/ضفدع/تمساح/دب/كنغر/بطريق/بومة/نسر/صقر/سلحفاة/أخطبوط/دلفين/حوت/قنفذ/خفاش/طاووس/ببغاء/عنكبوت/نمر/حمار وحشي/غزال/ثعلب/ذئب/سنجاب/حرباء/كسلان/فرس النهر/وحيد القرن/قنديل البحر/نعامة/سمك القرش/عقرب/آكل النمل/لاما/باندا/كوالا/فقمة/سلطعون/فأر/حمامة/غراب/عصفور/بعوضة/ذبابة/نملة/صرصور/دودة/حلزون/ماعز/ديك/ديك رومي/فلامنغو/بجعة/ضبع/فهد/غوريلا/نجم البحر/حصان البحر/ثور/هدهد/ضب/يرقة/دعسوقة/جرادة/جرو/مهر/حوت أزرق/سمك الزينة/بوم الثلج/نسر أصلع/حمار/بغل/خنزير بري/يربوع/وشق/دب قطبي/فيل البحر/ثعلب الصحراء/وطواط/دودة القز/خنفساء/يعسوب/سرعوف/حريش/قرش الحوت/أنقليس/سمكة المنشار/طائر الطنان/نقار الخشب/كناري/حبارى/وعل/مها/ظبي/قضاعة/راكون/نمس/عنز جبلي/ثور البيسون/خلد/قندس/حيوان الأبوسوم/ليمور/إغوانا/سحلية/برص/أفعى الكوبرا/ثعبان البايثون/سلحفاة بحرية/سمك السلمون/سمك التونة/سمك الهامور/روبيان/استاكوزا/محار/حبار/قنفذ البحر/فقمة الفيل/أسد البحر/نورس/بلبل/كروان/طائر النحام/عقاب/حدأة/صقر الشاهين/دجاجة حبشية/حمام زاجل/جاموس/ياك/ألبكة/تابير/أرماديلو/بوما/جاكوار/فهد الثلوج/نمر أبيض/قرد البابون/شمبانزي/إنسان الغاب/تيس/قطة شيرازي'},
+{id:'jobs',n:'مهن',w:'طبيب/معلم/شرطي/طباخ/طيار/رسام/حلاق/نجار/مزارع/سائق/إطفائي/خباز/مصور/ممرض/طبيب أسنان/مهندس/محامي/صياد/حارس مرمى/مذيع/مغني/خياط/سباك/كهربائي/جراح/ميكانيكي/رائد فضاء/حكم كرة/صيدلي/جندي/بائع خضار/ساعي بريد/محاسب/مبرمج/عالم آثار/مترجم/قاضي/مضيف طيران/غواص/مدرب لياقة/محقق/مهرج/ساحر/قبطان سفينة/حداد/عامل نظافة/مخرج أفلام/مذيع نشرة جوية/عارض أزياء/دهان/حارس أمن/نادل/كاشير/بائع آيسكريم/مدرب كرة/صانع محتوى/معلق رياضي/طبيب بيطري/جزار/مزين عرائس/سائق تاكسي/مدير مدرسة/ممثل/عازف/بناء/منقذ سباحة/موظف استقبال/مصمم/عالم فلك/مذيع راديو/عامل توصيل/حارس حديقة حيوانات/مهندس ديكور/طبيب عيون/أخصائي تغذية/مدرب سباحة/راعي غنم/صانع حلويات/بائع ورد/مرشد سياحي/رجل مرور/عامل منجم/رسام كاريكاتير/مصمم أزياء/مهندس طيران/فني تكييف/مقاول/بائع شاورما/مأذون/مؤذن/خطيب/لاعب شطرنج/مغامر/عالم بحار/معلم قرآن/حارس مدرسة/طبيب أطفال/طبيب جلدية/أخصائي علاج طبيعي/مهندس مدني/مهندس كهرباء/مهندس برمجيات/محلل بيانات/مسوق/مندوب مبيعات/مدير مشروع/سكرتير/موظف بنك/صراف/مستشار/صحفي/كاتب/شاعر/روائي/ملحن/منشد/مقدم برامج/يوتيوبر/مؤثر/رسام قصص مصورة/نحات/خطاط/مصمم جرافيك/مصمم ألعاب/لاعب محترف/حكم مصارعة/مدرب كاراتيه/طاهي سوشي/باريستا/حارس شخصي/بحار/ربان طائرة/مراقب جوي/ميكانيكي طيارات/عامل محطة بنزين/بائع تمر/دلال سيارات/عامل مزرعة/نحال/مربي خيل/بيطري خيول/صانع فخار'},
+{id:'food',n:'أكلات ومشروبات',w:'كبسة/بيتزا/برجر/آيسكريم/شاي/قهوة/حليب/بيض/خبز/رز/تمر/شوربة/بطاطس مقلية/جريش/مرقوق/قرصان/مندي/شاورما/فلافل/سوشي/مكرونة/لقيمات/كنافة/فشار/حمص/فول/سمبوسة/ساندويتش/عصير برتقال/فطيرة/شوكولاتة/مطبق/مطازيز/سليق/حنيني/معصوب/كليجا/مضغوط/مفطح/ورق عنب/تبولة/كرواسون/بان كيك/قهوة عربية/شاي كرك/سلطة/دونات/ستيك/هوت دوغ/ناجتس/بسبوسة/أم علي/مشروب غازي/لبن/عسل/جبن/زبدة/نودلز/كباب/مشاوي/شكشوكة/فطور الصباح/علكة/مصاص/كعك/بقلاوة/مهلبية/فتة/كشري/ملوخية/مقلوبة/منسف/ماء/عصير ليمون/ميلك شيك/مطبق حلو/بليلة/فول بالزيت/عريكة/كبدة/مصابيب/حنيذ/زربيان/سلونة/دجاج مشوي/بروستد/مقادم/شوربة عدس/مسقعة/محشي/كفتة/لازانيا/تاكو/بوريتو/رامن/دمبلنق/بوظة/تشيز كيك/براونيز/كب كيك/وافل/كريب/ماكرون/تيراميسو/كوكيز/جيلي/حلاوة طحينية/معمول/غريبة/رز بحليب/كسترد/سحلب/زنجبيل بالحليب/موهيتو/عصير مانجو/عصير فراولة/ماء غازي/قهوة مثلجة/كابتشينو/لاتيه/إسبريسو/شاي بالنعناع/زعتر/لبنة/مثلوثة/مظبي/كبيبة/سمبوسة جبن/فطائر سبانخ/مناقيش/صفيحة/فتوش/بابا غنوج/متبل/شيش طاووق/أوصال/كفتة داود باشا/برياني/دال/بانيبوري/سمك مشوي/صيادية/روبيان مقلي/كاري/بيف ستروغانوف/باستا ألفريدو/ريزوتو/سلطة سيزر/كلوب ساندويتش/تشيكن برجر/فاهيتا/كيساديا/نوتيلا بالخبز/فطير مشلتت/بيض عيون/أومليت/قهوة سعودية/حليب بالهيل/عصير أفوكادو/عصير قصب/تمر هندي/سوبيا/جلاب/كركديه/لقمة القاضي/كيكة التمر/قطايف/بلح الشام/عيش السرايا/كريمة كراميل/ماكرونة بالبشاميل'},
+{id:'fruit',n:'فواكه وخضار',w:'موز/تفاح/بطيخ/برتقال/فراولة/عنب/مانجو/أناناس/رمان/كيوي/خوخ/مشمش/كرز/ليمون/جوافة/تين/شمام/أفوكادو/جزر/طماطم/خيار/بصل/ثوم/بطاطس/باذنجان/كوسا/فلفل حار/خس/ملفوف/بروكلي/قرنبيط/ذرة/فطر/بازلاء/فجل/بقدونس/نعناع/جوز هند/يقطين/فلفل رومي/زيتون/فستق/لوز/فول سوداني/بلح/توت/كمثرى/زنجبيل/شمندر/سبانخ/ليتشي/بابايا/فاكهة التنين/نبق/دوم/توت أزرق/توت العليق/جريب فروت/يوسفي/برقوق/خرشوف/كرفس/كراث/لفت/بامية/فاصوليا/عدس/كاجو/بندق/جوز/صنوبر/بطاطا حلوة/فلفل أسود/كزبرة/شبت/باشن فروت/رامبوتان/دوريان/قشطة/تين شوكي/سفرجل/ليم/نارنج/مشمش مجفف/زبيب/قرع/كرنب أحمر/خس روماني/جرجير/فلفل أصفر/طماطم كرزية/قلقاس/هليون/فطر شيتاكي/بصل أخضر/ثوم معمر/حبة البركة/كمون/هيل/زعفران/قرفة/قرنفل/كركم/بهارات/فلفل أحمر'},
+{id:'home',n:'أغراض البيت',w:'كرسي/طاولة/سرير/باب/شباك/مخدة/تلفزيون/ثلاجة/ساعة حائط/مفتاح/مرآة/شمعة/مروحة/فرشاة أسنان/صحن/مكنسة/غسالة/مكواة/مايكرويف/فرن/دولاب/ستارة/مصباح/شماعة/ريموت/مقص/سجادة/مكيف/خلاط/مجفف شعر/بطانية/إبريق/ميزان/منشفة/دلة/ممسحة/مطرقة/مفك/سلم/جرس الباب/طفاية حريق/مبخرة/كاميرا مراقبة/شاحن/مزهرية/ثرموس/مصيدة فئران/كنبة/ملعقة/شوكة/سكين/كوب/قدر/مقلاة/حنفية/صابون/مشط/فرشاة شعر/معجون أسنان/سلة مهملات/منبه/غسالة صحون/مكنسة كهربائية/نجفة/درج/خزانة أحذية/علاقة مفاتيح/بطارية/شنطة سفر/شمسية/كرسي هزاز/مكتبة كتب/رف/سجادة صلاة/مصحف/سبحة/مبخرة كهربائية/دلة قهوة/فناجيل/صينية/ترمس شاي/مصفاة/مبشرة/فتاحة علب/لوح تقطيع/حامل مناديل/علبة مناديل/مشجب/قفل/مزلاج/جرس/مرش/بانيو/كرسي حمام/مقعد خشبي/طاولة طعام/أباجورة/ممسحة أرجل/لوحة جدارية/برواز صور/حصالة/مكواة بخار/سلة غسيل/ملقط غسيل/حبل غسيل/مسدس غراء/شريط لاصق/صندوق أدوات/طقم كنب/كنب سرير/سرير أطفال/مهد/خزانة ملابس/تسريحة/مرآة طويلة/تلفزيون مسطح/وحدة تلفزيون/طاولة قهوة/بساط/موكيت/ورق جدران/نبتة ظل/أصيص زرع/ساعة رملية/مقص أظافر/مقص شعر/ماكينة حلاقة/فرشاة تنظيف/دلو/جردل/منفضة غبار/إسفنجة/قفازات تنظيف/معطر جو/مزيل رائحة/ستارة حمام/مناشف ورقية/لمبة/مقبس كهرباء/توصيلة/قاطع كهرباء/عداد كهرباء/خزان ماء/سخان ماء/فلتر ماء/صندوق بريد/جرس لاسلكي/مظلة سيارة/حديقة منزلية/أرجوحة/شواية'},
+{id:'school',n:'المدرسة والمكتب',w:'قلم/مسطرة/ممحاة/براية/دباسة/آلة حاسبة/فرجار/منقلة/سبورة/طباشير/دفتر/كتاب/شنطة مدرسية/ألوان/مقلمة/خريطة/مجسم الكرة الأرضية/لاصق/مشبك ورق/ختم/ظرف رسالة/قلم تحديد/أوراق لاصقة/كرسي دوار/لابتوب/فلاشة/جرس المدرسة/مقصف/فسحة/اختبار/شهادة/واجب/معلم رياضة/مختبر علوم/مكتبة المدرسة/حافلة المدرسة/طابور الصباح/ملف/مكتب/اجتماع/بطاقة موظف/بصمة الدوام/قهوة الصباح/إيميل/عرض تقديمي/حقيبة ظهر/قلم رصاص/قلم حبر/قلم جاف/ألوان خشبية/ألوان مائية/فرشاة رسم/لوحة رسم/كراسة رسم/صلصال/مجهر المدرسة/جدول الحصص/حصة رياضة/حصة فنية/إذاعة مدرسية/لوحة الشرف/وكيل المدرسة/المرشد الطلابي/غياب/تأخير/إجازة صيفية/تخرج/حفل تخرج/بحث مدرسي/مشروع تخرج/عرض بوربوينت/ورشة عمل/دورة تدريبية/ترقية/راتب/إجازة سنوية/مكيف المكتب/طابعة المكتب/غرفة اجتماعات/كرسي مدير/حصة لغة عربية/حصة رياضيات/حصة علوم/حصة إنجليزي/حصة تاريخ/حصة جغرافيا/حصة حاسب/حصة دين/المسابقة الثقافية/النشاط الطلابي/الرحلة المدرسية/يوم المعلم/يوم الطالب/جدول الاختبارات/ورقة الأسئلة/ورقة الإجابة/التصحيح/الدرجة الكاملة/رسوب/نجاح/دور ثاني/الشهادة الثانوية/القبول الجامعي/المحاضرة/الدكتور الجامعي/الملزمة/الكافتيريا/بطاقة الطالب/رقم الجلوس/قاعة الاختبار'},
+{id:'body',n:'أعضاء الجسم',w:'عين/أذن/أنف/فم/يد/رجل/ركبة/كوع/شعر/أسنان/لسان/قلب/بطن/ظهر/رقبة/كتف/أصابع/حواجب/رموش/ذقن/خد/جبهة/أظافر/عظم/معدة/رئة/دماغ/عضلة/كاحل/معصم/سرة/جمجمة/عمود فقري/شفايف/إبهام/كعب/لحية/شنب/غمازة/دم/حاجب/جفن/شامة/نمش/ظفر القدم/باطن القدم/راحة اليد/خنصر/سبابة/بنصر/الوسطى/ساعد/زند/فخذ/ساق/ورك/خصر/صدر/حنجرة/لوزتين/لثة/ضرس/ناب/قرنية/بؤبؤ العين/طبلة الأذن/شحمة الأذن/فروة الرأس/صلعة/تجاعيد/عرق/دموع/نبض/كبد/كلية/أمعاء/مثانة/بنكرياس/طحال/حجاب حاجز/شعر أبيض/أسنان لبنية/ضرس العقل/عضلات البطن/عظمة الترقوة/الركبة اليمنى/أذن وسطى/الحبل الصوتي/بصمة الإصبع/حدقة'},
+{id:'acts',n:'أفعال وحركات',w:'يسبح/يركض/ينام/يأكل/يضحك/يبكي/يرقص/يكتب/يقرأ/يطبخ/يصفق/يقفز/يغني/يشرب/يمشي/يقود سيارة/يركب دراجة/يغسل الصحون/يصيد سمك/يتزلج/يصعد درج/يلعب بلوت/يحلق ذقنه/يكوي ملابس/يتمرن/يعطس/يتثاءب/يصور سيلفي/يرمي كرة/يتسلق جبل/يركب خيل/يكنس/يطير طيارة ورقية/يغير كفر/يحمل بطيخة/يمشي على حبل/يلبس شماغ/يركب جمل/ينصب خيمة/يقشر بصل/يحفر عن كنز/يحلب بقرة/يدف عربية/يمشي على القمر/يقفز بالمظلة/ينفخ بالون/يقطع شجرة/يفرش أسنانه/يربط جزمته/يصب قهوة/يلعب بلايستيشن/يشوي لحم/يعد فلوس/يحمل شنطة ثقيلة/يزحف/يتزحلق على موز/يصيد ذبابة/يفتح علبة/يكتب على الكيبورد/يرسم/يخيط/يمسح الأرض/يسوق دباب/يلعب كرة سلة/يتصارع/يهرب من نحلة/يدور شي ضايع/يرفع أثقال/يغسل سيارته/يطير/يصفر/يغمز/يعانق/يصافح/يلوح/يهمس/يصرخ/يتأمل/يطبخ كبسة/يحمّص قهوة/يصب شاي/يذاكر/يغش في الاختبار/ينتظر الباص/يتسوق/يدفع العربة/يكسر البيض/يعجن/يقلي/يشم وردة/يقطف تفاح/يسقي الزرع/يطير حمام/يصبغ جدار/يركّب لمبة/يفتح مظلة/يجدف قارب/يصيد بالصقر/يلعب تنس/يسدد ضربة جزاء/يحرس المرمى/يمشي نايم/يحلم كابوس/يشخر/يحك راسه/يقص أظافره/يقلد صوت قطة/يقلد ديك/يطير مثل طيارة/يمشي مثل البطريق/يلعب بالرمل/يبني قلعة رمل/يسبح بالمسبح/يقفز بالترامبولين/يتزلج على الجليد/يرمي سهم/يطلق نار بالقوس/يركب أفعوانية/يأكل آيسكريم ذايب/ينفخ شمع الكيك/يفتح هدية/يلف هدية/يعلق زينة/يصور فيديو/يسوي بث مباشر/يرد على مكالمة/يكتب رسالة/يطبع ورقة/يدق مسمار/يقطع خشب/يلحم حديد/يركب أثاث/يحمل كرتون/يدف سيارة خربانة/يعبي بنزين/يغير زيت السيارة/يوقف سيارة/ينتظر إشارة/يركب طيارة/يفحص الجواز/يسحب شنطة/ينام بالطيارة/يتمشى بالمول/يجرب ملابس/يدفع بالبطاقة/يحلب ناقة/يذبح خروف/يشوي ذرة/يقطع بطيخ/يعصر برتقال/يقلب البيض/يعجن خبز/يكسر جوز/يقشر موز/يأكل بالعيدان/يشرب من الشفاطة/يتذوق أكل حار'},
+{id:'sports',n:'رياضات',w:'كرة قدم/كرة سلة/سباحة/تنس/جري/ملاكمة/بولينغ/كاراتيه/ركوب دراجات/كرة طائرة/تنس طاولة/جولف/رماية/فروسية/تزلج على الجليد/غوص/رفع أثقال/مصارعة/بلياردو/هوكي/بيسبول/جمباز/تسلق/قفز بالزانة/رمي الرمح/سباق الهجن/ركوب الأمواج/مبارزة/كيرلنغ/كريكت/قفز حواجز/تجديف/رمي المطرقة/رمي السهام/سنوكر/قفز طويل/كرة اليد/فنون قتالية مختلطة/تايكوندو/جودو/سباق سيارات/بادل/يوغا/ماراثون/قفز مظلي/كرة الماء/سباق الخيل/تزلج على الثلج/صيد بالصقور/رمي الجلة/كرة قدم شاطئية/سكيت بورد/سباق دراجات نارية/سباق قوارب/رماية بالقوس/تزلج على الماء/التزحلق على الرمال/ركوب الدراجات الجبلية/الملاكمة التايلندية/الكيك بوكسنغ/الووشو/الغطس/السباحة المتزامنة/الريشة الطائرة/الإسكواش/الرغبي/كرة القدم الأمريكية/سباق الحواجز/الوثب الثلاثي/الوثب العالي/الرياضات الإلكترونية/الهوكي على العشب/السومو/الباركور/الكروس فيت/التزلج الفني/التجديف بالكاياك/ألعاب القوى/الدراجات الجبلية/ركوب الثيران/الرياضات الشاطئية/سباق التحمل/صيد السمك/التجديف الشراعي/الإبحار/البولو/كرة الصالات/الكرة الطائرة الشاطئية/الرمي بالمسدس/الخماسي الحديث/الترياثلون/الملاكمة النسائية/المشي السريع/الهايكنغ/التخييم/الرمي بالصحن/التزلج السريع/السباحة الحرة/سباحة الصدر/سباحة الظهر/سباحة الفراشة/القفز من المنصة/ضربة حرة/ضربة ركنية/ركلة جزاء/تسلل/ضربة رأسية/هاتريك/بطاقة حمراء/بطاقة صفراء/هدف ذهبي/دوري روشن/كأس العالم/دوري أبطال آسيا/الأولمبياد/الفورمولا 1/رالي داكار'},
+{id:'boardg',n:'ألعاب شعبية وطاولة',w:'بلوت/كيرم/شطرنج/دومينو/أونو/مونوبولي/سكرابل/جاكارو/طاق طاق طاقية/الغميضة/حجرة ورقة مقص/الكراسي الموسيقية/شد الحبل/نط الحبل/الزقطة/سلالم وثعابين/مكعب روبيك/سودوكو/كلمات متقاطعة/بازل/طائرة ورقية/المافيا/جنغا/عسكر وحرامية/البيبي فوت/الكوتشينة/لودو/الطاولة/ألغاز/تحدي الصمت/الزلاجة/الدراجة الهوائية/المراجيح/الزحليقة/النطيطة/الكرة الحديدية/الرسم بالحروف/حرب الوسادات/كوت بو ستة/هند/تريكس/سبيتة/بنك الحظ/الحرامي والشرطي/تحدي الضحك/الكلمة الممنوعة/من أنا/عشرين سؤال/الجمل المتقاطعة/أكس أو/قطار الكلمات/شطرنج صيني/طاولة الزهر/لعبة الذاكرة/بالونات الماء/لعبة الكنز/البحث عن الأشياء/تيلي ماتش/الجري بالكيس/البيضة والملعقة/الحجلة/الدوامة الخشبية/الكرات الزجاجية/قوس ونشاب/مسدس ماء/صيد السمك المغناطيسي/فرفيرة/كلودو/أبطال الكلمات/حرف وكلمة/إنسان حيوان جماد/التخمين بالرسم/ألغاز الصور/الكلمة السرية/تحدي الأكل الحار/تحدي الثلج/تحدي القارورة/صيد التفاح/القفز بالحبل الطويل/سباق الأكياس/الكرة الطائرة بالبالون/الشطرنج الحي/الدومينو الطويل'},
+{id:'ksa',n:'لاعبين سعوديين',w:'سالم الدوسري/ماجد عبدالله/سامي الجابر/ياسر القحطاني/محمد العويس/فراس البريكان/سعود عبدالحميد/ياسر الشهراني/محمد نور/حسين عبدالغني/نواف العابد/صالح الشهري/سلمان الفرج/محمد كنو/علي البليهي/عبدالرحمن غريب/تيسير الجاسم/أسامة هوساوي/محمد الشلهوب/عبدالله عطيف/يوسف الثنيان/محمد الدعيع/صالح النعيمة/فهد الغشيان/سعيد العويران/نواف التمياط/خالد مسعد/عبدالله الدعيع/حمد المنتشري/مالك معاذ/فهد المولد/هتان باهبري/حسان تمبكتي/عبدالإله العمري/ناصر الدوسري/عبدالله الحمدان/سلطان الغنام/نواف العقيدي/مصعب الجوير/أيمن يحيى/محمد البريك/عبدالله المعيوف/هيثم عسيري/ياسر المسيليم/سعود كريري/عمر هوساوي/سامي النجعي/عبدالله رديف/علي الحسن/مختار علي/عبدالله الخيبري/ناصر الشمراني/مختار فلاته/أحمد عطيف/محمد السهلاوي/يحيى الشهري/وليد عبدالله/مبروك زايد/رضا تكر/عبدالله الواكد/أحمد بهجا/صالح الصقري/فؤاد أنور/خميس العويران/محمد الخليوي/سعد الحارثي/منصور الحربي/عبدالله الزوري/عيسى المحياني/عبدالعزيز البيشي/مراد هوساوي/زياد الجهني/حمدان الشمراني/علي مجرشي/طلال المشعل/إبراهيم سويد/عبده عطيف/محمد عبدالجواد/يوسف خميس/فهد الهريفي'},
+{id:'world',n:'لاعبين عالميين',w:'ميسي/رونالدو/نيمار/مبابي/محمد صلاح/بنزيما/هالاند/زيدان/رونالدينيو/بيكهام/مودريتش/لامين يامال/فينيسيوس/رياض محرز/كانتي/ساديو ماني/أشرف حكيمي/ليفاندوفسكي/هاري كين/دي بروين/بوفون/كاسياس/راموس/بيليه/مارادونا/رونالدو الظاهرة/تيري هنري/إبراهيموفيتش/بيرلو/إنييستا/تشافي/كاكا/مالديني/فيغو/كرويف/بيلينغهام/رودري/فالفيردي/ساكا/فودين/بالمر/موسيالا/رافينيا/بيدري/سون هيونغ مين/غريزمان/لوكاكو/ياسين بونو/فان دايك/كورتوا/نوير/توني كروس/لاوتارو مارتينيز/خوليان ألفاريز/دي ماريا/سواريز/إيتو/دروغبا/مالكوم/كوليبالي/ميتروفيتش/روبن نيفيز/فيرمينو/أوديغارد/كاسيميرو/هازارد/مولر/روبن/ريبيري/غاريث بيل/كافاني/أغويرو/فالكاو/بيكيه/بويول/تير شتيغن/أليسون/إيدرسون/مارسيلو/داني ألفيس/ريفالدو/روبرتو كارلوس/كافو/باجيو/توتي/ديل بييرو/نيستا/كانافارو/زانيتي/فان باستن/خوليت/شيفتشينكو/مايكل أوين/جيرارد/لامبارد/سكولز/روني/فييرا/بيركامب/بيتر تشيك/خوان ماتا/فيرناندو توريس/دافيد فيا/تشابي ألونسو/بوسكيتس/هندرسون/أرنولد/روبرتسون/ديكلان رايس/ساليبا/مارتينيلي/ديبالا/هيغواين/أوسيمين/كفاراتسخيليا/رافائيل لياو/باريلا/دوناروما/فيراتي/ثيو هيرنانديز/تشواميني/كامافينغا/رودريغو/إندريك/أراوخو/كوبارسي/غافي/نيكو ويليامز/داني أولمو/فلوريان فيرتز/غوندوغان/ستيرلينغ/دي ليخت/فرينكي دي يونغ/فان بيرسي/سنايدر/حكيم زياش/يوسف النصيري/سفيان أمرابط/عمر مرموش/إسماعيل بن ناصر/أبوتريكة/حسام حسن/مجدي عبدالغني/يونس محمود/علي مبخوت/عموري/أكرم عفيف/المعز علي'},
+{id:'stars',n:'نجوم رياضة',w:'محمد علي كلاي/مايك تايسون/يوسين بولت/مايكل جوردن/روجر فيدرر/نوفاك ديوكوفيتش/رافائيل نادال/خبيب نورمحمدوف/كونور ماكغريغور/ليبرون جيمس/كوبي براينت/لويس هاميلتون/مايكل شوماخر/تايغر وودز/مايكل فيلبس/سيرينا ويليامز/ماكس فيرستابن/ستيفن كاري/شكيل أونيل/جون جونز/إسلام ماخاتشيف/أليكس بيريرا/كارلوس ألكاراز/يانيك سينر/جون سينا/ذا روك/أندرتيكر/هالك هوجان/بروس لي/فلويد مايويذر/كانيلو ألفاريز/أنتوني جوشوا/تايسون فيوري/فيكتور ويمبانياما/دوين واد/فرناندو ألونسو/ماجيك جونسون/لاري بيرد/كريم عبدالجبار/تيم دنكان/ديرك نوفيتسكي/كيفن دورانت/يانيس أنتيتوكونمبو/لوكا دونتشيتش/نيكولا يوكيتش/باتريك ماهومز/توم برادي/سيمون بايلز/ناديا كومانتشي/كارل لويس/مو فرح/هشام الكروج/أندريه أغاسي/بيت سامبراس/ماريا شارابوفا/أنس جابر/فرانسيس نغانو/أندرسون سيلفا/جورج سان بيير/روندا روزي/ماني باكياو/أولكسندر أوسيك/لينوكس لويس/أيرتون سينا/سيباستيان فيتل/شارل لوكلير/كيمي رايكونن/الأمير نسيم حميد/يزيد الراجحي/ستيف أوستن/راي ميستيريو/دانيال ريكاردو/لاندو نوريس/أوسكار بياستري/جورج راسل/نيكي لاودا/آلان بروست'},
+{id:'arser',n:'مسلسلات خليجية وعربية',w:'طاش ما طاش/درب الزلق/باب الحارة/العاصوف/شباب البومب/سيلفي/خيوط المعازيب/الهيبة/ضيعة ضايعة/مرايا/الزير سالم/رأفت الهجان/الكبير أوي/خالتي قماشة/عائلة الحاج متولي/بيني وبينك/ليالي الحلمية/التغريبة الفلسطينية/الخربة/عمر/صراع على الرمال/ساهر الليل/بقعة ضوء/يوميات مدير عام/رشاش/أم هارون/ريا وسكينة/الاختيار/منهو ولدنا/مسامير/على الدنيا السلام/حاير طاير/جعفر العمدة/لن أعيش في جلباب أبي/الضوء الشارد/الحشاشين/صلاح الدين الأيوبي/حديث الصباح والمساء/سكة سفر/هوامير الصحراء/البيت بيتك/الأسطورة/نسر الصعيد/الأب الروحي/حارة اليهود/لعبة نيوتن/بطلوع الروح/موجة حارة/جزيرة غمام/الندم/الهيبة العودة/خمسة ونص/عروس بيروت/ابتسم أيها الجنرال/شارع الأعشى'},
+{id:'wser',n:'مسلسلات عالمية',w:'صراع العروش/بريكنغ باد/فريندز/لعبة الحبار/لا كاسا دي بابيل/سترينجر ثينغز/بيكي بلايندرز/الموتى السائرون/شيرلوك/وينزداي/ذا بويز/دارك/بريزن بريك/لوست/مستر بين/ذا أوفيس/سكسشن/بيتر كول ساول/ذا ويتشر/ويستوورلد/تشيرنوبل/هاوس أوف ذا دراغون/ذا مندلوريان/ذا كراون/قيامة أرطغرل/وادي الذئاب/حريم السلطان/ناركوس/ديكستر/دكتور هاوس/سوبرناتشرال/ذا بيغ بانغ ثيوري/بلاك ميرور/هاو آي مت يور ماذر/ذا بير/وايت لوتس/يلوستون/تيد لاسو/ون بيس المسلسل/أفاتار آنج/واندا فيجن/مون نايت/هوك آي/أوزارك/مايند هنتر/لوبين/إليت/كوبرا كاي/ذا أمبريلا أكاديمي/ذا ساندمان/ثري بادي بروبلم/شوغون/فول أوت/سيفيرانس/ذا كيلينغ/إيميلي في باريس/بريدجيرتون/ذا غود دكتور/غريز أناتومي/موني هايست كوريا/ذا غلوري/كينغدوم'},
+{id:'armov',n:'أفلام عربية وسعودية',w:'الرسالة/عمر المختار/الناظر/اللمبي/وجدة/الإرهاب والكباب/صعيدي في الجامعة الأمريكية/الكيت كات/عسل أسود/طير إنت/السفارة في العمارة/مندوب الليل/سطار/ناقة/هجان/بركة يقابل بركة/الفيل الأزرق/الجزيرة/ولاد رزق/مافيا/همام في أمستردام/جعلتني مجرما/بوحة/عبود على الحدود/شمس الزناتي/كيرة والجن/الممر/ليلة سقوط بغداد/ثلاثة يشتغلونها/الكنز/إكس لارج/تيتو/إبراهيم الأبيض/النوم في العسل/الإرهابي/طيور الظلام/سلام يا صاحبي/اللي بالي بالك/ألف مبروك/كده رضا/الهامور ح.ع/شمس المعارف/حد الطار/الإنس والنمس/صاحب صاحبه/حرامية في كي جي تو/ظرف طارق/عبده موتة/الحريفة/بحب السيما/الرهينة/مرجان أحمد مرجان/عريس من جهة أمنية/ابن القنصل/واحد من الناس/إسماعيلية رايح جاي/أمير البحار/الدادة دودي/كابتن مصر/البدلة/الخلية/تراب الماس/الضيف/عمر وسلمى/زكي شان/ميدو مشاكل/حين ميسرة/الكيف/أبو علي'},
+{id:'wmov',n:'أفلام عالمية',w:'تايتانيك/الأسد الملك/هاري بوتر/سبايدر مان/باتمان/أفاتار/شريك/فروزن/توي ستوري/حديقة الديناصورات/الفك المفترس/المهمة المستحيلة/ماتريكس/العراب/السرعة والغضب/قراصنة الكاريبي/سيد الخواتم/حرب النجوم/الرجل الحديدي/المنتقمون/جوكر/البحث عن نيمو/مدغشقر/كونغ فو باندا/وحدي في المنزل/رامبو/روكي/العودة إلى المستقبل/إنسبشن/إنترستيلر/المصارع/القلب الشجاع/الخلاص من شاوشانك/فورست غامب/نادي القتال/أوبنهايمر/الطفيلي/ترومان شو/راتاتوي/وول-إي/إي تي/الفارس الأسود/جون ويك/موانا/كوكو/إنسايد آوت/زوتوبيا/المدمر/ماد ماكس/باربي/دون/توب غن/كينغ كونغ/غودزيلا/مينيونز/سيارات/شركة المرعبين/الجميلة والوحش/جومانجي/ذا هانغ أوفر/علاء الدين/ذهب مع الريح/الحديقة الجوراسية/عالم الديناصورات/حرب العوالم/المريخي/البحث عن دوري/إنكريديبلز/بلاك بانثر/عائلة آدامز/حياة باي/ليلة في المتحف/شارلي ومصنع الشوكولاتة/المنتقمون نهاية اللعبة/المنتقمون حرب اللانهاية/سبايدرمان لا طريق للعودة/دكتور سترينج/كابتن مارفل/جستس ليغ/سوبرمان رجل الفولاذ/حراس المجرة/لوغان/إكس مين/المتحولون/ترانسفورمرز/شرلوك هولمز/ذا ماسك/ليار ليار/مستر بين في إجازة/دكتور دوليتل/طروادة/300 إسبرطي/الإسكندر/إنديانا جونز/جيمس بوند سكايفول/كازينو رويال/ذا إكسبندبلز/الأيرلندي/ذا ولف أوف وول ستريت/كاتش مي إف يو كان/ذا تيرمينال/كاست أواي/ذا غرين مايل'},
+{id:'toons',n:'كرتون وأنمي',w:'توم وجيري/سبونج بوب/كابتن ماجد/المحقق كونان/بوكيمون/ون بيس/ناروتو/النمر الوردي/جريندايزر/عدنان ولينا/سالي/ريمي/هايدي/الكابتن رابح/دراغون بول/أبطال الديجيتال/سلام دانك/هجوم العمالقة/فلونة/ساسوكي/السنافر/سكوبي دو/باباي/ميكي ماوس/ديث نوت/هنتر × هنتر/جوجوتسو كايسن/قاتل الشياطين/ماوكلي/عهد الأصدقاء/زينة ونحول/مازنجر/بليتش/صاحب الظل الطويل/جزيرة الكنز/بن 10/سابق ولاحق/تيمون وبومبا/عائلة سيمبسون/دورا/ماشا والدب/الخروف شون/يوغي يو/بي بليد/داي الشجاع/ون بنش مان/ماي هيرو أكاديميا/سايلور مون/فتيات القوة/بوجي وطمطم/افتح يا سمسم/النمر المقنع/الكابتن تسوباسا/مغامرات سندباد/بوكيمون بيكاتشو/أبطال الكرة/الحديقة السرية/ليدي أوسكار/بيل وسبستيان/ماروكو الصغيرة/شين شان/دوريمون/هامتارو/بن تن/الفتيات الخارقات/فينياس وفيرب/آفاتار أسطورة آنج/غامبول/أوقات المغامرة/إخوان الدب/بينك بانثر/ريك ومورتي/فاميلي غاي/فلينستون/جيتسون/سنفور غضبان/بات مان بيوند'},
+{id:'games',n:'ألعاب فيديو',w:'فيفا/ماينكرافت/فورتنايت/ببجي/ماريو/سونيك/باك مان/تتريس/قراند/كول أوف ديوتي/أمونق أس/كراش/كلاش أوف كلانس/روبلوكس/ريد ديد ريدمبشن/ذا لاست أوف أس/صب واي سيرفرز/كاندي كراش/فلابي بيرد/أنغري بيردز/ستريت فايتر/تيكن/مورتال كومبات/زيلدا/بيس/كاونتر سترايك/غاد أوف وور/ريزدنت إيفل/أنتشارتد/إلدن رينغ/أساسنز كريد/ميتال غير/هالو/ديابلو/سايلنت هيل/فاينل فانتسي/أوفرواتش/فول غايز/ذا سيمز/ماريو كارت/دوتا/فالورانت/أبيكس ليجندز/روكيت ليغ/جينشن إمباكت/سوبر سماش بروز/سكايرم/هوغوورتس ليغاسي/ستاردو فالي/أوفركوكد/نيد فور سبيد/كلاش رويال/بوكيمون غو/غيتار هيرو/تيك تاك تو/الثعبان/سوبر ماريو 64/ذا ويتشر 3/سايبربنك/هوليو نايت/سبلاتون/أنيمال كروسينغ/ليغ أوف ليجندز/وورلد أوف ووركرافت/بلودبورن/سيكيرو/هيتمان/فار كراي/بيوشوك/بورتال/هاف لايف/إي فوتبول/كيربي/دونكي كونغ/ميترويد/كاستل فانيا/ميغا مان/بومبرمان/كينغ أوف فايترز/سولكاليبر/رينبو سكس/باتلفيلد/ديستني/أنثم/بالدرز غيت/ماس إفكت/ستار فيلد/هورايزن/ديث ستراندينغ/غوست أوف تسوشيما/سبايدرمان مايلز/راتشيت آند كلانك/ليتل بيغ بلانيت/غران توريزمو/فورزا/فيفا موبايل/بابجي موبايل/فري فاير/كول أوف ديوتي موبايل/تيمبل رن/فروت نينجا/كت ذا روب/بلونز/زوما/هاي داي/فارم فيل'},
+{id:'prov',n:'أمثال وأقوال',w:'الصبر مفتاح الفرج/الوقت من ذهب/يد وحدة ما تصفق/الجار قبل الدار/اللي فات مات/رب ضارة نافعة/القرد في عين أمه غزال/عصفور في اليد ولا عشرة على الشجرة/الطيور على أشكالها تقع/من حفر حفرة لأخيه وقع فيها/مد رجولك على قد لحافك/اللي ما يعرف الصقر يشويه/الباب اللي يجيك منه الريح سده واستريح/يا غريب كن أديب/من شب على شيء شاب عليه/الصيت ولا الغنى/كل إناء بما فيه ينضح/اللي ما يطول العنب يقول عنه حامض/الكلام من فضة والسكوت من ذهب/جزاء سنمار/عادت حليمة لعادتها القديمة/ما طار طير وارتفع إلا كما طار وقع/يموت الزمار وأصابعه تلعب/اللي اختشوا ماتوا/الوقت كالسيف إن لم تقطعه قطعك/رجع بخفي حنين/أكلت يوم أكل الثور الأبيض/على نفسها جنت براقش/سبق السيف العذل/اللي ما يعرفك يجهلك/الشق أكبر من الرقعة/الطمع يقل ما جمع/كل يغني على ليلاه/لكل جواد كبوة/خالف تعرف/العين ما تعلى على الحاجب/اللي بيته من زجاج لا يرمي الناس بالحجارة/الحركة بركة/مصائب قوم عند قوم فوائد/زي الأطرش في الزفة/شر البلية ما يضحك/يا جبل ما يهزك ريح/الصديق وقت الضيق/خذوا الحكمة من أفواه المجانين/باب النجار مخلع/اللي في القدر يطلعه الملاس/دود الخل منه وفيه/اللي ما له أول ما له تالي/ما كل مرة تسلم الجرة/اللي يده في الماء مو مثل اللي يده في النار/الكلب ينبح والقافلة تسير/إذا كان الكلام من فضة فالسكوت من ذهب/اطلبوا العلم ولو في الصين/العجلة من الشيطان/في التأني السلامة/الحاجة أم الاختراع/درهم وقاية خير من قنطار علاج/لا تؤجل عمل اليوم إلى الغد/من جد وجد ومن زرع حصد/من طلب العلا سهر الليالي/اتق شر الحليم إذا غضب/الجنة تحت أقدام الأمهات/خير الكلام ما قل ودل/القناعة كنز لا يفنى/ابعد عن الشر وغني له/اللي ما يشوف من الغربال أعمى/يا ما تحت السواهي دواهي/دخول الحمام مو مثل طلوعه/حط في الخرج/زي اللي يدور على إبرة في كومة قش/كل شي ولا الفشيلة/اللي استحوا ماتوا/مع الخيل يا شقرا/لو فيه خير ما رماه الطير/يكفيك من الشر سماعه/كل ممنوع مرغوب/الغايب حجته معه/الرجال مخابر مو مناظر/اللي ما يقدر على الحمار يتشطر على البردعة/حبل الكذب قصير/يا بخت من نفع واستنفع/الشمس ما تتغطى بغربال/الكثرة تغلب الشجاعة/ما يجيبها إلا رجالها/عيش يا كديش لين ينبت الحشيش/طق الحديد وهو حامي/لا يلدغ المؤمن من جحر مرتين/أول القصيدة كفر/إللي فيه طبع ما يغيره/خذ الحكمة من أفواه الصغار/بيت الضيق يسع ألف صديق/من سار على الدرب وصل/الجود من الموجود/الشي من معدنه ما يستغرب/جاء يكحلها عماها/كل فتاة بأبيها معجبة/ما فات الفوت ما ينفع الصوت/ضربني وبكى وسبقني واشتكى/اللي ما يعرف تدابيره حنطته تاكل شعيره/الضرب في الميت حرام/الدنيا دوارة/مثل الثور الأعمى/عمر الشقي بقي/الساكت عن الحق شيطان أخرس/المكتوب على الجبين لازم تشوفه العين/اللي ما يبكي ما ينعطى حليب/خير البر عاجله/الناس أجناس'},
+{id:'countries',n:'دول',w:'مصر/اليابان/البرازيل/أمريكا/الصين/الهند/إيطاليا/أستراليا/روسيا/المكسيك/كندا/إسبانيا/تركيا/فرنسا/هولندا/سويسرا/المغرب/أيسلندا/النرويج/نيوزيلندا/الأرجنتين/الدنمارك/السعودية/الكويت/الإمارات/قطر/البحرين/عمان/الأردن/لبنان/العراق/الجزائر/تونس/ألمانيا/بريطانيا/البرتغال/اليونان/كوريا الجنوبية/إندونيسيا/ماليزيا/تايلاند/جنوب أفريقيا/كينيا/السويد/جامايكا/كوبا/بيرو/الفلبين/اليمن/سوريا/فلسطين/ليبيا/السودان/موريتانيا/الصومال/جيبوتي/باكستان/أفغانستان/إيران/بنغلاديش/سريلانكا/نيبال/فيتنام/فنلندا/بولندا/النمسا/بلجيكا/أيرلندا/التشيك/المجر/رومانيا/أوكرانيا/كرواتيا/صربيا/تشيلي/كولومبيا/فنزويلا/الإكوادور/نيجيريا/إثيوبيا/غانا/السنغال/الكاميرون/تنزانيا/المالديف/جزر القمر/أوغندا/رواندا/زامبيا/زيمبابوي/أنغولا/موزمبيق/ناميبيا/بوتسوانا/ساحل العاج/مالي/النيجر/تشاد/إريتريا/أوزبكستان/كازاخستان/أذربيجان/جورجيا/أرمينيا/منغوليا/كوريا الشمالية/ميانمار/كمبوديا/لاوس/بروناي/تايوان/بوليفيا/باراغواي/الأوروغواي/بنما/كوستاريكا/هندوراس/غواتيمالا/جمهورية الدومينيكان/هايتي/البهاما/قبرص/مالطا/لوكسمبورغ/موناكو/الفاتيكان/سلوفينيا/سلوفاكيا/بلغاريا/ألبانيا/البوسنة/الجبل الأسود/إستونيا/لاتفيا/ليتوانيا/بيلاروسيا/فيجي/بابوا غينيا الجديدة'},
+{id:'cities',n:'مدن',w:'الرياض/جدة/مكة/المدينة المنورة/الدمام/أبها/الطائف/بريدة/حائل/تبوك/نجران/جازان/ينبع/الخبر/الأحساء/دبي/أبوظبي/الدوحة/المنامة/مسقط/القاهرة/بيروت/عمّان/باريس/لندن/نيويورك/طوكيو/إسطنبول/روما/موسكو/سيول/مدريد/برشلونة/ميلانو/لاس فيغاس/بانكوك/كوالالمبور/مراكش/البندقية/لوس أنجلوس/سنغافورة/جنيف/أمستردام/بكين/الجبيل/الباحة/سكاكا/عرعر/القطيف/المجمعة/الخرج/عنيزة/رابغ/أملج/الوجه/العين/الشارقة/رأس الخيمة/صلالة/الإسكندرية/شرم الشيخ/الأقصر/بغداد/دمشق/حلب/تونس العاصمة/الدار البيضاء/طنجة/فاس/إشبيلية/فلورنسا/فينيسيا/برلين/ميونخ/فيينا/براغ/زيورخ/أثينا/دبلن/ستوكهولم/أوسلو/تورنتو/فانكوفر/سان فرانسيسكو/ميامي/شيكاغو/ريو دي جانيرو/بوينس آيرس/سيدني/ملبورن/هونغ كونغ/شنغهاي/أوساكا/كيوتو/بالي/مومباي/جاكرتا/خميس مشيط/بيشة/القنفذة/الليث/المذنب/الرس/الزلفي/شقراء/الدوادمي/وادي الدواسر/حفر الباطن/الخفجي/رأس تنورة/الظهران/صفوى/النعيرية/طريف/القريات/تيماء/ضباء/حقل/نيوم/الفاو/صبيا/أبو عريش/فرسان/محايل عسير/النماص/تنومة/بلجرشي/المخواة/الطائف القديمة/عفيف/القويعية/الأفلاج/السليل/حوطة بني تميم/المزاحمية/ضرما/الغاط/عجمان/الفجيرة/أم القيوين/صحار/نزوى/الوكرة/الخور/المحرق/الجهراء/الأحمدي/إربد/العقبة/الزرقاء/طرابلس/صيدا/صور/اللاذقية/الموصل/البصرة/أربيل/صنعاء/عدن/الخرطوم/أسوان/بورسعيد/أغادير/وهران/قسنطينة/صفاقس/سوسة/نواكشوط'},
+{id:'land',n:'معالم',w:'برج إيفل/الأهرامات/برج خليفة/سور الصين العظيم/تمثال الحرية/برج بيزا المائل/ساعة بيغ بن/تاج محل/الكولوسيوم/جسر لندن/مدائن صالح/برج المملكة/البتراء/ماتشو بيتشو/تمثال المسيح الفادي/دار أوبرا سيدني/جبل إيفرست/شلالات نياغرا/الساحة الحمراء/قصر الحمراء/الدرعية/العلا/أبو الهول/برج الفيصلية/جسر الملك فهد/نافورة الملك فهد/حافة العالم/ديزني لاند/البيت الأبيض/جبل فوجي/الكرملين/قصر باكنغهام/جزر المالديف/الصحراء الكبرى/نهر النيل/البحر الأحمر/غابات الأمازون/القطب الشمالي/بوليفارد الرياض/المسجد الحرام/المسجد النبوي/الكعبة/جبل أحد/غار حراء/جبل الرحمة/المسجد الأقصى/قبة الصخرة/مسجد الشيخ زايد/برج العرب/برج الجوهرة/قصر المصمك/جبل طويق/قلعة صلاح الدين/جبل موسى/أكروبوليس/ستونهنج/أنغكور وات/جسر البوابة الذهبية/جبل رشمور/الغراند كانيون/ساحة تايمز سكوير/متحف اللوفر/قوس النصر/بوابة براندنبورغ/جسر تشارلز/برج طوكيو/البحر الميت/جبال الألب/قصر سلوى/حي الطريف/جبل القارة/كهوف الهفوف/صخرة عنتر/قلعة تاروت/جبال فيفا/جبل السودة/الشلال الأحمر/بحيرة الأصفر/وادي لجب/وادي الديسة/جزيرة فرسان/قلعة مارد/قصر إبراهيم/مسجد قباء/مقبرة البقيع/جبل النور/ممر النخيل/برج رافال/مركز الملك عبدالله المالي/حديقة الملك عبدالله/واجهة جدة البحرية/النافورة الراقصة/عين زبيدة/برج الساعة/مكتبة الملك فهد/حصن الفهيدي/قلعة البحرين/سوق واقف/دبي مول/جزيرة النخلة/متحف المستقبل/الأبراج الكويتية/قلعة نزوى/جامع السلطان قابوس/قلعة حلب/جامع الأمويين/أبراج بتروناس/برج ميلاد/المدينة المحرمة/جبل كليمنجارو/شلالات فيكتوريا/الحاجز المرجاني العظيم/جزيرة بالي/مضيق البوسفور/آيا صوفيا/قصر توبكابي/برج غلطة'},
+{id:'chars',n:'شخصيات خيالية',w:'سوبرمان/هالك/سندريلا/علي بابا/سنو وايت/بابا نويل/مصاص دماء/قرصان البحر/كابتن أمريكا/ثور مارفل/المرأة الخارقة/ديدبول/جيمس بوند/شيرلوك هولمز/دراكولا/فرانكنشتاين/السندباد/جحا/روبن هود/بيتر بان/ذات الرداء الأحمر/الأميرة النائمة/دارث فيدر/فولدمورت/ثانوس/لوكي/الدكتور سترينج/طرزان/زورو/روبنسون كروزو/أليس في بلاد العجائب/الرجل النملة/النمر الأسود/الأرملة السوداء/أكوامان/فلاش/دون كيشوت/الساحرة/الجني/الغول/حورية البحر/التنين/الزومبي/المومياء/الكابتن هوك/بينوكيو/رابونزل/الشاطر حسن/الرجل الخفي/الروبوت/الكائن الفضائي/الفارس/النينجا/الساموراي/الكاوبوي/الأميرة ياسمين/شبيك لبيك/الساحر ميرلين/الملك آرثر/هرقل/زيوس/ميدوسا/البطل الخارق/الشرير/القرصان ذو الساق الخشبية/ساحرة المكنسة/الأقزام السبعة/الأمير الضفدع/الدب بادينغتون/روبوت الفضاء/المحارب الروماني/الفايكنغ/الشبح/المستذئب/اليتي/وحش البحيرة/الكابتن نيمو/هيرميون/رون/غاندالف/فرودو/غولوم/فيونا/حمار شريك/باز يطير/وودي/إلسا/أولاف/ماوي/سيمبا/موفاسا/سكار/نيمو/دوري/ماكوين/ميني ماوس/دونالد داك/غوفي/بلوتو/سوبر ماريو/لويجي/الأميرة بيتش/باوزر/سونيك القنفذ/بيكاتشو/آش كيتشوم/ناروتو أوزوماكي/لوفي/غوكو/فيجيتا/كونان إيدوغاوا/جاك سبارو/هارلي كوين/كات وومن/عقلة الإصبع/جيني المصباح'},
+{id:'celebs',n:'مشاهير وفنانين',w:'محمد عبده/عبدالمجيد عبدالله/راشد الماجد/أم كلثوم/عبدالحليم حافظ/فيروز/عمرو دياب/نانسي عجرم/طلال مداح/كاظم الساهر/ماجد المهندس/أصالة/حسين الجسمي/ناصر القصبي/عبدالله السدحان/عادل إمام/محمد هنيدي/أحمد حلمي/شيرين/مايكل جاكسون/شاكيرا/تايلور سويفت/إد شيران/جستن بيبر/بيونسيه/إلفيس بريسلي/توم كروز/جاكي شان/ويل سميث/ليوناردو دي كابريو/جوني ديب/شارلي شابلن/روان أتكينسون/إيلون ماسك/ستيف جوبز/بيل غيتس/مارك زوكربيرغ/مستر بيست/أنجلينا جولي/براد بيت/ميريل ستريب/محمد رمضان/ياسر العظمة/دريد لحام/عبدالحسين عبدالرضا/سعاد عبدالله/حياة الفهد/عبدالله الرويشد/نبيل شعيل/رابح صقر/أحلام/نوال الكويتية/محمد منير/هاني شاكر/ديانا حداد/إليسا/نجوى كرم/وائل كفوري/راغب علامة/تامر حسني/محمد حماقي/فايز السعيد/خالد عبدالرحمن/عبادي الجوهر/أبو بكر سالم/يحيى الفخراني/أحمد زكي/نور الشريف/فاتن حمامة/ياسمين عبدالعزيز/أحمد السقا/كريم عبدالعزيز/أحمد مكي/إبراهيم الحجاج/فايز المالكي/حسن عسيري/ريان رينولدز/كيانو ريفز/توم هانكس/مورغان فريمان/دينزل واشنطن/سكارليت جوهانسون/زيندايا/توم هولاند/روبرت داوني جونيور/كريس هيمسوورث/برونو مارز/ذا ويكند/إمينيم/أبو فلة/جاك بلاك/جيم كاري/آدم ساندلر/إيدي ميرفي/سيلين ديون/ستيفي وندر/فريدي ميركوري'},
+{id:'history',n:'شخصيات تاريخية وعلماء',w:'أينشتاين/نيوتن/إديسون/دافنشي/بيكاسو/شكسبير/نابليون/كليوباترا/توت عنخ آمون/ابن سينا/ابن بطوطة/الخوارزمي/ابن الهيثم/صلاح الدين/عنترة بن شداد/حاتم الطائي/المتنبي/غاندي/مانديلا/كولومبوس/ماركو بولو/جنكيز خان/الإسكندر الأكبر/موتسارت/بيتهوفن/ماري كوري/غاليليو/داروين/نيل آرمسترونغ/الأخوان رايت/نيكولا تسلا/الفراعنة/هارون الرشيد/أرخميدس/فان غوخ/عباس بن فرناس/يوليوس قيصر/الجاحظ/ابن خلدون/فيثاغورس/ابن رشد/الإدريسي/جابر بن حيان/الرازي/الفارابي/الكندي/ابن النفيس/طارق بن زياد/سيبويه/الفراهيدي/الشافعي/امرؤ القيس/زرقاء اليمامة/أبراهام لينكولن/جورج واشنطن/ونستون تشرشل/مارتن لوثر كينغ/هيلين كيلر/الملكة إليزابيث/جوزيف ستالين/فلورنس نايتنغيل/أغاثا كريستي/ستيفن هوكينغ/كوبرنيكوس/أرسطو/أفلاطون/سقراط/هوميروس/رمسيس الثاني/نفرتيتي/قطز/بيبرس/محمد الفاتح/سليمان القانوني/عبدالرحمن الداخل/المأمون/ابن ماجد/أحمد بن طولون/زنوبيا/بلقيس/أبو العلاء المعري/أبو تمام/البحتري/أبو نواس/الخنساء/عمر الخيام/جلال الدين الرومي/ابن عربي/ابن حزم/ابن الجوزي/مايكل أنجلو/رامبرانت/تشايكوفسكي/فرويد/كارل ماركس/آدم سميث/نوبل/لويس باستور/ألكسندر فليمنغ/غراهام بيل/هنري فورد/والت ديزني/ستيف وزنياك'},
+{id:'veh',n:'مركبات',w:'سيارة/طيارة/قطار/دراجة/سفينة/صاروخ/باص/هليكوبتر/غواصة/دبابة/جرار زراعي/دراجة نارية/تاكسي/إسعاف/سيارة إطفاء/قارب/منطاد/تلفريك/حفارة/رافعة/سكوتر/شاحنة/قطار الملاهي/مترو/جت سكي/يخت/سيارة سباق/عربة خيل/زلاجة/كرفان/دباب/سيارة شرطة/ونيت/مكوك فضاء/طيارة ورقية/لنش/عربية أطفال/كرسي متحرك/عجلة الملاهي/ليموزين/سيارة كلاسيك/جيب/دبابة عسكرية/بارجة/حاملة طائرات/طائرة مقاتلة/طائرة شراعية/قطار بخاري/قطار سريع/ترام/حافلة بطابقين/عربة جولف/دراجة ثلاثية/دراجة رباعية/تريلا/ونش سحب/خلاطة أسمنت/كاسحة ثلج/قارب شراعي/قارب صيد/كاياك/عوامة/مركبة فضائية/صحن طائر/عربة قطار/عربة تسوق/زلاجة ثلج/سيارة سيدان/سيارة دفع رباعي/بيك أب/فان/ميكروباص/حافلة مدرسية/حافلة نقل جماعي/سيارة نقل أموال/سيارة دفن/سيارة كشف/عربة أطعمة/فود ترك/عربة آيسكريم/دراجة توصيل/طائرة ركاب/طائرة شحن/طائرة خاصة/طائرة بدون طيار/مظلة هوائية/بالون هواء ساخن/قطار الحرمين/مترو الرياض/عبارة/زورق سريع/غواصة سياحية/سفينة سياحية/ناقلة نفط/سفينة حاويات/قارب نجاة/لوح تجديف/سيارة هجينة/سيارة ذاتية القيادة/شاحنة قلابة/بلدوزر/مكنسة شوارع/سيارة نفايات/عربة جر/كرفان رحلات/دراجة سباق'},
+{id:'tech',n:'أجهزة وإلكترونيات',w:'جوال/كمبيوتر/كاميرا/سماعات/بلايستيشن/طابعة/ميكروفون/روبوت/درون/ساعة ذكية/تلسكوب/ميكروسكوب/مصعد/سلم كهربائي/بوصلة/رادار/قمر صناعي/مولد كهرباء/مكينة صراف/آلة كاتبة/آيباد/راوتر/نظارة واقع افتراضي/ماوس/كيبورد/شاشة/سماعة بلوتوث/باور بانك/جهاز تحكم/فلاش كاميرا/مكبر صوت/جهاز كاشير/ماسح ضوئي/آلة قهوة/مكنسة روبوت/جهاز لاسلكي/راديو/فانوس/قفل ذكي/شاشة لمس/آيفون/لابتوب ألعاب/نظارة ذكية/سماعة رأس/كاميرا فورية/كاميرا فيديو/جهاز ألعاب محمول/شاحن لاسلكي/فلاش ميموري/هارد ديسك/مكيف ذكي/ثلاجة ذكية/تلفزيون ذكي/بروجكتر/سماعة ذكية/سيارة كهربائية/طابعة ثلاثية الأبعاد/جهاز قياس الضغط/ترمومتر/ساعة منبه رقمية/آلة حاسبة علمية/مسدس حرارة/شاشة منحنية/كاميرا أكشن/جهاز ملاحة/قارئ كتب/مكبر صوت محمول/ميزان رقمي/مروحة سقف/دفاية/معالج/ذاكرة عشوائية/كرت شاشة/لوحة أم/مزود طاقة/كيبورد ميكانيكي/ماوس ألعاب/كرسي قيمنق/كاميرا ويب/ميكروفون بودكاست/حامل جوال/ستاند لابتوب/مكيف محمول/مكواة شعر/سشوار/ماكينة قهوة كبسولات/قلاية هوائية/محضرة طعام/عجانة/غلاية كهربائية/شواية كهربائية/فرن غاز/موقد/شفاط مطبخ/جهاز تنقية الهواء/جهاز ترطيب/كاميرا جرس الباب/قفل بصمة/ريموت تلفزيون/ساوند بار/مسرح منزلي/جهاز استقبال/صحن لاقط/هوائي/لوحة شمسية/بطارية سيارة/شاحن سيارة/كاميرا داش/حساس حركة/ماسح باركود'},
+{id:'apps',n:'تطبيقات ومواقع',w:'سناب شات/واتساب/تيك توك/يوتيوب/انستقرام/إكس تويتر/توكلنا/أبشر/نتفلكس/شاهد/جاهز/هنقرستيشن/أوبر/كريم/قوقل ماب/سبوتيفاي/أمازون/نون/ديسكورد/تيليجرام/زووم/لينكدإن/بنترست/شات جي بي تي/ثريدز/مرسول/كيتا/تابي/تمارا/إس تي سي باي/فيسبوك/قوقل/ويكيبيديا/آب ستور/كانفا/ترو كولر/صحتي/نفاذ/عقار/حراج/إنستاباي/الراجحي/بنك الأهلي/مدى/موعد/أبشر أعمال/طلبات/تويتش/سوندكلاود/أنغامي/جوجل درايف/دروب بوكس/ترجمة قوقل/شازام/دولينجو/بيبال/بوكينج/إير بي إن بي/أمازون برايم/ديزني بلس/يوتيوب ميوزك/كاب كات/سناب ماب/جيميل/آوتلوك/إكس سبيس/واتساب بزنس/تيمز/سلاك/نوشن/تريلو/جوجل كلاسروم/مدرستي/نور/منصة إحسان/ناجز/إيجار/مساند/قوى/جدارة/طاقات/أبشر سفر/كريم بايك/بولت/جيني/يانغو/ذا شيفز/نينجا/كارفور/بندة/لولو/نمشي/شي إن/ترينديول/علي إكسبرس/تيمو/اكسترا/ثمانية/الحساب الموحد'},
+{id:'brands',n:'ماركات ومطاعم',w:'البيك/ماكدونالدز/كنتاكي/ستاربكس/كودو/هرفي/بيتزا هت/دومينوز/الطازج/شاورمر/دانكن/تيم هورتنز/بارنز/صب واي/برغر كنغ/أبل/سامسونج/نايكي/أديداس/تويوتا/مرسيدس/فيراري/بي إم دبليو/ليغو/ديزني/المراعي/نادك/جرير/إكسترا/إيكيا/زارا/لمبرغيني/بورش/هوندا/سوني/نينتندو/رولكس/لويس فيتون/غوتشي/بيبسي/كوكاكولا/ريد بُل/نوتيلا/كيت كات/فيديكس/أرامكو/طيران الرياض/الخطوط السعودية/أوبر إيتس/فيرجن/نسكافيه/لوزين/كرسبي كريم/ماما نورة/الرومانسية/هارديز/بابا جونز/ليتل سيزرز/فايف غايز/شيك شاك/تشيليز/أبل بيز/كوستا/كاريبو/باسكن روبنز/كولد ستون/التميمي/الدانوب/بن داود/العثيم/هايبر بنده/صافولا/السعودية للكهرباء/موبايلي/زين/إس تي سي/طيران ناس/فلاي ناس/فلاي دبي/الاتحاد للطيران/طيران الإمارات/القطرية/لاند روفر/نيسان/هيونداي/كيا/لكزس/جنسيس/تسلا/لوسد/شانجان/إم جي'},
+{id:'music',n:'آلات موسيقية',w:'طبل/جيتار/بيانو/كمان/صفارة/عود/طبلة/دف/ترومبيت/ساكسفون/أكورديون/هارمونيكا/قانون/إكسيليفون/درامز/ناي/تشيلو/هارب/ربابة/مزمار القربة/بوق/فلوت/ترومبون/أورغ/مثلث موسيقي/صنج/كمنجة كهربائية/جيتار كهربائي/بانجو/كاستنيت/طار/مرواس/طبل كبير/كمان صغير/ناي عربي/زرنة/سمسمية/طنبورة/جيتار باس/بيانو كهربائي/دي جي/درامز إلكترونية/كلارينيت/أوبوا/باسون/توبا/هورن فرنسي/ماريمبا/جرس كنسرت/تمبوريم/سنطور/بزق/مزهر/أكورديون صغير/دربكة/رق/مزمار بلدي/كمان أوكسترا/ناي ياباني/تابلا/سيتار/بزق تركي/ساز/هارمونيوم/كاليمبا/أوكوليلي/كونترباص/فيولا/بوق الصيد/جرس الكنيسة/صنج نحاسي/درامز الأطفال/بيانو كبير/لوحة مفاتيح موسيقية/مازج صوت/ميكروفون غناء/مكبر غيتار/عصا قائد الأوركسترا/نغمة/لحن/إيقاع/أوتار/مفتاح صول/نوتة موسيقية/فرقة موسيقية/أوركسترا/كورال/حفلة غنائية/مسرح غنائي/أغنية وطنية/شيلة/زفة/موال/طرب/أنشودة/تصفيق إيقاعي/طبل العرضة/سماعة استوديو'},
+{id:'wear',n:'ملابس وإكسسوارات',w:'نظارة/قبعة/جزمة/شماغ/ثوب/خاتم/شنطة/جاكيت/قفاز/جوارب/ربطة عنق/حزام/بشت/عقال/طاقية/وشاح/بيجامة/كعب عالي/نظارة شمسية/قناع/ساعة يد/عباية/صندل/بدلة/كاب/نظارة سباحة/خوذة/بدلة غوص/بدلة فضاء/تاج/عدسات لاصقة/قلادة/سوار/حمالات/كمامة/قبعة تخرج/فروة/شبشب/تنورة/فستان/بنطلون/تيشيرت/معطف مطر/مريول/زي رياضي/حلق/مشبك شعر/بوت/ساعة جيب/محفظة/غترة/دقلة/سديري/كبك/نقاب/طرحة/برقع/جلابية/سروال/فانيلة/كنزة صوف/هودي/شورت/بدلة رسمية/لابكوت/مريلة مطبخ/زي مدرسي/قبعة صوف/قبعة قش/نظارة طبية/عقد لؤلؤ/دبوس/زرار/سحاب/بروش/حذاء رياضي/حذاء جلد/نعال شرقي/زنوبة/جزمة رياضية/جزمة كرة/حذاء ركض/بوت عسكري/قبعة كاوبوي/قبعة شمس/بيريه/عمامة/طربوش/كوفية/قميص بولو/قميص رسمي/جينز/بنطلون رياضي/سترة/بليزر/كارديجان/معطف فرو/بدلة سباحة/لباس إحرام/مسباح/خاتم فضة/سلسال/أساور/خلخال/طوق شعر/ربطة شعر/نظارة قراءة'},
+{id:'spots',n:'أماكن',w:'مدرسة/مستشفى/مطار/ملعب/مطعم/شاطئ/صحراء/حديقة/سوق/سينما/حديقة حيوانات/مكتبة/صيدلية/محطة بنزين/نادي رياضي/مدينة ملاهي/بنك/فندق/جامعة/مخبز/صالون حلاقة/مغسلة سيارات/استراحة/مخيم بر/متحف/مختبر/سجن/محكمة/منارة/محطة فضاء/قاعة أفراح/مزرعة/سفارة/مسرح/استوديو/ميناء/كهف/غابة/سوبرماركت/مول/محطة قطار/مسبح/مقهى/موقف سيارات/عيادة أسنان/مصنع/مركز شرطة/جزيرة مهجورة/قصر/خيمة/بيت مسكون/صالة بولينغ/مسجد/مقبرة/دار أيتام/حضانة/روضة/مدرسة ثانوية/سكن جامعي/مكتب بريد/بلدية/جوازات/مكتب عقار/مغسلة ملابس/بقالة/سوق خضار/سوق سمك/محل جوالات/محل ألعاب/مكتبة قرطاسية/صالة ألعاب/صالة سينما/حلبة سباق/ملعب جولف/ساحة تزلج/حديقة مائية/منتجع/شاليه/مخيم كشافة/برج مراقبة/مطار الملك خالد/مطار الملك عبدالعزيز/حديقة عامة/ممشى/كورنيش/مرسى/مخيم/مزرعة نخيل/إسطبل خيل/حظيرة/مستودع/ورشة سيارات/تشليح/معرض سيارات/وكالة سيارات/صالة رياضية/مركز تجميل/مشغل نسائي/صالون نسائي/عيادة جلدية/مختبر تحاليل/غرفة طوارئ/غرفة عمليات/غرفة انتظار/صالة سينما آيماكس/قاعة محاضرات/مكتبة عامة/مقر شركة/برج مكاتب/ناطحة سحاب/سطح البيت/حوش/مجلس رجال/ديوانية/مطبخ/حمام/غرفة نوم/مستودع البيت/ملحق'},
+{id:'feel',n:'مشاعر وصفات',w:'فرحان/زعلان/خايف/معصب/تعبان/جوعان/نعسان/مستغرب/بردان/حران/خجلان/محتار/متحمس/طفشان/غيران/فخور/مرتاح/مشتاق/مستعجل/متوتر/دايخ/ضايع/ندمان/متكبر/كسول/عنيد/فضولي/متفائل/متشائم/مغرور/بخيل/سخي/صبور/مريض/عطشان/مصدوم/مبسوط/مقهور/شجاع/جبان/ذكي/نشيط/مشغول/حزين/ممتن/غضبان/مستانس/مرعوب/مندهش/مكسور الخاطر/متضايق/حاسد/حنون/طيب/خبيث/لئيم/مؤدب/وقح/متواضع/حكيم/مجنون/عاقل/هادي/عصبي/متردد/واثق/خايف من الظلام/خايف من المرتفعات/دايخ من الدوران/مصدّع/منحوس/محظوظ/متأخر/مستعجل جداً/نايم واقف/مزكوم/مقرف/منبهر/مملول/متأثر/مصدوم من الخبر/منتصر/مستحي/مبهور/متلهف/زعلان مرة/فرحان مرة/مستنفر/مغتاظ/متحير/متعاطف/مشفق/مستغرب جداً/خايف من الحشرات/متقرف/شبعان/متخم/نشيط الصبح/تعبان آخر الليل/مهموم/مرتبك/مطمئن'},
+{id:'nature',n:'طبيعة وفضاء',w:'مطر/شمس/قمر/نجوم/ثلج/رعد/برق/شجرة/وردة/نار/قوس قزح/زلزال/بركان/إعصار/عاصفة رملية/شلال/موج/ضباب/كسوف/نيزك/صبار/نخلة/رياح/تسونامي/شفق قطبي/خسوف/فيضان/انهيار ثلجي/كثبان رملية/جاذبية/مد وجزر/واحة/جزيرة/مجرة/ثقب أسود/ندى/جبل/نهر/بحيرة/وادي/غيمة/برد/كوكب زحل/المريخ/رائد فضاء على القمر/شهاب/هلال/غروب الشمس/شروق الشمس/عاصفة ثلجية/عاصفة رعدية/سراب/صقيع/حر شديد/سحاب ممطر/بركة ماء/ينبوع/نبع حار/مستنقع/خليج/مضيق/شلال صغير/صخرة/حجر كريم/ذهب/ماس/لؤلؤ/مرجان/شعاب مرجانية/غابة استوائية/سافانا/تندرا/جليد/قطب جنوبي/كوكب المشتري/عطارد/الزهرة/نبتون/أورانوس/درب التبانة/مذنب/خسوف القمر/بدر/نجم قطبي/عاصفة غبار/مطر غزير/رذاذ/قوس قزح مزدوج/برق ورعد/سماء صافية/ليل مقمر/نجم ساطع/كوكبة الجبار/الثريا/سهيل/زحل وحلقاته/كسوف كلي/شفق/فجر/ظهيرة/عصر/مغرب/منتصف الليل/خريف/ربيع/صيف/شتاء/موسم الأمطار/الوسم/المربعانية/زهرة الخزامى/الأقحوان/شجرة السدر/شجرة الطلح/شجرة الأثل/عشب/طحالب/فطريات/شجرة بلوط/شجرة صنوبر/شجرة قيقب/بامبو/زهرة اللوتس/زهرة الياسمين/زهرة التوليب/ورد طائفي/دوار الشمس'},
+{id:'clubs',n:'أندية كرة قدم',w:'الهلال/النصر/الاتحاد/الأهلي السعودي/الشباب/الاتفاق/التعاون/الفيحاء/الفتح/الرائد/الخليج/الوحدة/الفيصلي/القادسية/العروبة/الأخدود/ضمك/الحزم/الطائي/الوحدة الإماراتي/السد/الدحيل/الريان/الكويت الكويتي/القادسية الكويتي/الزمالك/الأهلي المصري/الوداد/الرجاء/الترجي/ريال مدريد/أتلتيكو مدريد/فالنسيا/مانشستر يونايتد/مانشستر سيتي/ليفربول/تشيلسي/أرسنال/توتنهام/نيوكاسل/أستون فيلا/بايرن ميونخ/بوروسيا دورتموند/باير ليفركوزن/لايبزيغ/يوفنتوس/ميلان/إنتر ميلان/نابولي/لاتسيو/باريس سان جيرمان/مارسيليا/ليون/أياكس/بنفيكا/بورتو/سبورتينغ لشبونة/غلطة سراي/فنربخشة/بشكتاش/سلتيك/رينجرز/بوكا جونيورز/ريفر بليت/سانتوس/إنتر ميامي/لوس أنجلوس غالاكسي'},
+{id:'heritage',n:'تراث وعادات ومناسبات',w:'العرضة السعودية/السامري/الخطوة الجنوبية/المزمار الحجازي/الدحة/القهوة العربية/الدلة والفنجال/التمر والقهوة/المجلس/الضيافة/البخور/العود/دهن العود/المعمول/العيدية/صلاة العيد/الحناء/الزفة/الملكة/الشبكة/المهر/العرس/المعازيم/الذبيحة/الوليمة/الخيمة/بيت الشعر/النار والسمر/القصيد/النبطي/الربابة/المحاورة/الصقارة/مزاين الإبل/المقناص/الكشتة/الطلعة/الدوخلة/القرقيعان/الحوامة/رمضان/السحور/الفطور/المسحراتي/التراويح/ليلة القدر/عيد الفطر/عيد الأضحى/يوم التأسيس/اليوم الوطني/موسم الرياض/موسم جدة/الجنادرية/سوق عكاظ/السدو/الحياكة اليدوية/الفخار/المسابح/الخناجر/الجنبية/الخنجر العماني/السيف العربي/العقال الأسود/الغترة والعقال/الفروة/الدلة/المحماس/النجر/المبخرة/الفنجال/التمر الخلاص/التمر السكري/الرطب/الإقط/السمن البري/العسل الجبلي/الكليجا/الحنيني/القرصان/الجريش/الهريس/السمبوسة الرمضانية/فانوس رمضان/مدفع الإفطار/زيارة الأهل/صلة الرحم/المعايدة/لبس العيد/ألعاب العيد/يوم العلم/العلم السعودي/السيفين والنخلة/الأرض الطيبة'},
+{id:'hobbies',n:'هوايات',w:'القراءة/الكتابة/الرسم/التصوير/الطبخ/الخبز/الزراعة/السفر/الهايكنج/ركوب الخيل/الصقور/جمع الطوابع/جمع العملات/حل الألغاز/الألعاب الإلكترونية/مشاهدة الأفلام/تعلم اللغات/البرمجة/التطريز/الخياطة/الحياكة/صناعة الفخار/النجارة/تركيب المجسمات/الطائرات اللاسلكية/مراقبة النجوم/مراقبة الطيور/التزلج/الرقص/الغناء/العزف/كتابة الشعر/التدوين/البودكاست/الجري الصباحي/كمال الأجسام/تنسيق الزهور/صناعة الصابون/صناعة الشموع/الخط العربي/الزخرفة/الرسم بالرمل/النحت/الأوريغامي/تربية الطيور/تربية القطط/تربية الأسماك/تربية النحل/الزراعة المنزلية/جمع الساعات/جمع السيارات/ركوب الدراجات/التزلج على الرمال/الطيران الشراعي/القفز الحر/الرماية بالسهام/تصوير الفيديو/المونتاج/صناعة المحتوى/التمثيل/الإلقاء/الخطابة/تعلم الطبخ/تذوق القهوة/التطوع/المشي في الطبيعة/الاستكشاف/ألعاب الورق/حل المكعب/تجميع البازل/مراقبة الطقس/جمع الأحجار/الصيد بالصقور/ركوب القوارب/كتابة القصص/قراءة الروايات'},
+{id:'kitchen',n:'أدوات المطبخ',w:'قدر ضغط/طنجرة/مقلاة تيفال/صينية فرن/قالب كيك/مضرب بيض/خفاقة/مغرفة/ملعقة خشب/ملقاط/مقشرة/مبشرة جبن/مطحنة قهوة/محماسة قهوة/هاون/مدق/مصفاة شاي/إبريق شاي/دلة نحاس/فريزر/علب حفظ/ورق قصدير/ورق زبدة/نايلون تغليف/لوح عجين/شوبك/منخل/ميزان مطبخ/كوب قياس/ملاعق قياس/سكين خبز/ساطور/سن السكاكين/فتاحة زجاجات/مفرمة لحم/عصارة/خلاط يدوي/طباخ أرز/صحن تقديم/زبدية/صحن عميق/صحن مسطح/ملعقة شاي/ملعقة طعام/شوكة كيك/سكين زبدة/كوب ماء/فنجان قهوة/استكانة/كاسة/قارورة ماء/إبريق ماء/طاسة/صينية تقديم/سلة خبز/مملحة/مبهرة/علبة سكر/حافظة طعام/ترمس قهوة/مطحنة بهارات/مصفاة مكرونة/منخل دقيق/قطاعة كوكيز/أكياس الثلج/قوالب ثلج/مريلة الطبخ/قفاز الفرن/مسند القدر/منشفة مطبخ'},
+{id:'car',n:'السيارة وأجزاؤها',w:'مقود/فرامل/دواسة البنزين/كلتش/قير/كفر/جنط/استبنة/عفريتة/مساحات/مراية جانبية/مراية داخلية/حزام الأمان/وسادة هوائية/طبلون/عداد السرعة/خزان البنزين/رديتر/ماكينة/دبة البنزين/شنطة السيارة/كبوت/صدام/أنوار أمامية/إشارة/بوري/فتحة سقف/زجاج مظلل/فرش السيارة/معطر سيارة/حامل جوال للسيارة/كاميرا خلفية/حساسات/مثبت سرعة/تكييف السيارة/راديو السيارة/لوحة السيارة/استمارة/رخصة قيادة/تأمين/ساهر/ونش/بنشر/إطار احتياطي/ضغط الكفرات/زيت المكينة/فلتر الزيت/فلتر الهواء/شمعات/سير المكينة/دينمو/سلف/كمبروسر/عادم/شكمان/دفرنس/عكوس/مساعدات/مقصات/ردياتير/ماء الرديتر/لمبة البنزين/لمبة الماكينة/فحص دوري/تظليل/تلميع/غسيل سيارة/بوليش/نظام ملاحة/كاربلاي/شاحن ولاعة/مفتاح ذكي/ريموت السيارة/قفل الدركسون/حقيبة إسعافات/مثلث تحذير/طفاية السيارة/قطعة غيار/وكالة/مخالفة/موقف'}
+];
+</script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const PC=['#4b3fd9','#10bfa4','#ff5f45','#8b5cf6','#f59e0b','#0ea5e9','#e2489f','#16a34a','#ef4444','#6366f1','#14b8a6','#a855f7'];
+const SKIP=['prov','acts','feel'];
+const CATS=BANK.filter(c=>!SKIP.includes(c.id)).map(c=>({id:c.id,n:c.n,w:c.w.split('/').map(x=>x.trim()).filter(Boolean)})).filter(c=>c.w.length>=5);
+const ptsT=n=>n===1?'نقطة':n===2?'نقطتين':(n>=3&&n<=10?n+' نقاط':n+' نقطة');
+const av=(p,cls)=>`<span class="av ${cls||''}" style="--k:${PC[p.c%PC.length]}">${esc((p.name||'?').trim().charAt(0))}</span>`;
+const FP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M6.5 7.5A7 7 0 0 1 19 11v2"/><path d="M5 11a7 7 0 0 1 .3-2M5 14c0 2 .5 3.6 1.4 5"/><path d="M9 20c-1-1.6-1.5-3.6-1.5-6a4.5 4.5 0 0 1 9 0v1"/><path d="M12 13.5c0 3 .7 5.5 2 7.5"/><path d="M16.5 17.5c.2 1 .5 2 1 2.8"/><path d="M9.5 4.6A7 7 0 0 1 12 4"/></svg>';
+const ARROW='<svg viewBox="0 0 48 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M44 12H6M14 4 5 12l9 8"/></svg>';
+
+const _U=(()=>{const a=[];try{const ks=['bs_used'];if(!localStorage.getItem('bs_used_mig'))ks.push('jamea_used');for(const k of ks){const v=JSON.parse(localStorage.getItem(k)||'[]');if(Array.isArray(v))a.push(...v)}localStorage.setItem('bs_used_mig','1')}catch(e){}return new Set(a.map(k=>String(k).split(':').pop()))})();
+const _w=k=>String(k).split(':').pop();
+let used={has:k=>_U.has(_w(k)),add:k=>{_U.add(_w(k))},delete:k=>_U.delete(_w(k)),clear:()=>{_U.clear()},get size(){return _U.size},[Symbol.iterator]:()=>_U[Symbol.iterator]()};
+const saveUsed=()=>LS.set('bs_used',[..._U]);
+const defCfg=()=>({endType:'rounds',endN:5,qtime:0,sound:true,imps:1});
+const maxImps=n=>Math.max(1,Math.floor(n/3));
+const impsN=()=>Math.min(S.cfg.imps||1,maxImps(S.players.length));
+const IMPS=r=>r.imps||[r.imp];
+const isImpI=(r,i)=>IMPS(r).includes(i);
+const nmList=a=>a.map(i=>esc(P(i).name)).join('، ');
+const VV=x=>x==null?[]:Array.isArray(x)?x:[x];
+const needV=r=>Math.min(IMPS(r).length,S.players.length-1);
+const selCats=()=>{const c=S.cfg.cats;return Array.isArray(c)&&c.length?CATS.filter(k=>c.includes(k.id)):CATS};
+let S=LS.get('bs1',null);
+if(!S||!S.cfg)S={players:[],cfg:defCfg(),g:null};
+S.cfg={...defCfg(),...S.cfg};
+const save=()=>LS.set('bs1',S);
+let ac=null,qT=null;
+
+function show(v){$$('.view').forEach(x=>x.hidden=x.id!=='v-'+v);S.view=v;const ap=document.querySelector('.app');if(ap)ap.scrollTop=0;save()}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)}
+let unlockedA=false;
+function audio(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();if(!unlockedA){const b=ac.createBuffer(1,1,22050),s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(0);unlockedA=true}}catch(e){ac=null}}
+const tap=()=>tone(1050,.035,'triangle',.08);
+function tone(f,d,type,v,at){if(!S.cfg.sound||!ac)return;try{const t=ac.currentTime+(at||0),o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v||.22,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+function sparks(el,color,n){if(!el||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;for(let i=0;i<(n||18);i++){const s=document.createElement('i');s.className='spark';const a=Math.random()*6.28,d=50+Math.random()*90;s.style.cssText=`left:${x}px;top:${y}px;background:${color||rnd(PC)};--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px`;document.body.appendChild(s);setTimeout(()=>s.remove(),950)}}
+function confetti(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const c=$('#conf');c.innerHTML=Array.from({length:100},()=>`<i style="left:${Math.random()*100}%;background:${rnd(PC)};animation-duration:${2.4+Math.random()*2.4}s;animation-delay:${Math.random()*1}s"></i>`).join('');setTimeout(()=>c.innerHTML='',6000)}
+const P=i=>S.players[i];
+
+/* home & setup */
+function home(){const g=S.g&&S.g.active;$('#b-res').hidden=!g;$('#b-new').className='btn '+(g?'s':'p');show('home')}
+function setup(){renderSetup();show('setup')}
+function endHint(){const c=S.cfg;return c.endType==='rounds'?`${c.endN} ${c.endN>2&&c.endN<=10?'جولات':'جولة'}`:`أول واحد يوصل ${ptsT(c.endN)} (تكتمل الجولة)`}
+function optsHTML(){const c=S.cfg;return `<p class="lab">متى تنتهي اللعبة؟</p>
+  <div class="seg"><button data-a="endType" data-v="rounds" aria-pressed="${c.endType==='rounds'}">بعدد الجولات</button><button data-a="endType" data-v="points" aria-pressed="${c.endType==='points'}">بعدد النقاط</button></div>
+  <div class="row" style="margin-top:10px"><span class="hint grow">${endHint()}</span><div class="stepper"><button data-a="endN" data-d="-1">−</button><output>${c.endN}</output><button data-a="endN" data-d="1">+</button></div></div>
+  <p class="lab" style="margin-top:16px">الفئات</p>
+  <div class="row"><span class="hint grow">${Array.isArray(c.cats)&&c.cats.length&&c.cats.length<CATS.length?`${c.cats.length} من ${CATS.length} فئة`:`كل الفئات (${CATS.length})`}</span><button class="btn s catb" data-a="catsOpen">اختيار الفئات</button></div>
+  <p class="lab" style="margin-top:16px">كم واحد برا السالفة؟</p>
+  <div class="row"><span class="hint grow">${maxImps(S.players.length)>1?'اللي برا السالفة يعرفون بعض':'تقدر تزيدهم إذا صرتوا 6 لاعبين أو أكثر'}</span><div class="stepper"><button data-a="impsN" data-d="-1" ${impsN()<=1?'disabled':''}>−</button><output>${impsN()}</output><button data-a="impsN" data-d="1" ${impsN()>=maxImps(S.players.length)?'disabled':''}>+</button></div></div>
+  <p class="lab" style="margin-top:16px">وقت التلميحات</p>
+  <div class="seg">${[[0,'بدون'],[120,'2 د'],[180,'3 د'],[300,'5 د']].map(([v,l])=>`<button data-a="qtime" data-v="${v}" aria-pressed="${c.qtime===v}">${l}</button>`).join('')}</div>`}
+function renderSetup(){
+  $('#plist').innerHTML=S.players.map((p,i)=>`<span class="pchip">${av(p)}${esc(p.name)}<button data-a="delP" data-i="${i}" aria-label="حذف ${esc(p.name)}">×</button></span>`).join('');
+  $('#pcount').textContent=S.players.length?`(${S.players.length})`:'— 3 على الأقل';
+  $('#opts').innerHTML=optsHTML();
+  const b=$('#b-start');b.disabled=S.players.length<3;b.textContent=S.players.length<3?`أضف ${3-S.players.length} ${3-S.players.length===1?'لاعب':'لاعبين'} بعد`:'ابدأ اللعبة';
+}
+function nextColor(){const usedC=S.players.map(p=>p.c);for(let i=0;i<99;i++)if(!usedC.includes(i))return i}
+function addPlayer(inpSel){const inp=$(inpSel||'#pin');const v=(inp.value||'').trim();if(!v){inp.focus();return}if(S.players.length>=12)return toast('الحد 12 لاعب');if(S.players.some(p=>p.name===v))return toast('الاسم موجود');S.players.push({name:v,c:nextColor(),score:0,caught:0,survived:0,guessed:0});inp.value='';refresh();const n=$(inpSel||'#pin');n&&n.focus();tone(660+S.players.length*30,.06)}
+
+/* game */
+function start(){if(S.players.length<3)return;S.players.forEach(p=>{p.score=0;p.caught=0;p.survived=0;p.guessed=0});S.g={active:true,round:1,undo:[],last:-1,r:null};audio();board()}
+function board(){
+  const g=S.g;if(!g||!g.active)return home();
+  const c=S.cfg;$('#b-pill').innerHTML=c.endType==='rounds'?(g.round>c.endN?'<b>جولة فاصلة</b>':`الجولة <b>${g.round}</b> من ${c.endN}`):`الهدف <b>${c.endN}</b> ${ptsT(c.endN).replace(/^\d+ /,'')}`;
+  const order=S.players.map((p,i)=>({p,i})).sort((a,b)=>b.p.score-a.p.score);const top=order[0]?.p.score;
+  $('#b-ranks').innerHTML=order.map((o,k)=>`<div class="rk ${o.p.score===top&&top>0?'lead':''}"><span class="pos">${k+1}</span>${av(o.p)}<span class="nm">${esc(o.p.name)}</span><span class="pt">${o.p.score}</span></div>`).join('');
+  $('#b-undo').hidden=!g.undo.length;show('board');
+}
+function pickWord(){
+  const isF=c=>c.w.some(w=>!used.has(c.id+':'+w));
+  let fresh=selCats().filter(isF);
+  if(!fresh.length){fresh=CATS.filter(isF);if(fresh.length)toast('خلصت كلمات الفئات المختارة — جبت من فئة ثانية');else toast('خلصت كل الكلمات! صفّرها من الإعدادات لما تبون ترجع')}
+  const cat=rnd(fresh.length?fresh:selCats());
+  let ws=cat.w.filter(w=>!used.has(cat.id+':'+w));if(!ws.length)ws=cat.w;
+  const w=rnd(ws);used.add(cat.id+':'+w);saveUsed();
+  const opts=shuffle([w,...shuffle(cat.w.filter(x=>x!==w)).slice(0,4)]);
+  return {w,cid:cat.id,cn:cat.n,opts};
+}
+function newRound(){
+  const g=S.g,n=S.players.length;if(n<3)return toast('لازم 3 لاعبين على الأقل');
+  const k=impsN(),last=Array.isArray(g.last)?g.last:(g.last==null?[]:[g.last]);
+  let pool=shuffle(S.players.map((_,i)=>i));const fresh=pool.filter(i=>!last.includes(i));if(fresh.length>=k)pool=[...fresh,...pool.filter(i=>last.includes(i))];
+  const imps=pool.slice(0,k).sort((a,b)=>a-b),imp=imps[0];
+  const order=S.players.map((_,i)=>i);
+  g.r={...pickWord(),imp,imps,order,hstart:(g.round-1)%n,lap:1,seen:0,qi:0,votes:{},vi:0,guess:null,snap:JSON.stringify({players:S.players,round:g.round,last:g.last})};
+  audio();tone(520,.1);tone(780,.14,'sine',.2,.1);passReveal();
+}
+function dots(total,done){return `<div class="dots">${Array.from({length:total},(_,k)=>`<i class="${k<done?'on':k===done?'cur':''}"></i>`).join('')}</div>`}
+function passReveal(){
+  const r=S.g.r,i=r.order[r.seen],p=P(i);
+  $('#v-pass').innerHTML=`<div class="passbox"><span class="hint">مرّر الجوال لـ</span>${av(p,'xl bob')}<div class="nm">${esc(p.name)}</div><p class="hint">لا تخلي أحد يشوف الشاشة</p>${dots(r.order.length,r.seen)}</div><div style="width:100%;margin-top:clamp(10px,3vh,26px)"><button class="btn p" data-a="toReveal">أنا ${esc(p.name)}</button></div>`;
+  show('pass');
+}
+function toReveal(){
+  const r=S.g.r,i=r.order[r.seen],isImp=isImpI(r,i),p=P(i),mates=IMPS(r).filter(j=>j!==i);
+  $('#v-reveal').innerHTML=`<div class="top"><span class="ttl" style="font-size:19px">${esc(p.name)}</span><span class="hint">${r.seen+1} من ${r.order.length}</span></div>
+   <div class="folder" id="fold" aria-label="اضغط مطولًا لكشف البطاقة">
+    <div class="in">
+     <div class="face front"><span class="st">سري</span><span class="fp">${FP}</span><b>اضغط مطوّل عشان تشوف</b></div>
+     ${isImp?`<div class="face back imp"><span class="k">أنت</span><div class="w">برا السالفة!</div><span class="chip">الفئة: ${esc(r.cn)}</span>${mates.length?`<div class="mates"><span class="hint" style="font-weight:700;color:var(--coral)">ومعك برا السالفة:</span><div class="mrow">${mates.map(j=>`<span class="chip mchip">${av(P(j))}${esc(P(j).name)}</span>`).join('')}</div></div><span class="hint">ساعدوا بعض وانتبهوا: تلميحاتهم مو تلميحات السالفة!</span>`:`<span class="hint">اسمع تلميحاتهم وقل كلمة قريبة عشان ما تنكشف</span>`}</div>`
+     :`<div class="face back crew"><span class="k">السالفة</span><div class="w">${esc(r.w)}</div><span class="chip">${esc(r.cn)}</span><span class="hint">لمّح لها بكلمة، بس لا تفضحها</span></div>`}
+    </div></div>
+   <button class="btn p" data-a="seen" id="b-seen" disabled>شفتها، اللي بعده</button>`;
+  show('reveal');bindHold();
+}
+function bindHold(){
+  const f=$('#fold');if(!f)return;let t=null;
+  const on=e=>{e.preventDefault();clearTimeout(t);t=setTimeout(()=>{f.classList.add('show');vib(25);tone(520,.06,'sine',.15);tone(880,.08,'sine',.15,.06);$('#b-seen').disabled=false},120)};
+  const off=()=>{clearTimeout(t);f.classList.remove('show')};
+  f.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave'].forEach(x=>f.addEventListener(x,off));f.addEventListener('contextmenu',e=>e.preventDefault());
+}
+function seen(){const r=S.g.r;r.seen++;if(r.seen<r.order.length)passReveal();else{r.qi=0;r.qEnd=S.cfg.qtime?Date.now()+S.cfg.qtime*1000:0;ask()}}
+function hintSeq(){const r=S.g.r,n=r.order.length;return Array.from({length:n},(_,k)=>r.order[(r.hstart+k)%n])}
+function ask(){
+  const r=S.g.r,seq=hintSeq(),n=seq.length,done=r.qi>=n,cur=done?null:P(seq[r.qi]);
+  const lap=r.lap||1;
+  $('#v-ask').innerHTML=`<div class="top"><span class="ttl">وقت التلميحات</span>${r.qEnd?'<span class="tmr" id="qtmr"></span>':`<span class="pill">اللفة ${lap}</span>`}</div>
+   <div class="prog"><i style="width:${Math.min(100,r.qi/n*100)}%"></i></div>
+   ${done?`<div class="card qcard" style="text-align:center"><h2 style="font-size:clamp(22px,3.6vh,28px)">كل واحد عطى تلميحه!</h2><p class="hint">تبون لفة تلميحات ثانية ولا نصوّت؟</p></div>`
+   :`<div class="card qcard" style="text-align:center;display:grid;justify-items:center;gap:8px"><span class="hint">الدور على</span>${av(cur,'xl bob')}<div style="font-family:var(--fd);font-weight:700;font-size:clamp(30px,min(10vw,5.6vh),44px);line-height:1.4">${esc(cur.name)}</div><p class="say" style="margin:0">قل كلمة وحدة تلمّح للسالفة</p></div>
+     <div class="hseq">${seq.map((x,k)=>`<span class="hs ${k<r.qi?'done':k===r.qi?'cur':''}">${av(P(x))}</span>`).join('')}</div>
+     <div class="tips">لا تكون واضحة مرة فتكشفها لبرا السالفة، ولا بعيدة مرة فيشكّون فيك.</div>`}
+   <div style="margin-top:auto;display:grid;gap:10px">${done?`<button class="btn p" data-a="vote">ابدأ التصويت</button><button class="btn s" data-a="moreQ">لفة تلميحات ثانية</button>`:`<button class="btn p" data-a="nextQ">${r.qi===n-1?'خلص، آخر واحد':'قال تلميحه، اللي بعده'}</button><button class="link" data-a="vote">نروح للتصويت الحين</button>`}</div>`;
+  show('ask');runQT();
+}
+function runQT(){clearInterval(qT);const r=S.g.r;if(!r||!r.qEnd)return;const upd=()=>{const el=$('#qtmr');if(!el){clearInterval(qT);return}const s=Math.max(0,Math.ceil((r.qEnd-Date.now())/1000));el.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;el.classList.toggle('low',s<=15);if(s<=10&&s>0&&s!==r._ls){r._ls=s;tone(s<=3?900:650,.06,'square',.1)}if(s<=0){clearInterval(qT);for(let i=0;i<6;i++)tone(i%2?740:988,.18,'square',.22,i*.2);vib([300,100,300]);toast('خلص وقت التلميحات — يلا للتصويت')}};upd();qT=setInterval(upd,500)}
+function nextQ(){S.g.r.qi++;tone(600,.05);ask()}
+function moreQ(){const r=S.g.r;r.qi=0;r.lap=(r.lap||1)+1;ask()}
+function vote(){clearInterval(qT);const r=S.g.r;r.vi=0;r.votes={};passVote()}
+function passVote(){
+  const r=S.g.r,i=r.order[r.vi],p=P(i);
+  $('#v-pass').innerHTML=`<div class="passbox"><span class="hint">التصويت السري — مرّر الجوال لـ</span>${av(p,'xl bob')}<div class="nm">${esc(p.name)}</div><p class="hint">صوّت على اللي تشك إنه برا السالفة</p>${dots(r.order.length,r.vi)}</div><div style="width:100%;margin-top:clamp(10px,3vh,26px)"><button class="btn p" data-a="toVote">أنا ${esc(p.name)}</button></div>`;
+  show('pass');
+}
+function toVote(){
+  const r=S.g.r,i=r.order[r.vi],p=P(i),sel=VV(r.votes[i]),need=needV(r);
+  $('#v-vote').innerHTML=`<div class="top"><span class="ttl" style="font-size:19px">${esc(p.name)}، مين برا السالفة؟</span></div>
+   ${need>1?`<p class="hint vneed" id="vneed">اختر ${need} — اخترت ${sel.length}</p>`:''}
+   <div class="vgrid ${S.players.length>6?'scroll':''}">${S.players.map((q,j)=>j===i?'':`<button class="vt" data-a="pickV" data-j="${j}" aria-pressed="${sel.includes(j)}">${av(q)}<span>${esc(q.name)}</span></button>`).join('')}</div>
+   <div style="margin-top:auto"><button class="btn c" data-a="castV" ${sel.length!==need?'disabled':''} id="b-cast">تأكيد التصويت</button></div>`;
+  show('vote');
+}
+function castV(){const r=S.g.r;if(VV(r.votes[r.order[r.vi]]).length!==needV(r))return;tone(440,.08);r.vi++;if(r.vi<r.order.length)passVote();else result()}
+function result(){
+  const r=S.g.r;
+  const ov=document.createElement('div');ov.className='ov';ov.innerHTML=`<span class="hint" style="font-size:18px">نحسب الأصوات…</span><div class="spot">${av(P(r.order[0]),'xl')}</div>`;document.body.appendChild(ov);
+  let k=0;const cyc=setInterval(()=>{k++;const a=ov.querySelector('.spot');if(a)a.innerHTML=av(P(r.order[k%r.order.length]),'xl');tone(300+k*18,.05,'triangle',.12)},140);
+  setTimeout(()=>{clearInterval(cyc);ov.remove();renderResult()},2000);
+}
+const votesT=n=>n===0?'ولا صوت':n===1?'صوت واحد':n===2?'صوتين':(n<=10?n+' أصوات':n+' صوت');
+function renderResult(){
+  const r=S.g.r,n=S.players.length,cnt=Array(n).fill(0),by=S.players.map(()=>[]);
+  Object.entries(r.votes).forEach(([v,js])=>VV(js).forEach(j=>{cnt[j]++;by[j].push(+v)}));
+  const IM=IMPS(r),multi=IM.length>1,imp=P(r.imp);
+  const hits=v=>VV(r.votes[v]).filter(j=>IM.includes(j)).length;
+  const right=Object.keys(r.votes).map(Number).filter(v=>!IM.includes(v)&&hits(v)>0);
+  const safe=IM.filter(i=>!Object.entries(r.votes).some(([v,js])=>VV(js).includes(i)&&!IM.includes(+v)));
+  r.cnt=cnt;r.against=cnt[r.imp];r.safe=safe;
+  const rows=S.players.map((p,i)=>({p,i,c:cnt[i]})).sort((a,b)=>(IM.includes(b.i))-(IM.includes(a.i))||b.c-a.c);
+  const names=a=>a.map(v=>esc(P(v).name)).join('، ');
+  $('#v-result').innerHTML=`<div class="big-reveal"><span class="hint">${multi?'برا السالفة كانوا':'برا السالفة كان'}</span><div class="impav">${IM.map(i=>av(P(i),'lg')).join('')}</div><div class="nm">${nmList(IM)}</div><span class="chip">السالفة: <b>${esc(r.w)}</b></span></div>
+   <div class="tally">${rows.map(o=>`<div class="tl ${IM.includes(o.i)?'imp':''}">${av(o.p)}<div class="tx"><div class="tn">${esc(o.p.name)}${IM.includes(o.i)?' <span class="tag-imp">برا السالفة</span>':''}</div><div class="tv">${by[o.i].length?'صوّت عليه: '+names(by[o.i]):'ما أحد صوّت عليه'}</div></div><span class="vc ${o.c?'':'z'}">${votesT(o.c)}</span></div>`).join('')}</div>
+   <div class="ptsbox">${right.length?`<div class="pl ok"><span>${right.length===1?`<b>${names(right)}</b> صوّت صح`:`<b>${names(right)}</b> صوّتوا صح`}</span><span class="plus" dir="ltr">+1${multi?' لكل واحد يكشفه':right.length>1?' لكل واحد':''}</span></div>`:''}
+     ${safe.length?`<div class="pl surv"><span>ما أحد كشف <b>${nmList(safe)}</b>! ${safe.length>1?'كل واحد ياخذ':'ياخذ'} نقطة نجاة</span><span class="plus" dir="ltr">+1</span></div>`:''}
+     <div class="pl next"><span>وإذا ${multi?`عرفوا السالفة ياخذ كل واحد منهم`:`عرف <b>${esc(imp.name)}</b> السالفة ياخذ`} نقطة زيادة</span><span class="plus soft" dir="ltr">+1</span></div></div>
+   <div style="margin-top:auto"><button class="btn c" data-a="toGuess">${multi?'دور برا السالفة يخمّنون السالفة':`دور ${esc(imp.name)} يخمّن السالفة`}</button></div>`;
+  show('result');
+  setTimeout(()=>{$$('.tl.imp').forEach((t,k)=>setTimeout(()=>{t.classList.add('hit');tone(220,.3,'sawtooth',.2);vib(120);sparks(t,'#ff5f45',20)},k*350))},500);
+}
+function toGuess(){
+  const r=S.g.r,imp=P(r.imp),IM=IMPS(r),multi=IM.length>1;
+  $('#v-pass').innerHTML=multi?`<div class="passbox"><span class="hint">مرّروا الجوال لـ</span><div class="impav">${IM.map(i=>av(P(i),'lg')).join('')}</div><div class="nm">${nmList(IM)}</div><p class="hint">تشاوروا مع بعض واختاروا السالفة من 5 خيارات</p></div><div style="width:100%;margin-top:clamp(10px,3vh,26px)"><button class="btn c" data-a="showGuess">جاهزين</button></div>`
+   :`<div class="passbox"><span class="hint">مرّر الجوال لـ</span>${av(imp,'xl bob')}<div class="nm">${esc(imp.name)}</div><p class="hint">خمّن السالفة من 5 خيارات</p></div><div style="width:100%;margin-top:clamp(10px,3vh,26px)"><button class="btn c" data-a="showGuess">أنا ${esc(imp.name)}</button></div>`;
+  show('pass');
+}
+function showGuess(){
+  const r=S.g.r;
+  $('#v-guess').innerHTML=`<div class="top"><span class="ttl">وش السالفة؟</span><span class="chip">${esc(r.cn)}</span></div>
+   <p class="hint">اختر الكلمة اللي جت للباقين</p>
+   <div class="opts">${r.opts.map((o,k)=>`<button class="op" data-a="guess" data-k="${k}">${esc(o)}</button>`).join('')}</div>`;
+  show('guess');
+}
+function guess(k){
+  const r=S.g.r;if(r.guess!=null)return;r.guess=r.opts[k];const ok=r.guess===r.w;
+  $$('.op').forEach((b,i)=>{const w=r.opts[i];b.disabled=true;if(w===r.w)b.classList.add('right');else if(i===k)b.classList.add('wrong');else b.classList.add('dim')});
+  if(ok){tone(784,.12);tone(1047,.12,'sine',.22,.1);tone(1319,.25,'sine',.22,.2);vib(80);sparks($$('.op')[k],'#10bfa4',26)}else{tone(200,.4,'sawtooth',.2);vib([120,60,120])}
+  setTimeout(()=>applyRound(ok),1500);
+}
+function applyRound(ok){
+  const g=S.g,r=g.r;g.undo.push(r.snap);if(g.undo.length>10)g.undo.shift();
+  const gain=S.players.map(()=>0),why=S.players.map(()=>[]);
+  const IM=IMPS(r),multi=IM.length>1;
+  Object.entries(r.votes).forEach(([v,js])=>{v=+v;if(IM.includes(v))return;const h=VV(js).filter(j=>IM.includes(j)).length;if(h){gain[v]+=h;why[v].push(h>1?`كشف ${h}`:'كشف برا السالفة');S.players[v].caught+=h}});
+  (r.safe||IM.filter(i=>!Object.entries(r.votes).some(([v,js])=>VV(js).includes(i)&&!IM.includes(+v)))).forEach(i=>{gain[i]++;why[i].push('ما أحد كشفه');S.players[i].survived++});
+  if(ok)IM.forEach(i=>{gain[i]++;why[i].push('عرف السالفة');S.players[i].guessed++});
+  S.players.forEach((p,i)=>p.score+=gain[i]);
+  g.last=IM.slice();
+  const rows=S.players.map((p,i)=>({p,i,g:gain[i],w:why[i]})).filter(x=>x.g>0).sort((a,b)=>b.g-a.g);
+  $('#v-sum').innerHTML=`<div class="big-reveal"><h2 style="font-size:clamp(24px,4vh,32px);color:${ok?'var(--teal)':'var(--coral)'}">${ok?(multi?`عرفوا السالفة!`:`${esc(P(r.imp).name)} عرف السالفة!`):(multi?`ما عرفوها`:`${esc(P(r.imp).name)} ما عرفها`)}</h2><span class="hint">السالفة كانت "${esc(r.w)}"${ok?'':` و${multi?'اختاروا':'اختار'} "${esc(r.guess)}"`}</span></div>
+   <p class="lab" style="margin:0">نقاط الجولة</p>
+   <div class="gain">${rows.length?rows.map(x=>`<div class="gn">${av(x.p)}<span class="nm">${esc(x.p.name)} <small>— ${x.w.join(' + ')}</small></span><b>+${x.g}</b></div>`).join(''):'<p class="hint">ما أحد أخذ نقاط هالجولة</p>'}</div>
+   <div style="margin-top:auto"><button class="btn p" data-a="afterRound">النتائج</button></div>`;
+  g.r=null;show('sum');save();
+}
+function afterRound(){const g=S.g;g.round++;if(isOver())return win();board()}
+function isOver(){const c=S.cfg,top=Math.max(...S.players.map(p=>p.score));const done=c.endType==='rounds'?S.g.round>c.endN:top>=c.endN;if(!done)return false;if(S.players.filter(p=>p.score===top).length>1){setTimeout(()=>toast('تعادل! جولة فاصلة'),300);return false}return true}
+function undo(){const g=S.g;if(!g.undo.length)return;const s=JSON.parse(g.undo.pop());S.players=s.players;g.round=s.round;g.last=s.last;toast('رجعنا قبل آخر جولة');board()}
+function win(){
+  const g=S.g;g.active=false;const r=S.players.slice().sort((a,b)=>b.score-a.score),w=r[0];
+  const best=(k)=>{const m=Math.max(...S.players.map(p=>p[k]));return m>0?S.players.filter(p=>p[k]===m).map(p=>p.name).join('، ')+` (${m})`:'—'};
+  $('#v-win').innerHTML=`<svg class="trophy bob" viewBox="0 0 64 64"><defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd36b"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs><path d="M18 6h28v14a14 14 0 0 1-28 0z" fill="url(#tg)"/><path d="M18 10H8a10 10 0 0 0 12 12M46 10h10a10 10 0 0 1-12 12" stroke="#f59e0b" stroke-width="4" fill="none"/><rect x="28" y="33" width="8" height="12" fill="#f59e0b"/><rect x="18" y="45" width="28" height="8" rx="3" fill="#4b3fd9"/><path d="M26 14l4 0" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/></svg>
+   <div class="big-reveal">${av(w,'lg')}<h1 style="font-size:clamp(28px,5vh,42px);color:var(--ind)">${esc(w.name)} فاز!</h1></div>
+   <div class="ranks scroll" style="max-height:30vh">${r.map((p,k)=>`<div class="rk ${k===0?'lead':''}"><span class="pos">${k+1}</span>${av(p)}<span class="nm">${esc(p.name)}</span><span class="pt">${p.score}</span></div>`).join('')}</div>
+   <div class="stats"><div class="stat"><small>المحقق الأول</small><b>${esc(best('caught'))}</b></div><div class="stat"><small>أدهى برا السالفة</small><b>${esc(best('survived'))}</b></div></div>
+   <div style="margin-top:auto;display:grid;gap:10px"><button class="btn p" data-a="start">نلعب مرة ثانية</button><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button class="btn s" data-a="setup">اللاعبين</button><button class="btn s" data-a="home">الرئيسية</button></div></div>`;
+  show('win');confetti();tone(523,.15);tone(659,.15,'sine',.22,.15);tone(784,.3,'sine',.22,.3);
+}
+
+/* sheets */
+function openSheet(t,fn){$('#sh-t').textContent=t;$('#sheet').hidden=false;$('#sheet')._fn=fn;fn()}
+function closeSheet(){$('#sheet').hidden=true;if(S.view==='board')board();else if(S.view==='setup')renderSetup();else if(S.view==='home')home()}
+function howto(){openSheet('طريقة اللعب',()=>{$('#shb').innerHTML=`<div class="how">
+ <div><p style="margin:0"><b>كل واحد يشوف بطاقته بالسر</b><span>الجوال يدور على اللاعبين، وكل واحد يضغط مطوّل على الملف السري. الكل تطلع لهم السالفة، إلا واحد يطلع له "برا السالفة" مع الفئة كتلميح.</span></p></div>
+ <div><p style="margin:0"><b>التلميحات بالدور</b><span>كل واحد بدوره يقول كلمة وحدة تلمّح للسالفة (مثلًا السالفة "تفاح": أحمر، دائري…). اللي برا السالفة يحاول يقول كلمة قريبة عشان ما ينكشف. تقدرون تلفون لفة ثانية.</span></p></div>
+ <div><p style="margin:0"><b>التصويت السري</b><span>كل واحد يصوّت على اللي يشك فيه. اللي يصوّت صح ياخذ نقطة، وإذا ما أحد صوّت على برا السالفة ياخذ هو نقطة.</span></p></div>
+ <div><p style="margin:0"><b>التخمين</b><span>برا السالفة يختار السالفة من 5 خيارات من نفس الفئة. إذا عرفها ياخذ نقطة.</span></p></div></div>
+ <button class="btn p" data-a="closeSheet">فهمت</button>`})}
+function renderCats(){const on=id=>!(Array.isArray(S.cfg.cats)&&S.cfg.cats.length)||S.cfg.cats.includes(id);const n=CATS.filter(k=>on(k.id)).length;$('#shb').innerHTML=`<p class="hint" style="margin:0 0 10px">اختر الفئات اللي تبون الكلمات تجي منها (${n} من ${CATS.length})</p><div class="row" style="gap:8px;margin-bottom:10px"><button class="btn s catb" data-a="catAll">الكل</button><button class="btn s catb" data-a="catNone">مسح</button></div><div class="catg">${CATS.map(k=>`<button class="catc" data-a="catT" data-id="${k.id}" aria-pressed="${on(k.id)}">${esc(k.n)}</button>`).join('')}</div>`}
+function settings(){openSheet('الإعدادات',renderSettings)}
+function renderSettings(){
+  const g=S.g&&S.g.active,mid=g&&S.g.r;
+  $('#shb').innerHTML=`
+  ${g?`<div class="card"><p class="lab">النقاط</p>${S.players.map((p,i)=>`<div class="srow">${av(p)}<span class="nm">${esc(p.name)}</span><div class="stepper"><button data-a="adj" data-i="${i}" data-d="-1">−</button><output>${p.score}</output><button data-a="adj" data-i="${i}" data-d="1">+</button></div></div>`).join('')}</div>`:''}
+  <div class="card"><p class="lab">اللاعبين</p>${mid?'<p class="hint">تقدر تعدّل اللاعبين بعد ما تخلص الجولة الحالية.</p>':`<div class="addrow"><input class="inp" id="pin2" placeholder="لاعب جديد" aria-label="لاعب جديد"><button data-a="addP2" aria-label="إضافة">+</button></div><div class="plist">${S.players.map((p,i)=>`<span class="pchip">${av(p)}${esc(p.name)}<button data-a="delP" data-i="${i}" aria-label="حذف">×</button></span>`).join('')}</div>`}</div>
+  <div class="card">${optsHTML()}</div>
+  <div class="card"><button class="tog" data-a="sound" aria-pressed="${S.cfg.sound}"><span>الأصوات</span><i></i></button></div>
+  <div class="card" style="display:grid;gap:10px"><button class="btn s" data-a="resetUsed">تصفير الكلمات اللي انلعبت (${used.size})</button>
+  ${g?'<button class="btn s" data-a="finish">إنهاء اللعبة وإعلان الفائز</button><button class="btn danger" data-a="quit">إلغاء اللعبة</button>':''}</div>`;
+}
+function refresh(){if(!$('#sheet').hidden){const sc=$('#shb').scrollTop;renderSettings();$('#shb').scrollTop=sc}else if(S.view==='setup')renderSetup();save()}
+const sure=(b,fn)=>{if(b.dataset.ok){fn();return}b.dataset.ok=1;const t=b.textContent;b.textContent='متأكد؟ اضغط مرة ثانية';setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent=t}},3000)};
+
+const A={
+ home,setup,howto,settings,closeSheet,start,newRound,undo,
+ resume:()=>{const g=S.g;if(g&&g.r)g.r=null;board()},
+ addP:()=>addPlayer('#pin'),addP2:()=>addPlayer('#pin2'),
+ delP:b=>{const i=+b.dataset.i;if(S.g&&S.g.active&&S.players.length<=3)return toast('لازم 3 لاعبين على الأقل');S.players.splice(i,1);refresh()},
+ endType:b=>{S.cfg.endType=b.dataset.v;S.cfg.endN=b.dataset.v==='rounds'?5:7;refresh()},
+ endN:b=>{S.cfg.endN=Math.max(1,Math.min(99,S.cfg.endN+ +b.dataset.d));refresh()},
+ qtime:b=>{S.cfg.qtime=+b.dataset.v;refresh()},
+ impsN:b=>{S.cfg.imps=Math.max(1,Math.min(maxImps(S.players.length),impsN()+ +b.dataset.d));tap();refresh()},
+ adj:b=>{S.players[+b.dataset.i].score+= +b.dataset.d;refresh()},
+ sound:()=>{S.cfg.sound=!S.cfg.sound;refresh();if(S.cfg.sound){audio();tone(660,.08);tone(990,.12,'sine',.2,.08)}},
+ resetUsed:b=>sure(b,()=>{used.clear();saveUsed();toast('تصفّرت الكلمات');refresh()}),
+ finish:b=>sure(b,()=>{$('#sheet').hidden=true;clearInterval(qT);if(S.g)S.g.r=null;win()}),
+ quit:b=>sure(b,()=>{$('#sheet').hidden=true;clearInterval(qT);S.g=null;home()}),
+ toReveal,seen,nextQ,moreQ,vote,toVote,castV,toGuess,showGuess,afterRound,
+ pickV:b=>{const r=S.g.r,me=r.order[r.vi],j=+b.dataset.j,need=needV(r);let a=VV(r.votes[me]).slice();if(a.includes(j))a=a.filter(x=>x!==j);else{a.push(j);while(a.length>need)a.shift()}r.votes[me]=need===1?(a.length?a[0]:null):a;$$('.vt').forEach(x=>x.setAttribute('aria-pressed',a.includes(+x.dataset.j)));$('#b-cast').disabled=a.length!==need;const vn=$('#vneed');if(vn)vn.textContent=`اختر ${need} — اخترت ${a.length}`;vib(20);tone(560,.05)},
+ catsOpen:()=>openSheet('الفئات',renderCats),
+ catT:b=>{const id=b.dataset.id;let c=Array.isArray(S.cfg.cats)&&S.cfg.cats.length?S.cfg.cats.slice():CATS.map(k=>k.id);c=c.includes(id)?c.filter(x=>x!==id):[...c,id];if(!c.length){toast('لازم فئة وحدة على الأقل');return}S.cfg.cats=c.length===CATS.length?null:c;tap();save();renderCats()},
+ catAll:()=>{S.cfg.cats=null;save();renderCats()},
+ catNone:()=>{S.cfg.cats=[CATS[0].id];save();renderCats()},
+ guess:b=>guess(+b.dataset.k)
+};
+['pointerdown','touchend'].forEach(ev=>document.addEventListener(ev,audio,{passive:true,capture:true}));
+const QUIET=['guess','castV','pickV','newRound'];
+document.addEventListener('click',e=>{audio();const a=e.target.closest('[data-a]');if(a&&!a.disabled&&A[a.dataset.a]){if(!QUIET.includes(a.dataset.a))tap();A[a.dataset.a](a);save()}else if(e.target.closest('button'))tap()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='pin'||e.target.id==='pin2')){e.preventDefault();addPlayer('#'+e.target.id)}});
+
+/* boot: an unfinished round restarts from the board */
+if(S.g&&S.g.active){S.g.r=null;board()}else home();
+}
+</script>
+<style>.hubb{padding-inline:12px!important}.hubb svg{flex:none}@media(max-width:380px){.hubb span{display:none}}.hubb.ico span{display:none}</style>
+<script>(function(){try{if(window.parent===window||!parent.__hub)return}catch(e){return}
+var h=document.querySelector('#v-home .top');if(!h)return;var b=document.createElement('button');b.type='button';b.className='ic hubb';b.setAttribute('aria-label','كل الألعاب');
+b.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><span>الألعاب</span>';b.addEventListener('click',function(){parent.__hub.home()});h.style.justifyContent='space-between';if(h.children.length>1)b.classList.add('ico');h.insertBefore(b,h.firstChild)})()</script>
+</body>
+</html>
