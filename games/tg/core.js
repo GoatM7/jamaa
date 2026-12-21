@@ -79,7 +79,7 @@ const IS_ENGINE=()=>engineUid()===ME;
 const V={pub:null,team:null,priv:null,sug:null,ready:false};
 let G=null;            // وحدة اللعبة
 let renderQ=false;
-function rerender(){if(renderQ)return;renderQ=true;requestAnimationFrame(()=>{renderQ=false;render()})}
+function rerender(){if(renderQ)return;renderQ=true;const go=()=>{if(!renderQ)return;renderQ=false;render()};requestAnimationFrame(go);setTimeout(go,120)}
 
 /* ========== المحرك ========== */
 const ENG={E:null,last:{},acts:{},sug:{0:{},1:{}},snaps:[],timerI:null,started:false};
@@ -207,7 +207,7 @@ function rkIcon(A,i){const k=new Set(A.slice(0,i).map(x=>x[1]).filter(v=>v>A[i][
 function soloHead(V,r,lbl){const rk=r.rank||[];if(!rk.length||!(rk[0][1]>0))return `<div class="win"><div class="cup">🤝</div><p class="big">ما أحد سجّل نقاط</p><p class="hint">تعادل الكل، جربوا مرة ثانية</p>`;
   if(r.tie){const top=rk.filter(x=>x[1]===rk[0][1]).map(x=>V.esc(V.name(x[0])));return `<div class="win"><div class="cup">🤝</div><p class="big">تعادل!</p><p class="hint">${top.length>4?'بين '+top.length+' لاعبين بنفس النقاط':'بين '+(top.length>2?top.slice(0,-1).join('، ')+' و'+top[top.length-1]:top.join(' و'))}</p>`}
   return `<div class="win"><div class="cup">🏆</div><p class="big">${V.esc(r.soloWinner||V.name(rk[0][0]))}</p><p class="hint">${lbl||'الفائز'}</p>`}
-function winTeams(V){const r=V.pub.end,s=V.pub.score;return `<div class="win"><div class="cup">${r.w<0?'🤝':'🏆'}</div><p class="big">${r.w<0?(!s[0]&&!s[1]?'ما أحد سجّل نقاط':'تعادل!'):V.esc(V.teams[r.w].n)}</p><p class="hint">${r.w<0?(!s[0]&&!s[1]?'تعادل الفريقين، جربوا مرة ثانية':'نفس النقاط'):'فاز باللعبة'}</p><div class="scores">${V.teamChip(0,s[0],1)}${V.teamChip(1,s[1],1)}</div></div>`}
+function winTeams(V){const r=V.pub.end,s=V.pub.score;return `<div class="win"><div class="cup">${r.w<0?'🤝':'🏆'}</div><p class="big">${r.w<0?(!s[0]&&!s[1]?'ما أحد سجّل نقاط':'تعادل!'):V.esc(V.teams[r.w].n)}</p><p class="hint">${r.w<0?(!s[0]&&!s[1]?'تعادل الفريقين، جربوا مرة ثانية':'نفس النقاط'):(r.byBest?'فاز لأنه وصل لرقم أعلى':'فاز باللعبة')}</p><div class="scores">${V.teamChip(0,s[0],1)}${V.teamChip(1,s[1],1)}</div></div>`}
 window.TG_winTeams=winTeams;window.soloHead=soloHead;window.rkIcon=rkIcon;VIEW.winTeams=winTeams;
 let hideSecrets=false;
 
@@ -281,7 +281,7 @@ function hostBar(P){
   const extra=(G.bar?G.bar(VIEW):[])||[];const paused=P.hpause;
   const btn=(c,l,cls,x)=>`<button class="hb ${cls||''}" data-ctl="${c}" ${x?`data-x='${JSON.stringify(x)}'`:''}>${l}</button>`;
   if(P.phase==='end')return `<nav class="hostbar"><button class="hb go" data-again>↻ نعيدها</button><button class="hb" data-lobby>🏠 الغرفة</button></nav>`;
-  return `<nav class="hostbar">${extra.map(x=>btn(x.c,x.l,x.cls||'go',x.x)).join('')}${P.tm?btn(paused?'resume':'pause',paused?'▶ كمّل':'⏸ وقف'):''}${btn('undo','↶ تراجع')}${btn('menu','⚙')}</nav>`;
+  return `<nav class="hostbar">${extra.map(x=>btn(x.c,x.l,x.cls||'go',x.x)).join('')}${P.tm?btn(paused?'resume':'pause',paused?'▶ كمّل':'⏸ إيقاف مؤقت'):''}${btn('undo','↶ تراجع')}${btn('menu','⚙')}</nav>`;
 }
 function judgeBlock(){
   const P=V.pub||{},j=P.judge;if(!j)return '';const T=teamsInfo()[j.team]||{c:'#888',n:''};

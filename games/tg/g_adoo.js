@@ -17,7 +17,7 @@ TG.register({
     P.n++;P.last={u,ts};E.eng.lastTs=ts;P.best=Math.max(P.best||0,P.n);if(team(E))P.tbest={...(P.tbest||{}),[P.cur]:Math.max((P.tbest||{})[P.cur]||0,P.n)};
     if(P.n>=P.goal){ctx.clearTimer();if(team(E)){P.score[P.cur]+=1}else P.won=true;P.phase='rev';P.done1=true}},
   timeout(E,k,ctx){if(k==='play'&&E.pub.phase==='play'){const P=E.pub;if(team(E)){P.score[P.cur]+=0}P.phase='rev'}},
-  bar(V){const P=V.pub;if(P.phase==='ready'||P.phase==='rev'){const tm=P.cfg.mode==='teams';const done=tm?(P.tr||0)>=2*(+P.cfg.rounds||1):P.won;return [{c:'next',l:done?'🏁 النتيجة':(tm?'▶ دور الفريق التالي':'▶ نعيد المحاولة')}]}if(P.phase==='play')return [{c:'next',l:'⏹ وقف'}];return []},
+  bar(V){const P=V.pub;if(P.phase==='ready'||P.phase==='rev'){const tm=P.cfg.mode==='teams';const done=tm?(P.tr||0)>=2*(+P.cfg.rounds||1):P.won;return [{c:'next',l:done?'🏁 النتيجة':(tm?'▶ دور الفريق التالي':'▶ نعيد المحاولة')}]}if(P.phase==='play')return [{c:'next',l:'⏹ أنهِ المحاولة'}];return []},
   view(V){const P=V.pub;const tm=P.cfg.mode==='teams';
     if(P.phase==='end'){const r=P.end;if(!tm)return `<div class="win"><div class="cup">${r.coop?'🎉':'😅'}</div><p class="big">${r.coop?'وصلتوا '+P.goal+'!':'أفضل رقم: '+r.best}</p><p class="hint">عدد التصادمات: ${r.tries}</p></div>`;return TG_winTeams(V)}
     if(P.phase==='ready')return `<div class="card" style="text-align:center"><div class="hic">${window.TG_ART?`<div class="hart">${window.TG_ART}</div>`:'🔢'}</div><p class="big" style="font-size:30px">عدّوا إلى ${P.goal}</p><p class="hint">كل واحد يضغط ويقول الرقم اللي بعده بصوت. لو ضغط اثنين مع بعض… نرجع للصفر!</p><p class="hint">${V.isHost?'اضغط ابدأ تحت':'ننتظر المضيف'}</p></div>`;
