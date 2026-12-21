@@ -39,7 +39,7 @@ window.TGROUND=function(D){
   function finish(E,ctx,afterTb){
     if(solo(E)){const arr=Object.entries(E.pub.ps||{}).sort((a,b)=>b[1]-a[1]);
       if(!afterTb&&arr.length>1&&arr[0][1]===arr[1][1]&&arr[0][1]>0&&!D.noTb){E.pub.phase='tbready';return}
-      ctx.end({w:-1,soloWinner:arr[0]&&arr[0][1]>0?ctx.name(arr[0][0]):null,rank:arr.slice(0,12),tie:arr.length>1&&arr[0][1]===arr[1][1]})}
+      ctx.end({w:-1,soloWinner:arr[0]&&arr[0][1]>0?ctx.name(arr[0][0]):null,rank:arr.slice(0,20),tie:arr.length>1&&arr[0][1]===arr[1][1]})}
     else{const s=E.pub.score;if(s[0]===s[1]&&!afterTb&&!D.noTb){E.pub.phase='tbready';return}ctx.end({w:s[0]===s[1]?-1:(s[0]>s[1]?0:1)})}}
   const G={
     data:true,

@@ -122,7 +122,7 @@ const ctx={
   voteStart(id,team,ans,by){const E=ENG.E;E.pub.judge={id,team,ans,by:by||null,judge:null,stage:'vote'};E.pub.vote={id,end:R.now()+10000,y:{},n:{}};
     E.pub.paused=true;if(E.pub.tm&&E.pub.tm.run){E.pub.tm.left=ctx.timeLeft();E.pub.tm.run=false;E.pub.tm.byJudge=true}
     setTimeout(()=>{const vt=ENG.E.pub.vote;if(!vt||vt.id!==id)return;const y=Object.keys(vt.y).length,n=Object.keys(vt.n).length;judgeDone(y>=n);flush()},10200)},
-  end(res){const E=ENG.E;E.pub.phase='end';E.pub.end=res;ctx.clearTimer();try{if(!E.eng.sessionDone){E.eng.sessionDone=1;R.addSession({g:GID,name:REG.name,w:res.w,solo:res.soloWinner||null})}}catch(e){}},
+  end(res){const E=ENG.E;try{if(res&&Array.isArray(res.rank)){const have=new Set(res.rank.map(x=>x[0]));players().forEach(p=>{if(!have.has(p.uid))res.rank.push([p.uid,0])});res.rank=res.rank.slice(0,20)}}catch(e){}E.pub.phase='end';E.pub.end=res;ctx.clearTimer();try{if(!E.eng.sessionDone){E.eng.sessionDone=1;R.addSession({g:GID,name:REG.name,w:res.w,solo:res.soloWinner||null})}}catch(e){}},
   flush:()=>flush()
 };
 function judgeDone(ok){const E=ENG.E,j=E.pub.judge;if(!j)return;const id=j.id;E.pub.judge=null;E.pub.vote=null;E.pub.paused=false;
@@ -203,9 +203,9 @@ const VIEW={
   sugPanel(o){return sugPanel(o)}
 };
 window.TGV=VIEW;
-function rkIcon(A,i){let k=i;while(k>0&&A[k-1][1]===A[i][1])k--;return ['🥇','🥈','🥉'][k]||k+1}
+function rkIcon(A,i){const k=new Set(A.slice(0,i).map(x=>x[1]).filter(v=>v>A[i][1])).size;return ['🥇','🥈','🥉'][k]||k+1}
 function soloHead(V,r,lbl){const rk=r.rank||[];if(!rk.length||!(rk[0][1]>0))return `<div class="win"><div class="cup">🤝</div><p class="big">ما أحد سجّل نقاط</p><p class="hint">تعادل الكل، جربوا مرة ثانية</p>`;
-  if(r.tie){const top=rk.filter(x=>x[1]===rk[0][1]).map(x=>V.esc(V.name(x[0])));return `<div class="win"><div class="cup">🤝</div><p class="big">تعادل!</p><p class="hint">بين ${top.length>2?top.slice(0,-1).join('، ')+' و'+top[top.length-1]:top.join(' و')}</p>`}
+  if(r.tie){const top=rk.filter(x=>x[1]===rk[0][1]).map(x=>V.esc(V.name(x[0])));return `<div class="win"><div class="cup">🤝</div><p class="big">تعادل!</p><p class="hint">${top.length>4?'بين '+top.length+' لاعبين بنفس النقاط':'بين '+(top.length>2?top.slice(0,-1).join('، ')+' و'+top[top.length-1]:top.join(' و'))}</p>`}
   return `<div class="win"><div class="cup">🏆</div><p class="big">${V.esc(r.soloWinner||V.name(rk[0][0]))}</p><p class="hint">${lbl||'الفائز'}</p>`}
 function winTeams(V){const r=V.pub.end,s=V.pub.score;return `<div class="win"><div class="cup">${r.w<0?'🤝':'🏆'}</div><p class="big">${r.w<0?(!s[0]&&!s[1]?'ما أحد سجّل نقاط':'تعادل!'):V.esc(V.teams[r.w].n)}</p><p class="hint">${r.w<0?(!s[0]&&!s[1]?'تعادل الفريقين، جربوا مرة ثانية':'نفس النقاط'):'فاز باللعبة'}</p><div class="scores">${V.teamChip(0,s[0],1)}${V.teamChip(1,s[1],1)}</div></div>`}
 window.TG_winTeams=winTeams;window.soloHead=soloHead;window.rkIcon=rkIcon;VIEW.winTeams=winTeams;
@@ -312,7 +312,7 @@ document.addEventListener('click',e=>{
   const ad=e.target.closest('[data-adj]');if(ad){const [t,d]=ad.dataset.adj.split(',');VIEW.ctl('adj',{t:+t,d:+d});SND.tap();return}
   if(e.target.closest('[data-again]')){R.again&&R.again();return}
   if(e.target.closest('[data-lobby]')){R.backToLobby();return}
-  if(e.target.closest('[data-quit]')){if(confirm('تنهي اللعبة وترجعون للغرفة؟'))R.backToLobby();return}
+  {const q=e.target.closest('[data-quit]');if(q){if(q.dataset.armed){R.backToLobby()}else{q.dataset.armed='1';q.textContent='متأكد؟ اضغط مرة ثانية للإنهاء';setTimeout(()=>{if(q.isConnected){delete q.dataset.armed;q.textContent='إنهاء اللعبة والرجوع للغرفة';}},4000)}return}}
   if(e.target.closest('[data-orgjd]')){VIEW.ctl(e.target.closest('[data-orgjd]').dataset.orgjd);return}
 });
 function openMenu(){const m=$('#menu');const P=V.pub||{};const solo=REG.soloOnly||(P.cfg&&P.cfg.mode==='solo');
@@ -332,7 +332,7 @@ function boot(){if(booted||!R)return;booted=true;
   document.documentElement.classList.add('tg');
   try{if(!sessionStorage.getItem('tg_how_'+GID+GS))showHow(true)}catch(e){showHow(true)}
   R.sub('pub',v=>{v=dec(v);const was=V.pub;V.pub=v;if(v&&v.phase==='end'&&(!was||was.phase!=='end')){SND.win();vib(200)}rerender()});
-  const sp=()=>{const t=VIEW.myT;if(sp.t===t)return;if(sp.u1)sp.u1();if(sp.u2)sp.u2();sp.t=t;if(t>=0){sp.u1=R.sub('team/'+t,v=>{V.team=dec(v);rerender()});sp.u2=R.sub('sug/'+t,v=>{V.sug=v||{};rerender()})}else{V.team=null;V.sug=null}};
+  const sp=(force)=>{const t=VIEW.myT;if(sp.t===t&&!force)return;if(sp.u1)sp.u1();if(sp.u2)sp.u2();if(sp.t!==t)sp.n=0;sp.t=t;const retry=()=>{if(sp.t===t&&(sp.n=(sp.n||0)+1)<=5)setTimeout(()=>{if(sp.t===t)sp(true)},1200*sp.n)};if(t>=0){sp.u1=R.sub('team/'+t,v=>{V.team=dec(v);rerender()},retry);sp.u2=R.sub('sug/'+t,v=>{V.sug=v||{};rerender()},retry)}else{V.team=null;V.sug=null}};
   sp();R.onMembers(()=>{sp();rerender()});
   R.sub('priv/'+ME,v=>{V.priv=dec(v);rerender()});
   R.onMeta(()=>{if(IS_ENGINE()&&!ENG.started)startEngine();rerender()});

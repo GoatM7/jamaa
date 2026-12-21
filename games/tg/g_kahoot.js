@@ -49,7 +49,7 @@ function finish(E,ctx,afterTb){
   const solo=E.pub.cfg.mode==='solo';
   if(solo){const ps=E.pub.ps||{};const arr=Object.entries(ps).sort((x,y)=>y[1]-x[1]);
     if(!afterTb&&arr.length>1&&arr[0][1]===arr[1][1]&&arr[0][1]>0){E.pub.phase='tbready';return}
-    ctx.end({w:-1,soloWinner:arr[0]?ctx.name(arr[0][0]):null,rank:arr.slice(0,10),tie:arr.length>1&&arr[0][1]===arr[1][1]})}
+    ctx.end({w:-1,soloWinner:arr[0]?ctx.name(arr[0][0]):null,rank:arr.slice(0,20),tie:arr.length>1&&arr[0][1]===arr[1][1]})}
   else{const s=E.pub.score;if(s[0]===s[1]&&!afterTb){E.pub.phase='tbready';return}ctx.end({w:s[0]===s[1]?-1:(s[0]>s[1]?0:1)})}
 }
 TG.register({
