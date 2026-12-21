@@ -34,6 +34,7 @@ function playerList(){
   return Object.entries(members).filter(([u,m])=>m&&m.name&&m.role!=='screen'&&(hostPlays()||u!==(meta&&meta.host))).sort((a,b)=>(a[1].j||0)-(b[1].j||0)).map(([u,m])=>({uid:u,name:m.name,c:m.c||0,off:m.on===false}));
 }
 window.__room={
+  showQR:()=>showQR(),
   get me(){return uid},
   ns:AS,
   _dbg:()=>({pubV,privV,meta,uid,code,curGame,gs:gameSubs.size}),
@@ -332,6 +333,23 @@ $('#teams').addEventListener('click',e=>{
 $('#tglist').addEventListener('click',e=>{const c=e.target.closest('[data-tg]');if(!c||!isHost())return;const g=TGR().find(x=>x.id===c.dataset.tg);const lk=tgLock(g);if(lk){toast(lk);return}openSettings(g)});
 $('#again').addEventListener('click',again);
 $('#qrb').addEventListener('click',showQR);
+/* مسح باركود الغرفة */
+let scanStream=null,scanT=0;
+function stopScan(){try{clearTimeout(scanT);if(scanStream)scanStream.getTracks().forEach(t=>t.stop())}catch(e){}scanStream=null}
+function gotScan(txt){let c='';try{const u=new URL(txt);c=(u.searchParams.get('r')||'')}catch(e){c=txt}c=String(c).replace(/\D/g,'').slice(0,4);if(c.length!==4)return false;
+  stopScan();$('#qr').hidden=true;$('#cd').value=c;const jh=$('#joinhint');jh.hidden=false;jh.textContent='تدخل غرفة '+c+' — اكتب اسمك واضغط دخول';
+  const nm=$('#nm').value.trim();if(nm)joinRoom(c);else{$('#nm').focus();toast('اكتب اسمك واضغط دخول')}return true}
+async function openScan(){const o=$('#qr');
+  const how=`<ol class="scanhow"><li>افتح كاميرا جوالك العادية</li><li>وجّهها على الباركود اللي في جوال المضيف (زر QR في الغرفة)</li><li>اضغط الرابط اللي يطلع لك، ويفتح لك الغرفة والكود جاهز</li></ol>`;
+  if(!('BarcodeDetector' in window)||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    o.innerHTML=`<div class="box"><h3 style="justify-content:center">ادخل بالباركود</h3>${how}<button class="b3" data-no>تمام</button></div>`;o.hidden=false;o.onclick=e=>{if(e.target.closest('[data-no]')||e.target===o)o.hidden=true};return}
+  o.innerHTML=`<div class="box" style="text-align:center"><h3 style="justify-content:center">وجّه الكاميرا على باركود الغرفة</h3><div class="scanw"><video playsinline muted></video><i></i></div><p class="small" id="scanmsg">الباركود يطلع عند المضيف من زر QR</p><button class="b3" data-no>إلغاء</button></div>`;
+  o.hidden=false;o.onclick=e=>{if(e.target.closest('[data-no]')||e.target===o){stopScan();o.hidden=true}};
+  try{scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});const v=o.querySelector('video');v.srcObject=scanStream;await v.play();
+    const det=new BarcodeDetector({formats:['qr_code']});
+    const loop=async()=>{if(!scanStream)return;try{const r=await det.detect(v);for(const x of r){if(gotScan(x.rawValue))return}}catch(e){}scanT=setTimeout(loop,250)};loop()}
+  catch(e){stopScan();o.innerHTML=`<div class="box"><h3 style="justify-content:center">ما قدرنا نفتح الكاميرا</h3>${how}<button class="b3" data-no>تمام</button></div>`;o.onclick=ev=>{if(ev.target.closest('[data-no]')||ev.target===o)o.hidden=true}}}
+$('#scan').addEventListener('click',openScan);
 $('#scrb').addEventListener('click',()=>{const on=$('#scrb').getAttribute('aria-pressed')!=='true';$('#scrb').setAttribute('aria-pressed',String(on));$('#nmrow').hidden=on;$('#mk').hidden=on;$('#orrow').hidden=on;if(on)$('#cd').focus()});
 
 /* إبقاء الشاشة شغّالة داخل الغرفة */

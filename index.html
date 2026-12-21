@@ -226,6 +226,11 @@ h1{font-size:clamp(32px,6vh,62px)!important}
 .solob{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:center;text-decoration:none;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:18px;box-shadow:4px 4px 0 var(--ink);padding:12px 14px;margin-top:4px}
 .solob span{grid-row:span 2;font-size:30px}.solob b{font:800 17px var(--fd,inherit)}.solob small{color:var(--mut);font-size:13px;line-height:1.5}
 .solob:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.scanb{min-height:48px;border-radius:14px;border:2.5px dashed var(--ink);background:#fff;font:700 16px inherit;color:var(--ink);cursor:pointer}
+.scanw{position:relative;width:min(78vw,320px);aspect-ratio:1;border-radius:18px;overflow:hidden;background:#000;margin:0 auto}
+.scanw video{width:100%;height:100%;object-fit:cover}
+.scanw i{position:absolute;inset:14%;border:3px solid #c6f432;border-radius:14px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
+.scanhow{display:grid;gap:8px;text-align:start;margin:0;padding-inline-start:20px;font-size:15px;line-height:1.7}
 </style>
 
 <section class="pane" id="s-start" hidden>
@@ -236,6 +241,7 @@ h1{font-size:clamp(32px,6vh,62px)!important}
     <button class="b1" id="mk" type="button">إنشاء غرفة جديدة</button>
     <div class="or" id="orrow">أو ادخل غرفة موجودة</div>
     <div class="jr"><input class="in code" id="cd" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="••••" aria-label="كود الغرفة"><button class="b2" id="jn" type="button">دخول</button></div>
+    <button class="scanb" id="scan" type="button">📷 أو امسح باركود الغرفة</button>
     <p class="err" id="err" role="alert"></p>
   </div>
   <p class="small">واحد يسوي غرفة ويشارك الكود، والباقين يدخلونه من جوالاتهم</p>
