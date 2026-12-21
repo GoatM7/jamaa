@@ -312,13 +312,13 @@ document.addEventListener('click',e=>{
   const ad=e.target.closest('[data-adj]');if(ad){const [t,d]=ad.dataset.adj.split(',');VIEW.ctl('adj',{t:+t,d:+d});SND.tap();return}
   if(e.target.closest('[data-again]')){R.again&&R.again();return}
   if(e.target.closest('[data-lobby]')){R.backToLobby();return}
-  {const q=e.target.closest('[data-quit]');if(q){if(q.dataset.armed){R.backToLobby()}else{q.dataset.armed='1';q.textContent='متأكد؟ اضغط مرة ثانية للإنهاء';setTimeout(()=>{if(q.isConnected){delete q.dataset.armed;q.textContent='إنهاء اللعبة والرجوع للغرفة';}},4000)}return}}
+  if(e.target.closest('[data-roomqr]')){try{R.showQR()}catch(_){}return}{const q=e.target.closest('[data-quit]');if(q){if(q.dataset.armed){R.backToLobby()}else{q.dataset.armed='1';q.textContent='متأكد؟ اضغط مرة ثانية للإنهاء';setTimeout(()=>{if(q.isConnected){delete q.dataset.armed;q.textContent='إنهاء اللعبة والرجوع للغرفة';}},4000)}return}}
   if(e.target.closest('[data-orgjd]')){VIEW.ctl(e.target.closest('[data-orgjd]').dataset.orgjd);return}
 });
 function openMenu(){const m=$('#menu');const P=V.pub||{};const solo=REG.soloOnly||(P.cfg&&P.cfg.mode==='solo');
   m.innerHTML=`<div class="sheet"><h3>تحكم المضيف</h3>${solo?'':`<p class="hint">تعديل النقاط يدويًا (ينحفظ في السجل)</p>${[0,1].map(t=>`<div class="adjr">${VIEW.teamChip(t,(P.score||{})[t])}<button class="ib" data-adj="${t},-1">−1</button><button class="ib" data-adj="${t},1">+1</button></div>`).join('')}`}
   <details><summary>السجل</summary><ol class="log">${(P.log||[]).slice().reverse().map(l=>`<li>${esc(l.t)}</li>`).join('')||'<li>فاضي</li>'}</ol></details>
-  <button class="btn no" data-quit>إنهاء اللعبة والرجوع للغرفة</button><button class="btn s" data-menux>إغلاق</button></div>`;m.hidden=false}
+  <button class="btn s" data-roomqr>📱 باركود الغرفة لدخول لاعب جديد</button><button class="btn no" data-quit>إنهاء اللعبة والرجوع للغرفة</button><button class="btn s" data-menux>إغلاق</button></div>`;m.hidden=false}
 function showHow(on){const h=$('#how');if(!on){h.hidden=true;try{sessionStorage.setItem('tg_how_'+GID+GS,'1')}catch(e){}return}
   h.innerHTML=`<div class="sheet"><div class="hic">${window.TG_ART?`<div class="hart">${window.TG_ART}</div>`:(REG.icon||'')}</div><h3>طريقة اللعب: ${esc(REG.name)}</h3><ol>${(REG.how||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ol><button class="btn p" data-howok>فهمنا 👍</button></div>`;h.hidden=false}
 

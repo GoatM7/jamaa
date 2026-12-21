@@ -1,0 +1,37 @@
+/* زووم — صورة تبدأ مقرّبة جداً وتبتعد… أول واحد يعرفها */
+(function(){
+const Dt=()=>window.TG_DATA_zoom||{q:[],cats:[]};
+const IMG='../img/zoom/';
+const ZMAX=7;
+function el(V){const q=V.pub.q;if(!q||!q.start)return 0;return Math.max(0,(V.now()-q.start)/1000)}
+const G=TGROUND({kind:'text',each:true,lockWrong:true,icon:'🔍',noTb:false,
+  pool(ctx){const c=ctx.cfg();let p=Dt().q;if(c.cats&&c.cats.length)p=p.filter(x=>c.cats.includes(x.c));return p},
+  prep(E,it,ctx){const fx=25+Math.random()*50,fy=25+Math.random()*50;const cat=(Dt().cats.find(c=>c.id===it.c)||{}).n||'';
+    return {pub:{img:it.i,fx:+fx.toFixed(1),fy:+fy.toFixed(1),cat,dur:+E.pub.cfg.time||20},secret:{a:it.a,s:it.s,img:it.i}}},
+  retry(E,v,ctx){return ctx.AR.check(v,E.eng.sec.a)!=='no'},
+  isDone(E,ctx,w){const P=E.pub;if(G.util.solo(E))return w.length&&w.every(u=>P.lock&&P.lock[u]);
+    if(P.done&&(P.done.t0||P.done.t1))return true;/* أول فريق يجيبها ينهي الجولة */
+    return [0,1].every(t=>!ctx.active(t).length||(P.lock&&P.lock['t'+t]))},
+  score(E,subs,ctx){const half=(E.pub.q.dur||20)/2;const st=E.pub.q.start;const L=Object.entries(subs).sort((a,b)=>a[1].ts-b[1].ts);const pts={};
+    L.forEach(([k,s])=>{pts[k]=((s.ts-st)/1000)<=half?2:1});
+    if(G.util.solo(E))return {pts,order:L.map(x=>x[0]),secs:Object.fromEntries(L.map(([k,s])=>[k,+((s.ts-st)/1000).toFixed(1)]))};
+    const team={0:0,1:0};if(L.length){const t=ctx.teamOf(L[0][0]);if(t>=0)team[t]=pts[L[0][0]]}
+    return {pts,team,order:L.slice(0,1).map(x=>x[0]),secs:Object.fromEntries(L.slice(0,1).map(([k,s])=>[k,+((s.ts-st)/1000).toFixed(1)]))}},
+  qView(V,q){const P=V.pub;const live=P.phase==='q';const d=q.dur||20;const zt=d*0.85;const e=live?el(V):zt;
+    const sc=live?Math.max(1,ZMAX-(ZMAX-1)*Math.min(1,e/zt)):1;
+    return `<p class="hint">${q.cat?V.esc(q.cat)+' • ':''}وش هذا؟ اكتب جوابك</p><div class="zw"><img alt="" src="${IMG}${q.img}.jpg" style="transform-origin:${q.fx}% ${q.fy}%;transform:scale(${sc.toFixed(3)});${live?`animation:zmo ${zt}s linear ${(-e).toFixed(2)}s forwards;--z0:${ZMAX};`:''}">${live?`<i class="zbar" style="animation-duration:${d}s;animation-delay:${(-e).toFixed(2)}s"></i><b class="z2">${e<d/2?'نقطتين ⚡':'نقطة'}</b>`:''}</div>`},
+  secretView(V){const s=V.eng&&V.eng.sec;return s?'الجواب: '+V.esc(s.a[0]):''},
+  revView(V,q,r){const s=r.ans.s||[];
+    const rows=(r.order||[]).map((k,i)=>`<div class="rvi"><span>${V.solo?(['🥇','🥈','🥉'][i]||i+1)+' ':''}${V.esc(V.name(k))}${V.solo?'':` <small>${V.teams[Math.max(0,V.players().find(p=>p.uid===k)?.t??0)].sh}</small>`}</span><b>${r.secs&&r.secs[k]!=null?r.secs[k]+' ث':''}</b><em>&lrm;+${r.pts[k]||0}</em></div>`).join('');
+    return `<div class="ansbox"><small>الصورة</small><b>${V.esc(r.ans.a[0])}</b></div><div class="card"><div class="rv">${rows||'<p class="hint">ما أحد عرفها</p>'}</div><p class="zcred">📷 ${V.esc(s[1]||'')} • ${V.esc(s[0]||'')} • ويكيميديا كومنز</p></div>`}
+});
+/* تحديث نص النقاط أثناء الجولة */
+setInterval(()=>{try{if(TGV.pub&&TGV.pub.phase==='q'){const b=document.querySelector('.zw .z2');const q=TGV.pub.q;if(b&&q){const e=(TGV.now()-q.start)/1000;b.textContent=e<(q.dur||20)/2?'نقطتين ⚡':'نقطة'}}}catch(e){}},500);
+document.getElementById('gamecss').textContent+=`.zw{position:relative;width:100%;max-width:440px;aspect-ratio:4/3;margin:8px auto 0;border:var(--ol);border-radius:18px;overflow:hidden;background:#111;box-shadow:var(--hs)}
+.zw img{width:100%;height:100%;object-fit:cover;display:block;will-change:transform;-webkit-user-select:none;user-select:none;pointer-events:none}
+@keyframes zmo{from{transform:scale(var(--z0,7))}to{transform:scale(1)}}
+.zw .zbar{position:absolute;left:0;bottom:0;height:7px;width:100%;background:var(--gc);transform-origin:right;animation-name:zbar;animation-timing-function:linear;animation-fill-mode:forwards}
+@keyframes zbar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.zw .z2{position:absolute;top:8px;inset-inline-start:8px;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:2px 10px;font:800 14px var(--fd)}
+.zcred{font-size:11px;color:var(--mut);text-align:center;margin:8px 0 0;line-height:1.5;overflow-wrap:anywhere}`;
+})();

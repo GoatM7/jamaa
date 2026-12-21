@@ -18,12 +18,12 @@ window.TGROUND=function(D){
     if(!item)return finish(E,ctx,true);
     const P=D.prep(E,item,ctx);E.eng.sec=P.secret;E.eng.item=item;
     E.pub.q={qid:'q'+(tb?'tb':E.pub.i)+'_'+ctx.now()%100000,...P.pub};
-    E.eng.subs={};E.pub.done={};E.pub.wrong={};E.pub.lastWrong=null;E.pub.rev=null;ctx.clearSug();
+    E.eng.subs={};E.pub.done={};E.pub.wrong={};E.pub.lock={};E.pub.lastWrong=null;E.pub.rev=null;ctx.clearSug();
     if(D.mem){E.pub.phase='mem';E.pub.q.memEnd=ctx.now()+D.mem(E)*1000;ctx.setTimer(D.mem(E),'mem');return}
     if(D.subject){E.pub.phase='subj';E.pub.subj=D.subject(E,ctx);ctx.setTimer(+E.pub.cfg.time?Math.max(20,+E.pub.cfg.time):0,'subj');return}
     openQ(E,ctx)}
   function openQ(E,ctx){E.pub.phase='q';E.pub.q.start=ctx.now();if(D.onOpen)D.onOpen(E,ctx);const t=+E.pub.cfg.time||0;if(t)ctx.setTimer(t,'q');else ctx.clearTimer()}
-  function allIn(E,ctx){const w=who(E,ctx);return w.length&&w.every(k=>E.eng.subs[k]!=null)}
+  function allIn(E,ctx){if(D.isDone)return D.isDone(E,ctx,who(E,ctx));const w=who(E,ctx);return w.length&&w.every(k=>E.eng.subs[k]!=null)}
   function reveal(E,ctx){
     if(E.pub.phase!=='q')return;ctx.clearTimer();
     if(!each(E)){[0,1].forEach(t=>{if(E.eng.subs[t]==null){const v=ctx.topSug(t,E.pub.q.qid,D.kind==='num'?'num':D.kind==='choice'?'choice':'text');if(v!=null){E.eng.subs[t]={v,ts:ctx.now(),auto:1};ctx.log('انتهى الوقت: انرسل أكثر اقتراح عليه 👍 لـ'+ctx.teams()[t].n)}}})}
@@ -51,11 +51,11 @@ window.TGROUND=function(D){
       if(P.phase==='subj'&&a.k==='subj'&&u===P.subj&&a.qid===P.q.qid){E.eng.sec=D.subjAns?D.subjAns(E,a.v):a.v;openQ(E,ctx);return}
       if(P.phase!=='q'||a.k!=='submit'||a.qid!==P.q.qid)return;if(u===P.subj)return;
       let key;if(each(E)){if(!solo(E)&&ctx.teamOf(u)<0)return;key=u}else{const t=ctx.teamOf(u);if(t<0||u!==P.cap[t])return;key=t}
-      if(E.eng.subs[key]!=null)return;
+      if(E.eng.subs[key]!=null)return;const lk=solo(E)?u:'t'+ctx.teamOf(u);if(D.lockWrong){P.lock=P.lock||{};if(P.lock[lk])return}
       const ts=typeof a._ts==='number'?a._ts:ctx.now();if(P.tm&&P.tm.run&&ts>P.tm.end+1000)return;
       const v=D.clean?D.clean(a.v,E):a.v;if(v==null||v==='')return;
-      if(D.retry){const ok=D.retry(E,v,ctx);if(!ok){P.wrong=P.wrong||{};P.wrong[key]=(P.wrong[key]||0)+1;P.lastWrong={k:key,v:String(v),at:ctx.now()};return}}
-      E.eng.subs[key]={v,ts,by:u};P.done[key]=1;if(allIn(E,ctx))reveal(E,ctx)},
+      if(D.retry){const ok=D.retry(E,v,ctx);if(!ok){P.wrong=P.wrong||{};P.wrong[key]=(P.wrong[key]||0)+1;P.lastWrong={k:key,v:String(v),at:ctx.now()};if(D.lockWrong){P.lock[lk]=1;if(allIn(E,ctx))reveal(E,ctx)}return}}
+      E.eng.subs[key]={v,ts,by:u};P.done[key]=1;if(D.lockWrong&&!solo(E)){P.lock[lk]=1;P.done[lk]=1}if(allIn(E,ctx))reveal(E,ctx)},
     timeout(E,k,ctx){if(k==='mem'&&E.pub.phase==='mem'){openQ(E,ctx);return}if(k==='q')reveal(E,ctx);else if(k==='subj'&&E.pub.phase==='subj'){ctx.log('صاحب الدور ما جاوب، نكمل');start(E,ctx)}},
     onPlayers(E,ctx){if(E.pub.phase==='q'&&allIn(E,ctx))reveal(E,ctx)},
     bar(V){const P=V.pub;if(P.phase==='ready')return [{c:'next',l:'▶ ابدأ'}];if(P.phase==='rev')return [{c:'next',l:P.i+1>=P.n?'🏁 النتيجة':'التالي ◀'}];if(P.phase==='q'||P.phase==='mem')return [{c:'next',l:P.phase==='mem'?'خلص الحفظ':'اكشف الآن'}];if(P.phase==='tbready')return [{c:'next',l:'⚔️ جولة الحسم'}];if(P.phase==='subj')return [{c:'next',l:'تخطَّ الدور'}];return []},
@@ -70,6 +70,7 @@ window.TGROUND=function(D){
       /* q */
       const iAmSubj=P.subj===V.me;if(iAmSubj)return head+`<div class="sentbox">الكل يحاول يتوقع جوابك… 👀</div>`;
       if(V.role!=='player'||(!isSolo(V)&&V.myT<0))return head+progress(V)+(V.role==='org'&&D.secretView?V.secret(D.secretView(V)):'');
+      if(eachV(V)&&D.lockWrong){const lk=isSolo(V)?V.me:'t'+V.myT;const mine=P.done&&P.done[V.me];const teamGot=!isSolo(V)&&P.done&&P.done[lk];const lock=P.lock&&P.lock[lk];return head+(mine?`<div class="sentbox">✓ صح! ${isSolo(V)?'ننتظر الباقين':'جبتها لفريقك'}</div>`:teamGot?`<div class="sentbox">✓ فريقك جابها</div>`:lock?`<div class="sentbox" style="background:#ffe3e3">🔒 ${isSolo(V)?'جوابك غلط، تنتظر نهاية الجولة':'فريقكم جاوب غلط، تنتظرون نهاية الجولة'}</div>`:input(V,q))+progress(V)}
       if(eachV(V)){const done=P.done&&P.done[V.me];const wr=P.wrong&&P.wrong[V.me];return head+(wr&&!done?`<p class="hint" style="color:var(--no);font-weight:800">✗ غلط (${wr}) جرّب مرة ثانية</p>`:'')+(done?`<div class="sentbox">✓ أرسلت، ننتظر الباقين</div>`+progress(V):input(V,q))}
       const dn=P.done&&P.done[V.myT];
       if(D.kind==='order')return head+(dn?`<div class="sentbox">✓ أرسل الكابتن ترتيب الفريق</div>`:(V.isCap?input(V,q):`<div class="sug" style="--tc:${V.teams[V.myT].c}">${orderList(q,[],true)}<p class="hint">تناقشوا، والكابتن ${esc(V.name(P.cap[V.myT]))} يرتّب ويرسل</p></div>`))+progress(V);
