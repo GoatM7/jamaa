@@ -111,6 +111,13 @@ window.NET=(function(){
   N.timer=spec=>{tmS=spec;clearInterval(tmI);if(!spec)return;const up=()=>{const s=tmS;if(!s)return;const left=s.run?Math.max(0,(s.end-N.now())/1000):Math.max(0,s.left||0);const el=document.querySelector(s.sel);if(!el)return;const n=Math.ceil(left);el.textContent=s.fmt==='mm:ss'?`${Math.floor(n/60)}:${String(n%60).padStart(2,'0')}`:s.fmt==='s'?n+'s':String(n);if(s.ring){const r=document.querySelector(s.ring);if(r&&s.dur)r.style.strokeDashoffset=String((s.circ||326.7)*(1-left/s.dur))}if(s.lowCls){const lc=document.querySelector(s.lowCls.sel);if(lc)lc.classList.toggle(s.lowCls.c,left<=s.lowCls.at&&left>0)}};up();tmI=setInterval(up,250)};
   N.srvEnd=localEnd=>localEnd+(N.now()-Date.now());
 
+
+  /* باركود الغرفة داخل قائمة اللعبة (للمضيف) */
+  if(N.host&&R.showQR){
+    const addQR=()=>{document.querySelectorAll('[data-a="quit"]').forEach(q=>{const box=q.parentElement;if(!box||box.querySelector('[data-nqr]'))return;const b=document.createElement('button');b.type='button';b.setAttribute('data-nqr','');b.className=q.classList.contains('mi')?'mi':'btn s';b.innerHTML=(q.classList.contains('mi')?'<span style="font-size:20px">📱</span>':'📱 ')+'باركود دخول لاعب جديد';box.insertBefore(b,q)})};
+    new MutationObserver(addQR).observe(document.body,{childList:true,subtree:true});addQR();
+    document.addEventListener('click',e=>{if(e.target.closest('[data-nqr]')){e.stopImmediatePropagation();e.preventDefault();try{R.showQR()}catch(x){}}},true);
+  }
   N.leave=()=>{try{R.backToLobby()}catch(e){}};
   return N;
 })();
