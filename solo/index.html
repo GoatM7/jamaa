@@ -131,6 +131,31 @@ h1{animation:hop .7s .1s cubic-bezier(.3,1.6,.5,1) both}
 .ad{background:#2b8a3e;border:var(--ol);border-radius:22px;box-shadow:0 6px 0 var(--ink);color:#fff}.ad::before{content:"20";position:absolute;left:8px;top:-18px;font:900 90px "Noto Kufi Arabic",sans-serif;color:rgba(255,255,255,.1);z-index:0}.ad h2{font-family:"Noto Kufi Arabic",sans-serif;font-weight:900;color:#ffd43b;text-shadow:3px 3px 0 #0b2912;font-size:clamp(22px,3.6vh,32px)}.ad p{color:#d3f9d8}.ad .chips span{background:rgba(255,255,255,.18);color:#fff}
 .zm{background:#0b7285;border:var(--ol);border-radius:24px;box-shadow:0 6px 0 var(--ink);color:#fff}.zm::before{content:"";position:absolute;width:150px;height:150px;left:-40px;bottom:-60px;border-radius:50%;border:14px solid rgba(255,255,255,.12);z-index:0}.zm h2{font-family:"Lemonada",sans-serif;font-weight:700;color:#fff;text-shadow:3px 3px 0 #ff8787;font-size:clamp(24px,3.8vh,34px)}.zm p{color:#c5f6fa}.zm .chips span{background:#ff8787;color:#062c33}
 .dq{background:#f4fce3;border:var(--ol);border-radius:20px;box-shadow:5px 5px 0 #5c940d,5px 5px 0 2.5px var(--ink)}.dq h2{font-family:"El Messiri",sans-serif;font-weight:700;color:#5c940d;text-shadow:2px 2px 0 #1f2a0a;font-size:clamp(28px,4.6vh,40px)}.dq p{color:#5c6b3a;font-weight:500}.dq .chips span{background:#1f2a0a;color:#c0eb75}
+/* حركة خفيفة لرسمة كل بطاقة */
+@keyframes jmBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes jmSway{0%,100%{transform:rotate(0)}30%{transform:rotate(-5deg)}70%{transform:rotate(4deg)}}
+@keyframes jmPop{0%,70%,100%{transform:scale(1)}80%{transform:scale(1.08)}90%{transform:scale(.97)}}
+@keyframes jmPeek{0%,55%,100%{transform:none}65%{transform:translateX(-6px) rotate(-4deg)}82%{transform:translateX(4px) rotate(3deg)}}
+@keyframes jmTilt{0%,100%{transform:rotate(-3deg) translateY(0)}50%{transform:rotate(3deg) translateY(-4px)}}
+.gc .art svg{transform-origin:50% 85%;will-change:transform}
+.th .art svg{animation:jmPop 3.2s ease-in-out infinite}
+.tb .art svg{animation:jmPeek 4s ease-in-out infinite}
+.kh .art svg{animation:jmPop 2.4s ease-in-out infinite}
+.qd .art svg{animation:jmSway 3.6s ease-in-out infinite}
+.rt .art svg{animation:jmBob 2.8s ease-in-out infinite}
+.jw .art svg{animation:jmTilt 3.4s ease-in-out infinite}
+.in .art svg{animation:jmBob 3s ease-in-out infinite}
+.hn .art svg{animation:jmSway 3.2s ease-in-out infinite}
+.hr .art svg{animation:jmPeek 3.6s ease-in-out infinite}
+.tg .art svg{animation:jmTilt 4s ease-in-out infinite}
+.kl .art svg{animation:jmBob 2.6s ease-in-out infinite}
+.mz .art svg{animation:jmSway 2.8s ease-in-out infinite;transform-origin:30% 90%}
+.lw .art svg{animation:jmTilt 3.2s ease-in-out infinite}
+.ad .art svg{animation:jmPop 2.8s ease-in-out infinite}
+.zm .art svg{animation:jmPop 3s ease-in-out infinite}
+.dq .art svg{animation:jmPeek 4.2s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.gc .art svg{animation:none!important}}
+
 .foot{position:relative;z-index:1;text-align:center;color:var(--mut);font-size:13px;margin-top:clamp(10px,2vh,18px)}
 </style>
 <main class="list" id="list"></main>
@@ -172,10 +197,10 @@ const GAMES=[
  {id:'tahadi',file:'games/tahadi.html',t:'th',name:"تحداني",desc:"لوحة فئات وأسئلة 200 و400 و600… واللي يغلط يسرقونه",chips:["فريقين", "2 لاعبين وأكثر"],bg:'#f2efff',wc:'#3b2fd9',wt:'#ffc93c'},
  {id:'taboo',file:'games/taboo.html',t:'tb',name:"الكلمة الممنوعة",desc:"اشرح الكلمة لفريقك بدون ما تقول الممنوعات",chips:["فريقين", "4 لاعبين وأكثر"],bg:'#fff6e6',wc:'#ff3b4e',wt:'#fff'},
  {id:'kahoot',file:'games/kahoot.html',t:'kh',name:"البرق",desc:"سؤال وأربع خيارات… جاوب صح وبأسرع وقت",chips:["فردي أو فريقين", "لاعب وأكثر"],bg:'#f6f0ff',wc:'#6c2bd9',wt:'#ffd23f'},
- {id:'qadir',file:'games/qadir.html',t:'qd',name:"قدّرها",desc:"سؤال جوابه رقم… الأقرب للرقم الصحيح يفوز",chips:["فردي أو فريقين", "2 لاعبين وأكثر"],bg:'#fff4e3',wc:'#ff7a00',wt:'#fff'},
+ {id:'qadir',file:'games/qadir.html',t:'qd',name:"قدّرها",desc:"سؤال جوابه رقم… كل ما قربت أكثر أخذت نقاط أكثر",chips:["فردي أو فريقين", "2 لاعبين وأكثر"],bg:'#fff4e3',wc:'#ff7a00',wt:'#fff'},
  {id:'rattib',file:'games/rattib.html',t:'rt',name:"رتّبها",desc:"أربع أشياء… رتّبها صح قبل يخلص الوقت",chips:["فردي أو فريقين", "لاعب وأكثر"],bg:'#eafaf1',wc:'#0ca678',wt:'#fff'},
  {id:'jawib',file:'games/jawib.html',t:'jw',name:"جاوب عنه",desc:"كم تعرف ربعك؟ توقّع وش بيختار صاحب الدور",chips:["فردي أو فريقين", "3 لاعبين وأكثر"],bg:'#fff0f6',wc:'#e64980',wt:'#fff'},
- {id:'insijam',file:'games/insijam.html',t:'in',name:"انسجام الفريق",desc:"اكتبوا نفس الجواب… بدون ما تتفقون",chips:["فردي أو فريقين", "3 لاعبين وأكثر"],bg:'#f3f0ff',wc:'#7048e8',wt:'#63e6be'},
+ {id:'insijam',file:'games/insijam.html',t:'in',name:"انسجام الفريق",desc:"اتفقوا على نفس الجواب… أو اختلفوا وجيبوا جواب ما أحد فكّر فيه",chips:["فردي أو فريقين", "3 لاعبين وأكثر"],bg:'#f3f0ff',wc:'#7048e8',wt:'#63e6be'},
  {id:'hints',file:'games/hints.html',t:'hn',name:"التلميحات",desc:"تلميح ورا تلميح… اللي يعرفها بدري ياخذ أكثر",chips:["فردي أو فريقين", "2 لاعبين وأكثر"],bg:'#fff8e1',wc:'#f59f00',wt:'#2d1e00'},
  {id:'huruf',file:'games/huruf.html',t:'hr',name:"الحروف المبعثرة",desc:"حروف ملخبطة… أول واحد يرتبها ياخذ النقاط",chips:["فردي أو فريقين", "2 لاعبين وأكثر"],bg:'#fff0f5',wc:'#d6336c',wt:'#ffe066'},
  {id:'taghayar',file:'games/taghayar.html',t:'tg',name:"وش اللي تغيّر",desc:"احفظ الشبكة… وبعدها اكتشف الرمز اللي تغيّر",chips:["فردي أو فريقين", "لاعب وأكثر"],bg:'#eaf4ff',wc:'#1c7ed6',wt:'#ffd43b'},
