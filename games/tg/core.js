@@ -184,7 +184,7 @@ function handleAct(u,a){const E=ENG.E;if(!E)return;const host=meta().host;
   if(a.k==='ctl'){if(u!==host)return;const c=a.c;
     if(c==='pause'){const tm=E.pub.tm;if(tm&&tm.run){tm.left=ctx.timeLeft();tm.run=false;holdStart(E)}E.pub.hpause=true}
     else if(c==='resume'){const tm=E.pub.tm;if(tm&&!tm.run&&!E.pub.judge){tm.run=true;tm.end=R.now()+tm.left*1000;releaseStart(E)}E.pub.hpause=false}
-    else if(c==='undo'){const s=ENG.snaps.pop();if(s){const keepCfg=E.pub.cfg;ENG.E=s.E;ENG.E.pub.cfg=keepCfg;ENG.E.eng=ENG.E.eng||{};ENG.E.eng.lastN={...ENG.acts};ctx.log('تراجع: '+(s.label||''))}}
+    else if(c==='undo'){const s=ENG.snaps.pop();if(s){const keepCfg=E.pub.cfg;const uv=(E.pub.uv||0)+1;ENG.E=s.E;ENG.E.pub.cfg=keepCfg;ENG.E.pub.uv=uv;ENG.E.eng=ENG.E.eng||{};ENG.E.eng.lastN={...ENG.acts};ctx.log('تراجع: '+(s.label||''))}}
     else if(c==='adj'){const t=+a.t,d=+a.d;if((t===0||t===1)&&Math.abs(d)<=50){ctx.snap('تعديل نقاط');E.pub.score[t]=(E.pub.score[t]||0)+d;ctx.log(`تعديل يدوي: ${teamsInfo()[t].n} ${d>0?'+':''}${d}`)}}
     else if(c==='adjp'){if(E.pub.ps&&a.u in E.pub.ps){ctx.snap('تعديل نقاط');E.pub.ps[a.u]+=+a.d;ctx.log(`تعديل يدوي: ${ctx.name(a.u)} ${a.d>0?'+':''}${a.d}`)}}
     else if(c==='jok'||c==='jno'){if(E.pub.judge)judgeDone(c==='jok')}
@@ -239,6 +239,7 @@ const sent={};
 function sugPanel(o){
   const t=VIEW.myT;if(t<0)return '';const qid=o.qid,kind=o.kind||'text';const S=V.sug||{};
   const list=Object.entries(S).filter(([u,s])=>s&&s.q===qid&&s.v!==''&&s.v!=null).map(([u,s])=>({u,v:s.v,lk:Object.keys(s.lk||{}).length,mine:!!(s.lk&&s.lk[ME]),ts:s.ts||0})).sort((a,b)=>b.lk-a.lk||a.ts-b.ts);
+  /* بعد تراجع المضيف يرجع الإرسال متاح */if(sent[qid]&&sent[qid].uv!==(V.pub.uv||0)&&!o.done)delete sent[qid];
   const cap=VIEW.isCap,done=o.done||sent[qid];const T=teamsInfo()[t];
   if(done)return `<div class="sentbox" style="--tc:${T.c}">✓ ${cap?'أرسلت جواب فريقك':'الكابتن أرسل جواب الفريق'}${o.sentTxt?`: <b>${esc(o.sentTxt)}</b>`:''}</div>`;
   let h='';
@@ -265,7 +266,7 @@ document.addEventListener('click',e=>{
     sugWrite(qid,v);if(VIEW.isCap)capPick[qid]=v;if(inp)inp.value='';keep.delete('sg-'+qid);rerender();return}
   if(b.dataset.lk){const u=b.dataset.lk,t=VIEW.myT;const S=V.sug||{};const on=!!(S[u]&&S[u].lk&&S[u].lk[ME]);R.put(`sug/${t}/${u}/lk/${ME}`,on?null:true);return}
   if(b.dataset.use!=null){let v=b.dataset.use;if(kind==='num')v=Number(v);capPick[qid]=v;rerender();return}
-  if(b.hasAttribute('data-send')){const v=capPick[qid];if(v==null||v==='')return;if(sent[qid])return;sent[qid]=String(v);b.disabled=true;VIEW.act({k:'submit',qid,v});SND.ok();rerender();return}
+  if(b.hasAttribute('data-send')){const v=capPick[qid];if(v==null||v==='')return;if(sent[qid])return;sent[qid]={v:String(v),uv:V.pub.uv||0};b.disabled=true;VIEW.act({k:'submit',qid,v});SND.ok();rerender();return}
 });
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const i=e.target.closest('input.tin');if(!i)return;const box=i.closest('[data-qid]');const b=box&&box.querySelector('[data-sgadd],[data-direct]');if(b)b.click()});
 
