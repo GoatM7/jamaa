@@ -142,6 +142,12 @@ function effectiveCaps(){const E=ENG.E;E.pub.cap=E.pub.cap||{};const mc=meta().c
     if(E.pub.capLock&&E.pub.capLock[t]&&act.some(p=>p.uid===E.pub.capLock[t]))return;
     const want=mc[t];if(want&&act.some(p=>p.uid===want)){E.pub.cap[t]=want;return}
     if(cur&&act.some(p=>p.uid===cur))return;E.pub.cap[t]=act[0].uid})}
+/* لاعب رجع من جوال ثاني: نبدّل معرّفه القديم بالجديد في كل حالة اللعبة عشان تبقى نقاطه */
+function swapDeep(o,a,b){if(Array.isArray(o)){for(let i=0;i<o.length;i++){if(o[i]===a)o[i]=b;else if(o[i]&&typeof o[i]==='object')swapDeep(o[i],a,b)}return o}
+  if(o&&typeof o==='object'){for(const k of Object.keys(o)){let v=o[k];if(v===a)v=b;else if(v&&typeof v==='object')swapDeep(v,a,b);if(k===a){delete o[k];o[b]=v}else o[k]=v}}return o}
+function applySwaps(silent){const E=ENG.E;if(!E)return;const sw=meta().swaps||[];E.eng=E.eng||{};const done=new Set(E.eng.swd||[]);let ch=false;
+  sw.forEach(([a,b])=>{const k=a+'>'+b;if(done.has(k)||!a||!b)return;done.add(k);swapDeep(E,a,b);(ENG.snaps||[]).forEach(x=>swapDeep(x,a,b));if(ENG.acts[a]){delete ENG.acts[a]}ch=true});
+  E.eng.swd=[...done].slice(-60);if(ch&&!silent)flush()}
 async function startEngine(){
   if(ENG.started)return;ENG.started=true;
   await loadData();
@@ -149,7 +155,7 @@ async function startEngine(){
   if(saved&&saved.gs===GS&&saved.E){ENG.E=saved.E;ENG.E.priv=ENG.E.priv||{};ENG.E.team=ENG.E.team||{0:{},1:{}};ENG.E.eng=ENG.E.eng||{}}
   else{const cfg=clone(meta().cfg||{});ENG.E={pub:{cfg,phase:'init',score:{0:0,1:0},cap:{},log:[]},team:{0:{},1:{}},priv:{},eng:{}};
     if(cfg.mode!=='solo'&&!REG.soloOnly)effectiveCaps();R.put('sug',null);G.init(ENG.E,cfg,ctx)}
-  ENG.E.pub.engine=ME;
+  ENG.E.pub.engine=ME;applySwaps(true);
   R.sub('act',v=>{v=v||{};for(const u in v){const a=v[u];if(!a||a._n==null)continue;const k=String(a._n);if(ENG.acts[u]===k)continue;ENG.acts[u]=k;try{handleAct(u,a)}catch(e){console.error(e)}}});
   [0,1].forEach(t=>R.sub('sug/'+t,v=>{ENG.sug[t]=v||{};if(G.onSug&&ENG.E){G.onSug(ENG.E,t,ctx);flush()}}));
   R.onMembers(()=>{if(!ENG.E)return;if(ENG.E.pub.cfg&&ENG.E.pub.cfg.mode!=='solo')effectiveCaps();G.onPlayers&&G.onPlayers(ENG.E,ctx);flush()});
@@ -268,7 +274,19 @@ function render(){
   if($('#main'))$('#main').scrollTop=sc;
   G.after&&G.after(VIEW);
   tickTimer();
+  try{fxAfter(P)}catch(e){}
 }
+/* لمسات اللعب: إعلان الجولة الجديدة، وقفزة النقاط */
+const FX={i:null,sc:null,ps:null};
+function fxBanner(t,sub){let b=document.getElementById('fxb');if(!b){b=document.createElement('div');b.id='fxb';document.body.appendChild(b)}
+  b.innerHTML=`<div class="fxin"><span class="fxi">${REG.icon||'🎮'}</span><b>${t}</b>${sub?`<small>${sub}</small>`:''}</div>`;b.className='';void b.offsetWidth;b.className='on';clearTimeout(fxBanner.t);fxBanner.t=setTimeout(()=>{b.className=''},1250)}
+function fxPop(el,txt,good){if(!el)return;const r=el.getBoundingClientRect();const d=document.createElement('div');d.className='fxpop '+(good?'g':'b');d.textContent=txt;d.style.left=(r.left+r.width/2)+'px';d.style.top=(r.top+r.height/2)+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),1300);el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}
+function fxAfter(P){if(!P||!P.phase)return;
+  const live=P.phase!=='init'&&P.phase!=='end';
+  if(P.i!=null&&P.n&&live&&P.i!==FX.i&&P.phase!=='rev'&&(FX.i!==null||P.i===0)){fxBanner((GID==='kahoot'?'سؤال ':'جولة ')+(P.i+1),'من '+P.n);try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}}
+  if(P.i!=null)FX.i=P.i;
+  const sc=P.score||{};if(FX.sc){[0,1].forEach(t=>{const d=(+sc[t]||0)-(+FX.sc[t]||0);if(d&&live){const ch=document.querySelectorAll('.tgtop .tchip')[t];fxPop(ch,(d>0?'+':'')+d,d>0)}})}
+  FX.sc={0:+sc[0]||0,1:+sc[1]||0}}
 function topBar(P){
   const solo=REG.soloOnly||(P.cfg&&(P.cfg.mode==='solo'||P.cfg.mode==='coop'));const sc=P.score||{0:0,1:0};
   const scores=solo?'':`<div class="scores">${VIEW.teamChip(0,sc[0])}${VIEW.teamChip(1,sc[1])}</div>`;
@@ -335,7 +353,7 @@ function boot(){if(booted||!R)return;booted=true;
   const sp=(force)=>{const t=VIEW.myT;if(sp.t===t&&!force)return;if(sp.u1)sp.u1();if(sp.u2)sp.u2();if(sp.t!==t)sp.n=0;sp.t=t;const retry=()=>{if(sp.t===t&&(sp.n=(sp.n||0)+1)<=5)setTimeout(()=>{if(sp.t===t)sp(true)},1200*sp.n)};if(t>=0){sp.u1=R.sub('team/'+t,v=>{V.team=dec(v);rerender()},retry);sp.u2=R.sub('sug/'+t,v=>{V.sug=v||{};rerender()},retry)}else{V.team=null;V.sug=null}};
   sp();R.onMembers(()=>{sp();rerender()});
   R.sub('priv/'+ME,v=>{V.priv=dec(v);rerender()});
-  R.onMeta(()=>{if(IS_ENGINE()&&!ENG.started)startEngine();rerender()});
+  R.onMeta(()=>{if(IS_ENGINE()&&!ENG.started)startEngine();else if(IS_ENGINE()&&ENG.E)applySwaps();rerender()});
   if(IS_ENGINE())startEngine();
   rerender();
 }
