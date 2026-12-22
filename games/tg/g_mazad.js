@@ -15,7 +15,7 @@ function settle(E,ctx){const R=E.pub.R;ctx.clearTimer();if(!R.bid){R.bid={n:1,t:
   const t=R.bid.t;R.perf=mate(E)?(rot(E,ctx,t,R.bd[t])||R.bd[t]):R.bd[t];R.counter=R.bd[1-t];
   E.pub.cat=E.eng.cat;Object.keys(E.priv).forEach(u=>{if(E.priv[u])delete E.priv[u].cat});E.pub.phase='go'}
 function end(E,ctx,ok){ctx.clearTimer();const R=E.pub.R;const t=R.bid.t;E.pub.score[ok?t:1-t]++;R.ok=ok;E.pub.phase='rev'}
-function finish(E,ctx){const s=E.pub.score;if(s[0]===s[1]&&!E.pub.tb&&E.pub.n){E.pub.tb=true;E.pub.n+=2;E.pub.phase='tbready';return}ctx.end({w:s[0]===s[1]?-1:(s[0]>s[1]?0:1)})}
+function finish(E,ctx){const s=E.pub.score;if(s[0]===s[1]&&(E.eng.tbN||0)<10&&E.pub.n){E.eng.tbN=(E.eng.tbN||0)+1;E.pub.tb=true;E.pub.n+=2;E.pub.phase='tbready';return}ctx.end({w:s[0]===s[1]?-1:(s[0]>s[1]?0:1)})}
 TG.register({data:true,
   init(E,cfg){E.pub.n=(+cfg.rounds||3)*2;E.pub.k=-1;E.eng.first=Math.random()<.5?0:1;E.pub.phase='ready'},
   ctl(E,c,a,ctx){const P=E.pub;if(c==='next'){if(['ready','rev','tbready'].includes(P.phase))start(E,ctx);else if(P.phase==='bid')settle(E,ctx);else if(P.phase==='perf')end(E,ctx,P.R.count>=P.R.bid.n)}

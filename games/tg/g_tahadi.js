@@ -71,8 +71,11 @@ TG.register({
     E.pub.pick={turn:E.pub.first,chosen:[],per,avail:catAvail(E,ctx).map(c=>({id:c.id,n:c.n,ic:c.ic||''}))};E.pub.phase='pick'},
   ctl(E,c,a,ctx){
     if(c==='randcat'&&E.pub.phase==='pick'){const P=E.pub.pick;const free=P.avail.filter(x=>!P.chosen.some(y=>y.id===x.id));const f=ctx.shuffle(free)[0];if(f)this.act(E,E.pub.cap[P.turn],{k:'cat',id:f.id},ctx)}
-    else if(c==='next'&&E.pub.phase==='rev'){if(E.pub.tbDone){const r=E.pub.rev;if(r.ok>=0)E.pub.score[r.ok]+=1;return ctx.end({w:r.ok})}nextTurn(E,ctx)}
+    else if(c==='next'&&E.pub.phase==='rev'){if(E.pub.tbDone){const r=E.pub.rev;if(r.ok>=0){E.pub.score[r.ok]+=1;return ctx.end({w:r.ok})}E.eng.tbN=(E.eng.tbN||0)+1;if(E.eng.tbN<10){E.pub.tbDone=false;return startTb(E,ctx)}return ctx.end({w:-1})}nextTurn(E,ctx)}
     else if(c==='reveal'&&E.pub.phase==='pre'){askQ(E,ctx,false)}
+    /* المضيف يصحح: إجابة الفريق الأول (وقت السرقة) أو إجابة السارق (بعد الكشف) كانت صحيحة */
+    else if(c==='tok'&&E.pub.phase==='q'&&E.pub.q&&E.pub.q.steal&&!E.pub.q.sub&&E.pub.lastWrong&&!E.pub.tbq){const Q=E.pub.q;ctx.snap('تصحيح المضيف');Q.t=1-Q.t;Q.steal=false;Q.dbl=!!(E.pub.cell&&E.pub.cell.dbl);Q.sub={v:E.pub.lastWrong,by:null};E.pub.lastWrong=null;ctx.log('المضيف قبل إجابة '+ctx.teams()[Q.t].n);result(E,ctx,true)}
+    else if(c==='tok'&&E.pub.phase==='rev'&&E.pub.rev&&E.pub.rev.ok<0&&E.pub.rev.sub&&!E.pub.rev.tb&&E.pub.q){const Q=E.pub.q,q=E.eng.cur;ctx.snap('تصحيح المضيف');const pts=Q.steal?q.v/2:q.v*(Q.dbl?2:1);E.pub.score[Q.t]+=pts;E.pub.rev={...E.pub.rev,ok:Q.t,pts,ovr:1};markCell(E,Q.t);ctx.log('المضيف قبل إجابة '+ctx.teams()[Q.t].n)}
     else if(c==='skipq'&&E.pub.phase==='q'){if(E.pub.judge){E.pub.judge=null;E.pub.vote=null;E.pub.paused=false;if(E.pub.tm)delete E.pub.tm.byJudge}result(E,ctx,false)}
   },
   act(E,u,a,ctx){const P=E.pub;const myT=ctx.teamOf(u);
@@ -105,7 +108,7 @@ TG.register({
   bar(V){const P=V.pub;
     if(P.phase==='pick')return [{c:'randcat',l:'🎲 فئة عشوائية'}];
     if(P.phase==='pre')return [{c:'reveal',l:'اكشف السؤال'}];
-    if(P.phase==='rev')return [{c:'next',l:P.tbDone?'🏁 النتيجة':'التالي ◀'}];
+    if(P.phase==='rev')return [{c:'next',l:P.tbDone?(P.rev&&P.rev.ok>=0?'🏁 النتيجة':'⚔️ سؤال حسم ثاني'):'التالي ◀'}];
     if(P.phase==='q'&&!P.q.both)return [{c:'skipq',l:'اعتبرها غلط',cls:''}];return []},
   view(V){const P=V.pub,esc=V.esc,T=V.teams;const role=V.role;const st=`--c0:${T[0].c};--c1:${T[1].c}`;
     if(P.phase==='end')return TG_winTeams(V);
@@ -120,7 +123,7 @@ TG.register({
     if(P.phase==='q'){const Q=P.q;const b=P.cell?P.board[P.cell.ci]:null;
       const meta=`<div class="qmeta">${b?`<span>${esc(b.n)}</span>`:''}<span>${Q.both?'سؤال الحسم ⚔️':Q.steal?`سرقة: ${Q.v/2}`:Q.v}</span>${Q.dbl?'<span class="dbl">×2 دبل</span>':''}</div>`;
       const opts=Q.opts?Q.opts.map((o,i)=>Q.hid&&Q.hid.includes(i)?null:o):null;
-      const qcard=`<div class="card" style="--gc:${Q.t>=0?T[Q.t].c:'#4b3fd9'}">${meta}<p class="qt">${esc(Q.text)}</p>${Q.steal&&P.lastWrong?`<p class="hint">جواب ${esc(T[1-Q.t].n)}: "${esc(P.lastWrong)}" ✗</p>`:''}</div>`;
+      const qcard=`<div class="card" style="--gc:${Q.t>=0?T[Q.t].c:'#4b3fd9'}">${meta}<p class="qt">${esc(Q.text)}</p>${Q.steal&&P.lastWrong?`<p class="hint">جواب ${esc(T[1-Q.t].n)}: "${esc(P.lastWrong)}" ✗</p>${V.isHost&&Q.type!=='mc'&&!Q.sub?`<button class="btn s" data-ctl="tok" style="width:100%">✓ جوابهم صحيح؟ احسبه لـ${esc(T[1-Q.t].n)}</button>`:''}`:''}</div>`;
       const sec=role==='org'&&V.eng&&V.eng.cur?V.secret('الجواب: '+esc(V.eng.cur.t==='mc'?V.eng.cur.o[V.eng.cur.a]:V.eng.cur.acc.join(' / '))):'';
       const label=i=>['أ','ب','ج','د'][i];
       if(Q.both){if(role==='player'&&V.myT>=0)return qcard+`<div data-qid="${Q.qid}" data-kind="choice">${V.sugPanel({qid:Q.qid,kind:'choice',opts,label,done:Q.subs&&Q.subs[V.myT]})}</div>`;
@@ -132,7 +135,7 @@ TG.register({
       return qcard+sec+(opts?`<div class="chs">${opts.map((o,i)=>o==null?'':`<div class="ch"><span>${label(i)}</span><b>${esc(o)}</b></div>`).join('')}</div>`:'')+`<p class="hint">${Q.steal?`فرصة ${esc(other.n)} يسرقون السؤال!`:`${esc(other.n)} يتشاورون… ${role==='player'?'استعدوا للسرقة لو غلطوا 👀':''}`}</p>`}
     if(P.phase==='rev'){const r=P.rev;const Q=P.q||{};
       const head=r.ok>=0?`<p class="big" style="color:${T[r.ok].c}">${T[r.ok].sh} ${r.tb?'فاز '+esc(T[r.ok].n):`<span dir="ltr">+${r.pts}</span>`}</p><p class="hint">${r.tb?'جاوب صح أول':r.steal?`${esc(T[r.ok].n)} سرق السؤال!`:'إجابة صحيحة'}</p>`:`<p class="big" style="color:var(--no)">✗</p><p class="hint">${r.tb?'ما أحد جاوب صح… تعادل':'ما أحد جاب الجواب'}</p>`;
-      return `<div class="card"><p class="qt">${esc(Q.text||'')}</p><p class="hint">الجواب:</p><p class="ans">${esc(r.ans)}</p>${r.sub&&r.ok<0?`<p class="hint">جوابكم: "${esc(Q.type==='mc'?(Q.opts[+r.sub]||r.sub):r.sub)}"</p>`:''}</div><div class="card">${head}</div>`}
+      return `<div class="card"><p class="qt">${esc(Q.text||'')}</p><p class="hint">الجواب:</p><p class="ans">${esc(r.ans)}</p>${r.sub&&r.ok<0?`<p class="hint">جوابكم: "${esc(Q.type==='mc'?(Q.opts[+r.sub]||r.sub):r.sub)}"</p>${V.isHost&&Q.type!=='mc'&&!r.tb?`<button class="btn s" data-ctl="tok" style="width:100%">✓ جوابهم صحيح؟ احسبه لهم</button>`:''}`:''}${r.ovr?'<p class="hint">✓ صححها المضيف</p>':''}</div><div class="card">${head}</div>`}
     return V.wait('لحظات…');
   }
 });

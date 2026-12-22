@@ -105,6 +105,9 @@ html.tg[data-host] .main{padding-bottom:calc(92px + var(--sb))}
 .win{display:grid;justify-items:center;gap:12px;text-align:center;padding:18px 12px;background:#fff;border:var(--ol);border-radius:20px;box-shadow:var(--hs)}
 .win .cup{font-size:72px;animation:hop .7s cubic-bezier(.3,1.6,.5,1) both}
 @keyframes hop{from{transform:scale(.3);opacity:0}}
+.win .wl{margin:-6px 0 -8px;font-weight:800;color:var(--mut);letter-spacing:.5px}.win .wn{background:linear-gradient(100deg,var(--ink) 30%,#7048e8 50%,var(--ink) 70%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 2.6s linear infinite,hop .6s cubic-bezier(.3,1.6,.5,1) both}.win.tw .wn{background-image:linear-gradient(100deg,var(--tc) 30%,#ffd43b 50%,var(--tc) 70%)}.win.tw{box-shadow:6px 6px 0 var(--tc);border-color:var(--tc)}@keyframes shine{to{background-position:-220% 0}}
+.pod{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:6px;align-items:end;width:100%;max-width:380px}.pd{display:grid;gap:4px;justify-items:center;min-width:0}.pn{font-weight:800;font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pb{width:100%;display:grid;justify-items:center;align-content:start;gap:2px;border:var(--ol);border-bottom:0;border-radius:12px 12px 0 0;padding-top:8px;animation:podup .7s cubic-bezier(.3,1.4,.5,1) both}.pb b{font-size:26px}.pb em{font:800 15px var(--fd);font-style:normal;direction:ltr}.p1 .pb{height:110px;background:linear-gradient(#ffe066,#fab005);animation-delay:.5s}.p2 .pb{height:82px;background:linear-gradient(#e9ecef,#adb5bd);animation-delay:.25s}.p3 .pb{height:62px;background:linear-gradient(#ffc078,#e8590c);animation-delay:0s}@keyframes podup{from{transform:scaleY(0);transform-origin:bottom}to{transform:scaleY(1);transform-origin:bottom}}
+.cfx{position:fixed;inset:0;pointer-events:none;z-index:120;overflow:hidden}.cfx i{position:absolute;top:-20px;border-radius:2px;animation:cff linear forwards}@keyframes cff{to{transform:translateY(110vh) rotate(720deg)}}
 .rank{width:100%;display:grid;gap:6px}
 .rank div{display:grid;grid-template-columns:32px 1fr auto;gap:8px;align-items:center;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:8px 10px;font-weight:700}
 .rank div:first-child{background:var(--sun)}
@@ -146,16 +149,16 @@ html.th .tgtop h1{color:var(--ink)}
 <div id="app"></div>
 <div id="menu" hidden></div>
 <div id="how" hidden></div>
-<script src="registry.js?v=1797967656"></script>
-<script src="themes.js?v=1797967656"></script>
-<script src="core.js?v=1797967656"></script>
-<script src="round.js?v=1797967656"></script>
+<script src="registry.js?v=1797982948"></script>
+<script src="themes.js?v=1797982948"></script>
+<script src="core.js?v=1797982948"></script>
+<script src="round.js?v=1797982948"></script>
 <script>
 (function(){const g=new URLSearchParams(location.search).get('g');if(!/^[a-z0-9]+$/.test(g||''))return;
 try{if(parent.__room&&parent.__room.meta().host===parent.__room.me)document.documentElement.setAttribute('data-host','')}catch(e){}
 try{const T=(window.TG_THEME||{})[g];if(T){const v=T.v,d=document.documentElement;d.classList.add('th');const st=d.style;[['--bg',v.bg],['--ink',v.ink],['--mut',v.mut],['--gc',v.acc],['--sun',v.acc2],['--gct',v['acc-t']||'#fff'],['--fd',v.fd],['--bg2',v.bg2]].forEach(([k,x])=>x&&st.setProperty(k,x));window.TG_TC=[v.A,v.B];const l=document.createElement('link');l.rel='stylesheet';l.href=T.font;document.head.appendChild(l);window.TG_ART=T.art;window.TG_PAT=v.pat}}catch(e){}
 try{const R=(window.TG_REG||[]).find(x=>x.id===g);if(R){if(!window.TG_THEME||!window.TG_THEME[g])document.documentElement.style.setProperty('--gc',R.col);document.title=R.name;const w=document.getElementById('world');if(window.TG_PAT){w.innerHTML='<div class="pat"></div>';w.querySelector('.pat').style.backgroundImage=window.TG_PAT}else w.innerHTML=[[8,12],[78,22],[20,62],[70,78],[45,40]].map(([x,y],i)=>`<i style="left:${x}%;top:${y}%;animation-delay:${-i*1.7}s">${R.icon}</i>`).join('')}}catch(e){}
-  const s=document.createElement('script');s.src='g_'+g+'.js?v=1797967656';document.body.appendChild(s)})();
+  const s=document.createElement('script');s.src='g_'+g+'.js?v=1797982948';document.body.appendChild(s)})();
 </script>
 </body>
 </html>

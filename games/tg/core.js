@@ -34,9 +34,15 @@ const AR={
     for(const a of acc||[]){let y=AR.norm(a,keepAl);if(noSp)y=y.replace(/ /g,'');if(!y)continue;if(x===y)return 'yes';if(/^[\d ]+$/.test(y)||/^[\d ]+$/.test(x))continue;const d=AR.lev(x,y);if(d<best){best=d;bl=y.length}}
     /* auto: قبول تلقائي بدون حكم، فالكلمات القصيرة (4 حروف وأقل) لازم تطابق بالضبط عشان ما تنقبل كلمة ثانية مثل نمر/نهر */
     const lim=o.auto?(bl<=4?0:bl<=8?1:2):(bl<=4?1:bl<=8?2:3);
-    return best<=lim?'near':'no';
+    if(best<=lim)return 'near';
+    /* بدون مسافات: "ابوظبي" = "ابو ظبي" */
+    const xs=x.replace(/ /g,'');for(const a of acc||[]){const ys=AR.norm(a,keepAl).replace(/ /g,'');if(ys&&ys===xs)return 'yes'}
+    /* الكلمة المميزة من جواب بكلمتين: "نعناع" لـ"نعناع طائفي" (مو الكلمات العامة مثل كرة أو مدينة) */
+    if(!noSp&&xs.length>=4&&!AR.GEN.has(x)){for(const a of acc||[]){const w=AR.norm(a,keepAl).split(' ').filter(Boolean);if(w.length===2){const L=w.slice().sort((p,q)=>q.length-p.length)[0];if(!AR.GEN.has(L)&&AR.lev(x,L)<=(L.length>=7?1:0))return 'near'}}}
+    return 'no';
   }
 };
+AR.GEN=new Set('كره كرة مدينه جزيره جبل نهر بحر برج قصر مسجد شارع سوق جامعه مطار ملعب حديقه متحف بنك شركه فريق نادي دوله مملكه امير ملك رئيس جهاز لعبه فيلم مسلسل سياره طياره قطار شجره زهره فاكهه عصير قهوه شاي كبير صغير جديد قديم ابيض اسود احمر اخضر ازرق اصفر عربي سعودي'.split(' ').map(w=>AR.norm(w)));
 window.TG_AR=AR;
 
 /* ========== الأصوات ========== */
@@ -127,7 +133,7 @@ const ctx={
   voteStart(id,team,ans,by){const E=ENG.E;E.pub.judge={id,team,ans,by:by||null,judge:null,stage:'vote'};E.pub.vote={id,end:R.now()+10000,y:{},n:{}};
     E.pub.paused=true;if(E.pub.tm&&E.pub.tm.run){E.pub.tm.left=ctx.timeLeft();E.pub.tm.run=false;E.pub.tm.byJudge=true;holdStart(E)}
     setTimeout(()=>{const vt=ENG.E.pub.vote;if(!vt||vt.id!==id)return;const y=Object.keys(vt.y).length,n=Object.keys(vt.n).length;judgeDone(y>=n);flush()},10200)},
-  end(res){const E=ENG.E;try{if(res&&Array.isArray(res.rank)){const have=new Set(res.rank.map(x=>x[0]));players().forEach(p=>{if(!have.has(p.uid))res.rank.push([p.uid,0])});res.rank=res.rank.slice(0,20)}}catch(e){}E.pub.phase='end';E.pub.end=res;ctx.clearTimer();try{if(!E.eng.sessionDone){E.eng.sessionDone=1;R.addSession({g:GID,name:REG.name,w:res.w,solo:res.soloWinner||null})}}catch(e){}},
+  end(res){const E=ENG.E;try{if(res&&Array.isArray(res.rank)){const have=new Set(res.rank.map(x=>x[0]));players().forEach(p=>{if(!have.has(p.uid))res.rank.push([p.uid,0])});res.rank=res.rank.slice(0,20)}}catch(e){}E.pub.phase='end';E.pub.end=res;ctx.clearTimer();try{if(!E.eng.sessionDone){E.eng.sessionDone=1;let wn=[];try{if(res.w===0||res.w===1)wn=players().filter(p=>p.t===res.w).map(p=>p.name);else if(res.soloWinner&&!res.tie)wn=[res.soloWinner]}catch(e){}R.addSession({g:GID,name:REG.name,w:res.w,solo:res.soloWinner||null,wn:wn.slice(0,20)})}}catch(e){}},
   flush:()=>flush()
 };
 /* وقت الإيقاف ما ينحسب من عمر السؤال (التلميحات والتكبير) */
@@ -199,7 +205,7 @@ function handleAct(u,a){const E=ENG.E;if(!E)return;const host=meta().host;
     setTimeout(()=>{const vt=ENG.E.pub.vote;if(!vt||vt.id!==j.id)return;const y=Object.keys(vt.y).length,n=Object.keys(vt.n).length;judgeDone(y>=n);flush()},10200);return}
   if(a.k==='vote'){const vt=E.pub.vote,j=E.pub.judge;if(!vt||vt.id!==a.id||!j)return;if(u===j.by)return;delete vt.y[u];delete vt.n[u];(a.v?vt.y:vt.n)[u]=1;flush();return}
   G.act(E,u,a,ctx);flush()}
-function loadData(){return new Promise(ok=>{if(window['TG_DATA_'+GID]||!G.data){ok();return}const s=document.createElement('script');s.src='data/'+GID+'.js?v=1797967656';s.onload=ok;s.onerror=()=>{console.error('data');ok()};document.head.appendChild(s)})}
+function loadData(){return new Promise(ok=>{if(window['TG_DATA_'+GID]||!G.data){ok();return}const s=document.createElement('script');s.src='data/'+GID+'.js?v=1797982948';s.onload=ok;s.onerror=()=>{console.error('data');ok()};document.head.appendChild(s)})}
 
 /* ========== أدوات العرض ========== */
 const VIEW={
@@ -229,8 +235,9 @@ window.TGV=VIEW;
 function rkIcon(A,i){const k=new Set(A.slice(0,i).map(x=>x[1]).filter(v=>v>A[i][1])).size;return ['🥇','🥈','🥉'][k]||k+1}
 function soloHead(V,r,lbl){const rk=r.rank||[];if(!rk.length||!(rk[0][1]>0))return `<div class="win"><div class="cup">🤝</div><p class="big">ما أحد سجّل نقاط</p><p class="hint">تعادل الكل، جربوا مرة ثانية</p>`;
   if(r.tie){const top=rk.filter(x=>x[1]===rk[0][1]).map(x=>V.esc(V.name(x[0])));return `<div class="win"><div class="cup">🤝</div><p class="big">تعادل!</p><p class="hint">${top.length>4?'بين '+top.length+' لاعبين بنفس النقاط':'بين '+(top.length>2?top.slice(0,-1).join('، ')+' و'+top[top.length-1]:top.join(' و'))}</p>`}
-  return `<div class="win"><div class="cup">🏆</div><p class="big">${V.esc(r.soloWinner||V.name(rk[0][0]))}</p><p class="hint">${lbl||'الفائز'}</p>`}
-function winTeams(V){const r=V.pub.end,s=V.pub.score;return `<div class="win"><div class="cup">${r.w<0?'🤝':'🏆'}</div><p class="big">${r.w<0?(!s[0]&&!s[1]?'ما أحد سجّل نقاط':'تعادل!'):V.esc(V.teams[r.w].n)}</p><p class="hint">${r.w<0?(!s[0]&&!s[1]?'تعادل الفريقين، جربوا مرة ثانية':'نفس النقاط'):(r.byBest?'فاز لأنه وصل لرقم أعلى':'فاز باللعبة')}</p><div class="scores">${V.teamChip(0,s[0],1)}${V.teamChip(1,s[1],1)}</div></div>`}
+  const pod=rk.length>=2?`<div class="pod">${[1,0,2].map(i=>rk[i]?`<div class="pd p${i+1}"><span class="pn">${V.esc(V.name(rk[i][0]))}</span><span class="pb"><b>${['🥇','🥈','🥉'][i]}</b><em>${V.fmtN?V.fmtN(rk[i][1]):rk[i][1]}</em></span></div>`:'<div class="pd"></div>').join('')}</div>`:'';
+  return `<div class="win"><div class="cup">🏆</div><p class="wl">${lbl||'الفائز'}</p><p class="big wn">${V.esc(r.soloWinner||V.name(rk[0][0]))}</p>${pod}`}
+function winTeams(V){const r=V.pub.end,s=V.pub.score;return `<div class="win ${r.w>=0?'tw':''}" ${r.w>=0?`style="--tc:${V.teams[r.w].c}"`:''}><div class="cup">${r.w<0?'🤝':'🏆'}</div>${r.w>=0?'<p class="wl">الفريق الفائز</p>':''}<p class="big ${r.w>=0?'wn':''}">${r.w<0?(!s[0]&&!s[1]?'ما أحد سجّل نقاط':'تعادل!'):V.esc(V.teams[r.w].n)}</p><p class="hint">${r.w<0?(!s[0]&&!s[1]?'تعادل الفريقين، جربوا مرة ثانية':'نفس النقاط'):(r.byBest?'فاز لأنه وصل لرقم أعلى':'فاز باللعبة')}</p><div class="scores">${V.teamChip(0,s[0],1)}${V.teamChip(1,s[1],1)}</div></div>`}
 window.TG_winTeams=winTeams;window.soloHead=soloHead;window.rkIcon=rkIcon;VIEW.winTeams=winTeams;
 let hideSecrets=false;
 
@@ -299,7 +306,7 @@ const FX={i:null,sc:null,ps:null};
 function fxBanner(t,sub){let b=document.getElementById('fxb');if(!b){b=document.createElement('div');b.id='fxb';document.body.appendChild(b)}
   b.innerHTML=`<div class="fxin"><span class="fxi">${REG.icon||'🎮'}</span><b>${t}</b>${sub?`<small>${sub}</small>`:''}</div>`;b.className='';void b.offsetWidth;b.className='on';clearTimeout(fxBanner.t);fxBanner.t=setTimeout(()=>{b.className=''},1250)}
 function fxPop(el,txt,good){if(!el)return;const r=el.getBoundingClientRect();const d=document.createElement('div');d.className='fxpop '+(good?'g':'b');d.textContent=txt;d.style.left=(r.left+r.width/2)+'px';d.style.top=(r.top+r.height/2)+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),1300);el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}
-function fxAfter(P){if(!P||!P.phase)return;
+function fxAfter(P){if(!P||!P.phase)return;if(P.phase==='cd'){if(P.i!=null)FX.i=P.i;return}
   const live=P.phase!=='init'&&P.phase!=='end';
   if(P.i!=null&&P.n&&live&&P.i!==FX.i&&P.phase!=='rev'&&(FX.i!==null||P.i===0)){fxBanner((GID==='kahoot'?'سؤال ':'جولة ')+(P.i+1),'من '+P.n);try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}}
   if(P.i!=null)FX.i=P.i;
@@ -309,7 +316,7 @@ function topBar(P){
   const solo=REG.soloOnly||(P.cfg&&(P.cfg.mode==='solo'||P.cfg.mode==='coop'));const sc=P.score||{0:0,1:0};
   const scores=solo?'':`<div class="scores">${VIEW.teamChip(0,sc[0])}${VIEW.teamChip(1,sc[1])}</div>`;
   const tm=P.tm?`<div class="tmr" id="tmr"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" class="tb"/><circle cx="22" cy="22" r="19" class="tf" id="tmrc"/></svg><b id="tmrt">–</b></div>`:'';
-  const myT=VIEW.myT;const me=myT>=0&&!solo?`<span class="mine" style="--tc:${teamsInfo()[myT].c}">${teamsInfo()[myT].sh} ${VIEW.isCap?'كابتن':''}</span>`:'';
+  const myT=VIEW.myT;const me=myT>=0&&!solo?`<span class="mine" style="--tc:${teamsInfo()[myT].c}">${teamsInfo()[myT].sh} ${VIEW.isCap&&['tahadi','qadir','hints','rattib'].includes(GID)?'كابتن':''}</span>`:'';
   return `<header class="tgtop"><div class="tl"><button class="ib" data-how aria-label="طريقة اللعب">؟</button><button class="ib" data-mute aria-label="الصوت">${SND.on?'🔊':'🔇'}</button></div><div class="tc"><h1>${REG.icon||''} ${esc(REG.name)}</h1>${me}</div>${tm}</header>${scores}`;
 }
 function hostBar(P){
@@ -356,10 +363,13 @@ function openMenu(){const m=$('#menu');const P=V.pub||{};const solo=REG.soloOnly
   m.innerHTML=`<div class="sheet"><h3>تحكم المضيف</h3>${solo?'':`<p class="hint">تعديل النقاط يدويًا (ينحفظ في السجل)</p>${[0,1].map(t=>`<div class="adjr">${VIEW.teamChip(t,(P.score||{})[t])}<button class="ib" data-adj="${t},-1">−1</button><button class="ib" data-adj="${t},1">+1</button></div>`).join('')}`}
   <details><summary>السجل</summary><ol class="log">${(P.log||[]).slice().reverse().map(l=>`<li>${esc(l.t)}</li>`).join('')||'<li>فاضي</li>'}</ol></details>
   <button class="btn s" data-roomqr>📱 باركود الغرفة لدخول لاعب جديد</button><button class="btn no" data-quit>إنهاء اللعبة والرجوع للغرفة</button><button class="btn s" data-menux>إغلاق</button></div>`;m.hidden=false}
-function showHow(on){const h=$('#how');if(!on){h.hidden=true;try{sessionStorage.setItem('tg_how_'+GID+GS,'1')}catch(e){}return}
+function showHow(on){const h=$('#how');if(!on){h.hidden=true;try{sessionStorage.setItem('tg_how_'+GID,'1')}catch(e){}return}
   h.innerHTML=`<div class="sheet"><div class="hic">${window.TG_ART?`<div class="hart">${window.TG_ART}</div>`:(REG.icon||'')}</div><h3>طريقة اللعب: ${esc(REG.name)}</h3><ol>${(REG.how||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ol><button class="btn p" data-howok>فهمنا 👍</button></div>`;h.hidden=false}
 
 /* ========== التشغيل ========== */
+function confetti(){try{const C=['#ff4d6d','#ffd43b','#51cf66','#339af0','#cc5de8','#ff922b'];const box=document.createElement('div');box.className='cfx';
+  for(let i=0;i<70;i++){const d=document.createElement('i');d.style.cssText=`left:${Math.random()*100}%;background:${C[i%C.length]};animation-delay:${Math.random()*.6}s;animation-duration:${2+Math.random()*1.6}s;transform:rotate(${Math.random()*360}deg);width:${6+Math.random()*7}px;height:${8+Math.random()*10}px`;box.appendChild(d)}
+  document.body.appendChild(box);setTimeout(()=>box.remove(),4200)}catch(e){}}
 function tgToast(m){let t=document.getElementById('tgtoast');if(!t){t=document.createElement('div');t.id='tgtoast';t.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:99;background:#1d1a22;color:#fff;font-weight:700;padding:10px 18px;border-radius:12px;max-width:86vw;text-align:center;transition:opacity .2s';document.body.appendChild(t)}t.textContent=m;t.style.opacity=1;clearTimeout(t._h);t._h=setTimeout(()=>t.style.opacity=0,2200)}
 window.TG={
   register(g){G=g;boot()},
@@ -368,8 +378,8 @@ window.TG={
 let booted=false;
 function boot(){if(booted||!R)return;booted=true;
   document.documentElement.classList.add('tg');
-  try{if(!sessionStorage.getItem('tg_how_'+GID+GS))showHow(true)}catch(e){showHow(true)}
-  R.sub('pub',v=>{v=dec(v);const was=V.pub;V.pub=v;if(v&&v.phase==='end'&&(!was||was.phase!=='end')){SND.win();vib(200)}rerender()});
+  try{if(!sessionStorage.getItem('tg_how_'+GID))showHow(true)}catch(e){showHow(true)}
+  R.sub('pub',v=>{v=dec(v);const was=V.pub;V.pub=v;if(v&&v.phase==='end'&&(!was||was.phase!=='end')){SND.win();vib(200);if(was)confetti()}rerender()});
   const sp=(force)=>{const t=VIEW.myT;if(sp.t===t&&!force)return;if(sp.u1)sp.u1();if(sp.u2)sp.u2();if(sp.t!==t)sp.n=0;sp.t=t;const retry=()=>{if(sp.t===t&&(sp.n=(sp.n||0)+1)<=5)setTimeout(()=>{if(sp.t===t)sp(true)},1200*sp.n)};if(t>=0){sp.u1=R.sub('team/'+t,v=>{V.team=dec(v);rerender()},retry);sp.u2=R.sub('sug/'+t,v=>{V.sug=v||{};rerender()},retry)}else{V.team=null;V.sug=null}};
   sp();R.onMembers(()=>{sp();rerender()});
   R.sub('priv/'+ME,v=>{V.priv=dec(v);rerender()});

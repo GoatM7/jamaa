@@ -17,7 +17,7 @@ const css=`.tcard{border:var(--ol);border-radius:18px;overflow:hidden;box-shadow
 .bsheet{display:grid;gap:8px}`;
 document.getElementById('gamecss').textContent=css;
 const D=()=>window.TG_DATA_taboo||{c:[]};
-function pool(ctx){const c=ctx.cfg();let p=D().c;if(c.cats&&c.cats.length)p=p.filter(x=>c.cats.includes(x.c));if(c.diff&&c.diff!=='mix')p=p.filter(x=>x.d===({easy:1,mid:2,hard:3})[c.diff]);return p}
+function pool(ctx){const c=ctx.cfg();let p=D().c;if(c.cats&&c.cats.length)p=p.filter(x=>c.cats.includes(x.c));if(c.diff&&c.diff!=='mix')p=p.filter(x=>x.d===({easy:1,mid:2,hard:3})[c.diff]);if(Array.isArray(c.custom)&&(c.cats||[]).includes('custom'))p=p.concat(c.custom.map((w,i)=>({id:'cu'+i+'_'+String(w).slice(0,12),c:'custom',d:1,w:String(w),b:[]})));return p}
 function draw(E,ctx){const it=ctx.pick(pool(ctx),1)[0];if(!it){return null}return {id:it.id,w:it.w,b:it.b}}
 function show(E,ctx){const T=E.pub.turn;const c=E.eng.cur;const opp=1-T.t;
   Object.keys(E.priv).forEach(u=>{if(E.priv[u])delete E.priv[u].card});
@@ -45,7 +45,7 @@ function endTurn(E,ctx,why){const T=E.pub.turn;ctx.clearTimer();
   E.pub.phase='turnEnd';E.pub.why=why||'';E.pub.burnObj=null}
 function nextTurn(E,ctx){
   if(E.pub.k>=E.eng.seq.length){const s=E.pub.score;
-    if(s[0]===s[1]&&!E.pub.tb){E.pub.tb=true;E.eng.seq=E.eng.seq.concat([E.eng.seq.length%2?1:0,E.eng.seq.length%2?0:1]);}
+    if(s[0]===s[1]&&(E.eng.tbN||0)<10){E.eng.tbN=(E.eng.tbN||0)+1;E.pub.tb=true;E.eng.seq=E.eng.seq.concat([E.eng.seq.length%2?1:0,E.eng.seq.length%2?0:1]);}
     else{ctx.end({w:s[0]===s[1]?-1:(s[0]>s[1]?0:1)});return}}
   startTurn(E,ctx)}
 TG.register({
@@ -96,7 +96,7 @@ TG.register({
     if(P.phase==='turnEnd'){const w=T.words||[];
       return head+`<div class="card"><p class="big" style="font-size:30px">انتهى الدور</p><p class="hint">${esc(P.why||'')}</p>${stat}<div class="wl">${w.map(x=>`<span class="${x.s}">${esc(x.w)}</span>`).join('')||'<span class="s">ما فيه كلمات</span>'}</div>${V.isHost?'':'<p class="hint">ننتظر المضيف…</p>'}</div>`}
     /* play */
-    const card=(c,extra)=>c?`<div class="tcard"><div class="tw">${esc(c.w)}</div><ul>${c.b.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>${extra||''}`:V.wait('…');
+    const card=(c,extra)=>c?`<div class="tcard"><div class="tw">${esc(c.w)}</div>${c.b&&c.b.length?`<ul>${c.b.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p class="hint" style="margin:8px 0 0">⭐ من فئتكم الخاصة: بدون ممنوعات، بس لا تقول الكلمة نفسها</p>'}</div>${extra||''}`:V.wait('…');
     if(V.me===T.exp){const c=V.priv.card;return stat+ev+(T.cycling?'<p class="hint">🔁 وصلتوا حد الخسائر: تدور على المتخطاة بس</p>':'')+card(c)+`<div class="row2"><button class="btn ok" data-tb="ok">صح ✔</button><button class="btn s" data-tb="skip">تخطّي ⏭</button></div>`}
     if(role==='org'){const c=V.eng&&V.eng.cur;return stat+ev+V.secret(card(c&&{w:c.w,b:c.b}),'البطاقة — مرئية لك فقط')}
     if(V.myT===1-T.t){const c=V.team.card;return stat+ev+`<p class="hint">راقبوا ${esc(V.name(T.exp))}! أي كلمة ممنوعة = احترقت</p>`+card(c)+(c?`<button class="btn burn" data-burn>احترقت 🔥</button>`:'')}

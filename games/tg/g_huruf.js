@@ -2,7 +2,7 @@
 (function(){
 const Dt=()=>window.TG_DATA_huruf||{q:[]};
 function scramble(w,ctx){const ch=Array.from(w.replace(/ /g,''));let s;for(let i=0;i<12;i++){s=ctx.shuffle(ch);if(s.join('')!==ch.join(''))break}return s}
-const G=TGROUND({kind:'text',each:true,icon:'🔤',
+const G=TGROUND({cd:true,showTries:true,kind:'text',each:true,icon:'🔤',
   pool(ctx){const c=ctx.cfg();let p=Dt().q;if(c.cats&&c.cats.length)p=p.filter(x=>c.cats.includes(x.c));if(c.diff&&c.diff!=='mix')p=p.filter(x=>x.d===({easy:1,mid:2,hard:3})[c.diff]);return p},
   prep(E,it,ctx){return {pub:{letters:scramble(it.w,ctx),cat:it.cn||'',len:Array.from(it.w.replace(/ /g,'')).length},secret:{w:it.w}}},
   retry(E,v,ctx){return ctx.AR.check(v,[E.eng.sec.w],{keepAl:true,noSpace:true})==='yes'},

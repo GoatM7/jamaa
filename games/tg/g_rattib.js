@@ -1,7 +1,7 @@
 /* رتّبها — رتب العناصر حسب المطلوب */
 (function(){
 const Dt=()=>window.TG_DATA_rattib||{q:[]};
-const G=TGROUND({kind:'order',icon:'🔢',
+const G=TGROUND({cd:true,kind:'order',icon:'🔢',
   pool(ctx){const c=ctx.cfg();let p=Dt().q;if(c.cats&&c.cats.length)p=p.filter(x=>c.cats.includes(x.c));if(c.diff&&c.diff!=='mix')p=p.filter(x=>x.d===({easy:1,mid:2,hard:3})[c.diff]);return p},
   prep(E,it,ctx){const sh=ctx.shuffle(it.it.map((x,i)=>i));const items=sh.map(i=>it.it[i][0]);const vals=sh.map(i=>it.it[i][1]);
     const right=sh.map((x,i)=>i).sort((a,b)=>it.asc?vals[a]-vals[b]:vals[b]-vals[a]);

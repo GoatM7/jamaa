@@ -19,7 +19,7 @@ const Dt=()=>window.TG_DATA_zoom||{q:[],cats:[]};
 const IMG='../img/zoom/';
 const ZMAX=7;
 function el(V){const q=V.pub.q;if(!q||!q.start)return 0;return Math.max(0,(V.now()-q.start)/1000)}
-const G=TGROUND({kind:'text',each:true,lockWrong:true,icon:'🔍',noTb:false,
+const G=TGROUND({cd:true,showTries:true,ovrPts:(q,o)=>o.s<=(q.dur||20)/2?'نقطتين':'نقطة',kind:'text',each:true,lockWrong:true,icon:'🔍',noTb:false,
   pool(ctx){const c=ctx.cfg();let p=Dt().q;if(c.cats&&c.cats.length)p=p.filter(x=>c.cats.includes(x.c));return p},
   prep(E,it,ctx){const fx=25+Math.random()*50,fy=25+Math.random()*50;const cat=(Dt().cats.find(c=>c.id===it.c)||{}).n||'';
     return {pub:{img:it.i,fx:+fx.toFixed(1),fy:+fy.toFixed(1),cat,dur:+E.pub.cfg.time||20},secret:{a:it.a,s:it.s,img:it.i}}},
@@ -34,14 +34,14 @@ const G=TGROUND({kind:'text',each:true,lockWrong:true,icon:'🔍',noTb:false,
     return {pts,team,order:L.slice(0,1).map(x=>x[0]),secs:Object.fromEntries(L.slice(0,1).map(([k,s])=>[k,+((s.ts-st)/1000).toFixed(1)]))}},
   qView(V,q){const P=V.pub;const live=P.phase==='q';const d=q.dur||20;const zt=d*0.85;const e=live?el(V):zt;
     const sc=live?Math.max(1,ZMAX-(ZMAX-1)*Math.min(1,e/zt)):1;
-    return `<p class="hint">${q.cat?V.esc(q.cat)+' • ':''}وش هذا؟ اكتب جوابك</p><div class="zw">${zcHTML(IMG+q.img+'.jpg',q.fx,q.fy,live?{zt,z0:ZMAX,st:Date.now()-e*1000}:{s:1})}${live?`<i class="zbar" style="animation-duration:${d}s;animation-delay:${(-e).toFixed(2)}s"></i><b class="z2">${e<d/2?'نقطتين ⚡':'نقطة'}</b>`:''}</div>`},
+    return `<p class="hint">${q.cat?V.esc(q.cat)+' • ':''}وش هذا؟ اكتب جوابك</p><div class="zw">${zcHTML(IMG+q.img+'.jpg',q.fx,q.fy,live?{zt,z0:ZMAX,st:Date.now()-e*1000}:{s:1})}${live?`<i class="zbar" style="animation-duration:${d}s;animation-delay:${(-e).toFixed(2)}s"></i><b class="z2">${e<d/2?'نقطتين ⚡':'نقطة'} • ${Math.floor(e)} ث</b>`:''}</div>`},
   secretView(V){const s=V.eng&&V.eng.sec;return s?'الجواب: '+V.esc(s.a[0]):''},
   revView(V,q,r){const s=r.ans.s||[];
     const rows=(r.order||[]).map((k,i)=>`<div class="rvi"><span>${V.solo?(['🥇','🥈','🥉'][i]||i+1)+' ':''}${V.esc(V.name(k))}${V.solo?'':` <small>${V.teams[Math.max(0,V.players().find(p=>p.uid===k)?.t??0)].sh}</small>`}</span><b>${r.secs&&r.secs[k]!=null?r.secs[k]+' ث':''}</b><em>&lrm;+${r.pts[k]||0}</em></div>`).join('');
     return `<div class="ansbox"><small>الصورة</small><b>${V.esc(r.ans.a[0])}</b></div><div class="card"><div class="rv">${rows||'<p class="hint">ما أحد عرفها</p>'}</div><p class="zcred">📷 ${V.esc(s[1]||'')} • ${V.esc(s[0]||'')} • ويكيميديا كومنز</p></div>`}
 });
 /* تحديث نص النقاط أثناء الجولة */
-setInterval(()=>{try{if(TGV.pub&&TGV.pub.phase==='q'){const b=document.querySelector('.zw .z2');const q=TGV.pub.q;if(b&&q){const e=(TGV.now()-q.start)/1000;b.textContent=e<(q.dur||20)/2?'نقطتين ⚡':'نقطة'}}}catch(e){}},500);
+setInterval(()=>{try{if(TGV.pub&&TGV.pub.phase==='q'){const b=document.querySelector('.zw .z2');const q=TGV.pub.q;if(b&&q){const e=(TGV.now()-q.start)/1000;b.textContent=(e<(q.dur||20)/2?'نقطتين ⚡':'نقطة')+' • '+Math.floor(e)+' ث'}}}catch(e){}},500);
 document.getElementById('gamecss').textContent+=`.zw{position:relative;width:100%;max-width:440px;aspect-ratio:4/3;margin:8px auto 0;border:var(--ol);border-radius:18px;overflow:hidden;background:#111;box-shadow:var(--hs)}
 .zw canvas.zc{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 @keyframes zmo{from{transform:scale(var(--z0,7))}to{transform:scale(1)}}

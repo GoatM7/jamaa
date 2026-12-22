@@ -2,7 +2,7 @@
 (function(){
 const Dt=()=>window.TG_DATA_taghayar||{s:[]};
 const SZ={easy:[3,3,10],mid:[4,3,8],hard:[4,4,6]};
-const G=TGROUND({kind:'choice',each:true,icon:'👀',
+const G=TGROUND({cd:true,kind:'choice',each:true,icon:'👀',
   pool(ctx){const n=+ctx.cfg().rounds||10;const a=[];for(let i=0;i<n+3;i++)a.push({id:'g'+i+'_'+Math.random().toString(36).slice(2,7)});return a},
   mem(E){return SZ[E.pub.cfg.diff||'mid'][2]},
   prep(E,it,ctx){const [c,r]=SZ[E.pub.cfg.diff||'mid'];const n=c*r;const pool=ctx.shuffle(Dt().s);const A=pool.slice(0,n);const cell=Math.floor(Math.random()*n);const B=A.slice();B[cell]=pool[n];
