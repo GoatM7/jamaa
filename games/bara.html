@@ -519,7 +519,7 @@ function renderResult(){
   r.cnt=cnt;r.against=cnt[r.imp];r.safe=safe;
   const rows=S.players.map((p,i)=>({p,i,c:cnt[i]})).sort((a,b)=>(IM.includes(b.i))-(IM.includes(a.i))||b.c-a.c);
   const names=a=>a.map(v=>esc(P(v).name)).join('، ');
-  $('#v-result').innerHTML=`<div class="big-reveal"><span class="hint">${multi?'برا السالفة كانوا':'برا السالفة كان'}</span><div class="impav">${IM.map(i=>av(P(i),'lg')).join('')}</div><div class="nm">${nmList(IM)}</div><span class="chip">السالفة: <b>${esc(r.w)}</b></span></div>
+  $('#v-result').innerHTML=`<div class="big-reveal"><span class="hint">${multi?'برا السالفة كانوا':'برا السالفة كان'}</span><div class="impav">${IM.map(i=>av(P(i),'lg')).join('')}</div><div class="nm">${nmList(IM)}</div><span class="chip">الفئة: <b>${esc(r.cn)}</b></span></div>
    <div class="tally">${rows.map(o=>`<div class="tl ${IM.includes(o.i)?'imp':''}">${av(o.p)}<div class="tx"><div class="tn">${esc(o.p.name)}${IM.includes(o.i)?' <span class="tag-imp">برا السالفة</span>':''}</div><div class="tv">${by[o.i].length?'صوّت عليه: '+names(by[o.i]):'ما أحد صوّت عليه'}</div></div><span class="vc ${o.c?'':'z'}">${votesT(o.c)}</span></div>`).join('')}</div>
    <div class="ptsbox">${right.length?`<div class="pl ok"><span>${right.length===1?`<b>${names(right)}</b> صوّت صح`:`<b>${names(right)}</b> صوّتوا صح`}</span><span class="plus" dir="ltr">+1${multi?' لكل واحد يكشفه':right.length>1?' لكل واحد':''}</span></div>`:''}
      ${safe.length?`<div class="pl surv"><span>ما أحد كشف <b>${nmList(safe)}</b>! ${safe.length>1?'كل واحد ياخذ':'ياخذ'} نقطة نجاة</span><span class="plus" dir="ltr">+1</span></div>`:''}
