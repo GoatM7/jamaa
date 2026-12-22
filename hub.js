@@ -176,7 +176,7 @@ function handleSwaps(){
     (async()=>{try{
       const sw=meta.swaps||[];if(members[from]&&!sw.some(x=>x[0]===from&&x[1]===u))await update(R('meta'),{swaps:sw.concat([[from,u]]).slice(-40)});
       await new Promise(r=>setTimeout(r,1800));
-      const pv=(await get(R('priv/'+from))).val();if(pv!=null){const cur=(await get(R('priv/'+u))).val();if(cur==null)await set(R('priv/'+u),pv)}
+      try{const pv=(await get(R('priv/'+from))).val();if(pv!=null){let cur=null;try{cur=(await get(R('priv/'+u))).val()}catch(e){}if(cur==null)await set(R('priv/'+u),pv)}}catch(e){console.warn('priv copy',e)}
       await update(R(),{['members/'+from]:null,['members/'+u+'/was']:null,['act/'+from]:null,['priv/'+from]:null});
       toast(m.name+' رجع للعبة ✓');
     }catch(e){console.warn('swap',e);swapBusy.delete(key)}})();
