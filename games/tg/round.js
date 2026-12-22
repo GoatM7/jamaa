@@ -27,9 +27,9 @@ window.TGROUND=function(D){
   function reveal(E,ctx){
     if(E.pub.phase!=='q')return;ctx.clearTimer();
     if(!each(E)){[0,1].forEach(t=>{if(E.eng.subs[t]==null){const v=ctx.topSug(t,E.pub.q.qid,D.kind==='num'?'num':D.kind==='choice'?'choice':'text');if(v!=null){E.eng.subs[t]={v,ts:ctx.now(),auto:1};ctx.log('انتهى الوقت: انرسل أكثر اقتراح عليه 👍 لـ'+ctx.teams()[t].n)}}})}
-    E.eng.veto={};const R=D.score(E,E.eng.subs,ctx)||{pts:{}};applyR(E,ctx,R,1);
+    E.eng.veto={};E.eng.mg={};const R=D.score(E,E.eng.subs,ctx)||{pts:{}};applyR(E,ctx,R,1);
     const subs={};for(const k in E.eng.subs)subs[k]=E.eng.subs[k].v;
-    E.pub.rev={...R,subs,ans:E.eng.sec};E.pub.phase='rev'}
+    E.pub.rev={...R,subs,ans:E.eng.sec,mk:D.mkeys?D.mkeys(E,E.eng.subs):null};E.pub.phase='rev'}
   function applyR(E,ctx,R,sg){
     if(solo(E)){E.pub.ps=E.pub.ps||{};for(const u in R.pts)E.pub.ps[u]=(E.pub.ps[u]||0)+sg*R.pts[u]}
     else{const tp={0:0,1:0};
@@ -37,10 +37,18 @@ window.TGROUND=function(D){
       if(R.team){tp[0]=R.team[0];tp[1]=R.team[1]}
       [0,1].forEach(t=>E.pub.score[t]=(E.pub.score[t]||0)+sg*tp[t]);R.tp=tp}}
   /* المضيف يلغي جواب غير صحيح بعد الكشف (للألعاب اللي تسمح) */
-  function veto(E,ctx,u){const P=E.pub;if(P.phase!=='rev'||P.tb||!D.vetoable||!E.eng.subs||E.eng.subs[u]==null)return;
-    const old=D.score(E,E.eng.subs,ctx)||{pts:{}};applyR(E,ctx,old,-1);
-    E.eng.veto=E.eng.veto||{};if(E.eng.veto[u])delete E.eng.veto[u];else E.eng.veto[u]=1;
-    const R=D.score(E,E.eng.subs,ctx)||{pts:{}};applyR(E,ctx,R,1);P.rev={...P.rev,...R,veto:{...E.eng.veto}}}
+  /* المضيف يعدّل بعد الكشف: يلغي جواب، أو يدمج جوابين بنفس المعنى، وتنحسب النقاط من جديد */
+  function rescore(E,ctx,mut){const P=E.pub;
+    const old=D.score(E,E.eng.subs,ctx)||{pts:{}};applyR(E,ctx,old,-1);mut();
+    const R=D.score(E,E.eng.subs,ctx)||{pts:{}};applyR(E,ctx,R,1);P.rev={...P.rev,...R,veto:{...(E.eng.veto||{})},mg:{...(E.eng.mg||{})},mk:D.mkeys?D.mkeys(E,E.eng.subs):null}}
+  function editable(E,u){const P=E.pub;return P.phase==='rev'&&!P.tb&&D.vetoable&&E.eng.subs&&E.eng.subs[u]!=null}
+  function veto(E,ctx,u){if(!editable(E,u))return;rescore(E,ctx,()=>{E.eng.veto=E.eng.veto||{};if(E.eng.veto[u])delete E.eng.veto[u];else E.eng.veto[u]=1})}
+  function merge(E,ctx,c,u){if(!editable(E,u)||!D.mkey)return;const P=E.pub,mg=E.eng.mg=E.eng.mg||{};
+    const root=k=>{let n=0;while(mg[k]&&n++<50)k=mg[k];return k};const ku=D.mkey(E.eng.subs[u].v);
+    if(c==='msel'){P.rev={...P.rev,msel:P.rev.msel===u?null:u};return}
+    if(c==='merge'){const a=P.rev.msel;if(!a||a===u||!E.eng.subs[a]){P.rev={...P.rev,msel:null};return}
+      const ra=root(D.mkey(E.eng.subs[a].v)),rb=root(ku);P.rev={...P.rev,msel:null};if(ra===rb)return;rescore(E,ctx,()=>{mg[rb]=ra})}
+    if(c==='unmerge'){rescore(E,ctx,()=>{if(mg[ku])delete mg[ku];else for(const k in mg)if(root(k)===ku)delete mg[k]})}}
   function finish(E,ctx,afterTb){
     if(solo(E)){const arr=Object.entries(E.pub.ps||{}).sort((a,b)=>b[1]-a[1]);
       if(!afterTb&&arr.length>1&&arr[0][1]===arr[1][1]&&arr[0][1]>0&&!D.noTb){E.pub.phase='tbready';return}
@@ -52,6 +60,7 @@ window.TGROUND=function(D){
       if(!list.length)ctx.log('ما فيه محتوى يناسب اختيارك');else if(list.length<n)ctx.log(`المتاح في اختيارك ${list.length} بس`)},
     ctl(E,c,a,ctx){const P=E.pub;
       if(c==='veto'&&a&&a.u){veto(E,ctx,a.u);return}
+      if((c==='msel'||c==='merge'||c==='unmerge')&&a&&a.u){merge(E,ctx,c,a.u);return}
       if(c==='next'){if(P.phase==='rev'&&P.tb)finish(E,ctx,true);else if(P.phase==='ready'||P.phase==='rev')start(E,ctx);else if(P.phase==='tbready')start(E,ctx,true);else if(P.phase==='q')reveal(E,ctx);else if(P.phase==='mem'){ctx.clearTimer();openQ(E,ctx)}else if(P.phase==='subj'){/* تخطي صاحب الدور */P.subjSkip=1;start(E,ctx)}}},
     act(E,u,a,ctx){const P=E.pub;
       if(P.phase==='subj'&&a.k==='subj'&&u===P.subj&&a.qid===P.q.qid){E.eng.sec=D.subjAns?D.subjAns(E,a.v):a.v;openQ(E,ctx);return}
