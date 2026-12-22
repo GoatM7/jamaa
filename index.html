@@ -20,7 +20,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <style id="tgcards">
-#tglist{display:grid;gap:16px}
+#tglist{display:grid;gap:15px}#pickbox #list{padding-bottom:0!important;margin-bottom:0!important}#tgbox{margin-top:1px!important;padding-top:0!important}
 #tglist .gc{min-height:clamp(112px,16vh,150px)!important;padding-block:12px!important}
 #tglist .gc .art{width:27%;max-width:118px}
 #tglist .gc h2{font-size:clamp(25px,4vh,38px)}
@@ -318,7 +318,7 @@ h1{font-size:clamp(32px,6vh,62px)!important}
   <div class="box" id="sess" hidden><h3>🏆 جدول السهرة</h3><div id="sessb" style="display:grid;gap:10px"></div></div>
   <button class="b2" id="again" type="button" hidden></button>
   <div id="pickbox" hidden><p class="fl" style="margin:4px 4px 10px">اختر اللعبة، وتفتح عند الكل</p><main class="list" id="list"></main></div>
-  <div id="tgbox" hidden><p class="fl" style="margin:12px 4px 10px">ألعاب الفرق والمسابقات</p><div class="tgl" id="tglist"></div></div>
+  <div id="tgbox" hidden><div class="tgl" id="tglist"></div></div>
   <div class="box" id="waitbox" hidden><div class="waitg"><div class="dots3"><i></i><i></i><i></i></div><h3 id="waitt">المضيف يختار اللعبة…</h3><p class="small" style="margin:0">خلك هنا، اللعبة بتفتح عندك لحالها</p></div></div>
   <button class="lnk" id="leave" type="button">طلعة من الغرفة</button>
 </section>
