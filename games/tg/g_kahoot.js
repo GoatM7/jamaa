@@ -60,7 +60,7 @@ TG.register({
   act(E,u,a,ctx){
     if(a.k!=='ans'||E.pub.phase!=='q')return;const c=+a.c;if(!(c>=0&&c<4))return;if(E.eng.ans[u])return;
     if(!eligible(E,ctx).some(p=>p.uid===u))return;
-    const ts=typeof a._ts==='number'?a._ts:ctx.now();const t=Math.max(0,ts-E.pub.q.start);if(t>E.pub.q.dur*1000+1000)return;
+    if(a.qid!==E.pub.q.qid)return;const ts=typeof a._ts==='number'?a._ts:ctx.now();const tm=E.pub.tm;if(tm&&tm.run&&ts>tm.end+1000)return;const rem=tm?(tm.run?Math.max(0,(tm.end-ts)/1000):tm.left):Math.max(0,E.pub.q.dur-(ts-E.pub.q.start)/1000);const t=Math.max(0,Math.min(E.pub.q.dur*1000,(E.pub.q.dur-rem)*1000));
     E.eng.ans[u]={c,t};E.pub.ans[u]=1;
     const act=eligible(E,ctx).filter(p=>p.on);if(act.every(p=>E.eng.ans[p.uid]))reveal(E,ctx)},
   timeout(E,k,ctx){if(k==='q')reveal(E,ctx)},

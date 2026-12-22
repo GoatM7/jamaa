@@ -16,7 +16,7 @@ function closeClues(E,ctx){const AR=ctx.AR,W=AR.norm(E.eng.word.w).replace(/ /g,
   for(const u in E.eng.clues){const c=E.eng.clues[u];const k=AR.norm(c).replace(/ /g,'');(groups[k]=groups[k]||[]).push(u)}
   const list=[];for(const k in groups){const us=groups[k];const bad=k.includes(W)||W.includes(k)&&k.length>2;us.forEach(u=>list.push({u,c:E.eng.clues[u],x:us.length>1?'dup':bad?'bad':''}))}
   E.pub.clues=list;Object.keys(E.priv).forEach(u=>{if(E.priv[u])delete E.priv[u].word});E.pub.phase='guess';ctx.setTimer(+E.pub.cfg.gtime||45,'guess')}
-function reveal(E,ctx,guess){ctx.clearTimer();const r=guess==null?'no':ctx.AR.check(guess,[E.eng.word.w]);const ok=r!=='no';
+function reveal(E,ctx,guess){ctx.clearTimer();const r=guess==null?'no':ctx.AR.check(guess,[E.eng.word.w],{auto:1});const ok=r!=='no';
   if(ok){if(coop(E))E.pub.coop=(E.pub.coop||0)+1;else E.pub.score[E.pub.turn.t]++}
   E.pub.rev={ok,guess:guess==null?'':String(guess),w:E.eng.word.w,near:r==='near'};E.pub.phase='rev'}
 function finish(E,ctx){if(coop(E))return ctx.end({w:-1,coop:E.pub.coop||0,of:E.pub.n});const s=E.pub.score;

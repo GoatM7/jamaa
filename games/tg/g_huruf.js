@@ -9,7 +9,7 @@ const G=TGROUND({kind:'text',each:true,icon:'🔤',
   score(E,subs,ctx){const L=Object.entries(subs).sort((a,b)=>a[1].ts-b[1].ts);const pts={};const solo=G.util.solo(E);
     if(solo){L.forEach(([k],i)=>pts[k]=i===0?3:i===1?2:1);return {pts,order:L.map(x=>x[0])}}
     const team={0:0,1:0};if(L.length){const t=ctx.teamOf(L[0][0]);if(t>=0)team[t]=1}L.forEach(([k])=>pts[k]=0);return {pts,team,order:L.map(x=>x[0])}},
-  qView(V,q){return `<p class="hint">${q.cat?V.esc(q.cat)+' • ':''}${q.len} حروف</p><div class="lt">${q.letters.map(c=>`<span>${V.esc(c)}</span>`).join('')}</div>`},
+  qView(V,q){return `<p class="hint">${q.cat?V.esc(q.cat)+' • ':''}${q.len} ${q.len>10?"حرف":"حروف"}</p><div class="lt">${q.letters.map(c=>`<span>${V.esc(c)}</span>`).join('')}</div>`},
   secretView(V){const s=V.eng&&V.eng.sec;return s?'الكلمة: '+V.esc(s.w):''},
   revView(V,q,r){return `<div class="ansbox"><small>الكلمة</small><b>${V.esc(r.ans.w)}</b></div><div class="card"><div class="rv">${(r.order||[]).map((k,i)=>`<div class="rvi"><span>${['🥇','🥈','🥉'][i]||i+1} ${V.esc(V.name(k))}${V.solo?'':` <small>${V.teams[Math.max(0,V.players().find(p=>p.uid===k)?.t??0)].sh}</small>`}</span><b></b><em class="${r.pts[k]||(r.team&&i===0)?'':'z'}">${V.solo?'+'+(r.pts[k]||0):(i===0?'نقطة للفريق':'')}</em></div>`).join('')||'<p class="hint">ما أحد حلها</p>'}</div></div>`}
 });

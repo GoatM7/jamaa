@@ -8,6 +8,7 @@ const solo=E=>E.pub.cfg.mode==='solo';
 function start(E,ctx){E.pub.k++;if(E.pub.k>=E.pub.n)return finish(E,ctx);
   const pl=ctx.players().filter(p=>p.on&&(solo(E)||p.t>=0));let g;
   if(solo(E)){g=pl[E.pub.k%pl.length]}else{const t=E.pub.k%2===0?E.eng.first:1-E.eng.first;const a=ctx.active(t);E.eng.gi=E.eng.gi||{};const i=(E.eng.gi[t]||0)%Math.max(1,a.length);E.eng.gi[t]=i+1;g=a[i]||pl[0]}
+  if(!g){ctx.log('ما فيه لاعبين متصلين، نوقف اللعبة');return finish(E,ctx)}
   const target=Math.floor(Math.random()*C*Rw);E.eng.target=target;
   E.pub.T={g:g.uid,t:g.t,no:E.pub.k+1,clue:null};E.priv[g.uid]={...(E.priv[g.uid]||{}),target};E.pub.picks={};E.eng.picks={};E.pub.rev=null;E.pub.phase='clue';ctx.setTimer(60,'clue')}
 function guessers(E,ctx){return ctx.players().filter(p=>p.on&&p.uid!==E.pub.T.g&&(solo(E)||p.t>=0))}

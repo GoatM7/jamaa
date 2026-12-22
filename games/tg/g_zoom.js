@@ -23,8 +23,8 @@ const G=TGROUND({kind:'text',each:true,lockWrong:true,icon:'🔍',noTb:false,
   pool(ctx){const c=ctx.cfg();let p=Dt().q;if(c.cats&&c.cats.length)p=p.filter(x=>c.cats.includes(x.c));return p},
   prep(E,it,ctx){const fx=25+Math.random()*50,fy=25+Math.random()*50;const cat=(Dt().cats.find(c=>c.id===it.c)||{}).n||'';
     return {pub:{img:it.i,fx:+fx.toFixed(1),fy:+fy.toFixed(1),cat,dur:+E.pub.cfg.time||20},secret:{a:it.a,s:it.s,img:it.i}}},
-  retry(E,v,ctx){return ctx.AR.check(v,E.eng.sec.a)!=='no'},
-  isDone(E,ctx,w){const P=E.pub;if(G.util.solo(E))return w.length&&w.every(u=>P.lock&&P.lock[u]);
+  retry(E,v,ctx){return ctx.AR.check(v,E.eng.sec.a,{auto:1})!=='no'},
+  isDone(E,ctx,w){const P=E.pub;if(G.util.solo(E))return w.length&&w.every(u=>(P.lock&&P.lock[u])||E.eng.subs[u]!=null);
     if(P.done&&(P.done.t0||P.done.t1))return true;/* أول فريق يجيبها ينهي الجولة */
     return [0,1].every(t=>!ctx.active(t).length||(P.lock&&P.lock['t'+t]))},
   score(E,subs,ctx){const half=(E.pub.q.dur||20)/2;const st=E.pub.q.start;const L=Object.entries(subs).sort((a,b)=>a[1].ts-b[1].ts);const pts={};

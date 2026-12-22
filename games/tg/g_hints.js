@@ -7,7 +7,7 @@ const G=TGROUND({kind:'text',icon:'💡',
   pool(ctx){const c=ctx.cfg();let p=Dt().q;if(c.cats&&c.cats.length)p=p.filter(x=>c.cats.includes(x.c));return p},
   prep(E,it){return {pub:{h:it.h,step:step(E),cat:it.cn||''},secret:{acc:it.acc}}},
   onOpen(E){E.pub.q.step=step(E)},
-  score(E,subs,ctx){const pts={},res={};for(const k in subs){const s=subs[k];const r=ctx.AR.check(s.v,E.eng.sec.acc);const n=shownAt(E.pub.q,s.ts);const ok=r!=='no';pts[k]=ok?6-n:0;res[k]={v:s.v,ok,n,near:r==='near'}}return {pts,res}},
+  score(E,subs,ctx){const pts={},res={};for(const k in subs){const s=subs[k];const r=ctx.AR.check(s.v,E.eng.sec.acc,{auto:1});const n=shownAt(E.pub.q,s.ts);const ok=r!=='no';pts[k]=ok?6-n:0;res[k]={v:s.v,ok,n,near:r==='near'}}return {pts,res}},
   qView(V,q){if(!q.start)return `<p class="qt">جاهزين؟</p>`;const n=V.pub.phase==='rev'?5:shownAt(q,V.now());
     return `<p class="hint">${V.pub.phase==='rev'?'كل التلميحات':`التلميح ${n} من 5 • النقاط الحين: <b>${6-n}</b>`}</p><div class="hl">${q.h.map((h,i)=>`<div class="hi ${i<n?'on':''}"><span>${i+1}</span><b>${i<n?V.esc(h):'؟'}</b></div>`).join('')}</div>`},
   secretView(V){const s=V.eng&&V.eng.sec;return s?'الجواب: '+V.esc(s.acc[0]):''},
