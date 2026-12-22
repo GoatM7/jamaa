@@ -146,16 +146,16 @@ html.th .tgtop h1{color:var(--ink)}
 <div id="app"></div>
 <div id="menu" hidden></div>
 <div id="how" hidden></div>
-<script src="registry.js"></script>
-<script src="themes.js"></script>
-<script src="core.js"></script>
-<script src="round.js"></script>
+<script src="registry.js?v=1797966781"></script>
+<script src="themes.js?v=1797966781"></script>
+<script src="core.js?v=1797966781"></script>
+<script src="round.js?v=1797966781"></script>
 <script>
 (function(){const g=new URLSearchParams(location.search).get('g');if(!/^[a-z0-9]+$/.test(g||''))return;
 try{if(parent.__room&&parent.__room.meta().host===parent.__room.me)document.documentElement.setAttribute('data-host','')}catch(e){}
 try{const T=(window.TG_THEME||{})[g];if(T){const v=T.v,d=document.documentElement;d.classList.add('th');const st=d.style;[['--bg',v.bg],['--ink',v.ink],['--mut',v.mut],['--gc',v.acc],['--sun',v.acc2],['--gct',v['acc-t']||'#fff'],['--fd',v.fd],['--bg2',v.bg2]].forEach(([k,x])=>x&&st.setProperty(k,x));window.TG_TC=[v.A,v.B];const l=document.createElement('link');l.rel='stylesheet';l.href=T.font;document.head.appendChild(l);window.TG_ART=T.art;window.TG_PAT=v.pat}}catch(e){}
 try{const R=(window.TG_REG||[]).find(x=>x.id===g);if(R){if(!window.TG_THEME||!window.TG_THEME[g])document.documentElement.style.setProperty('--gc',R.col);document.title=R.name;const w=document.getElementById('world');if(window.TG_PAT){w.innerHTML='<div class="pat"></div>';w.querySelector('.pat').style.backgroundImage=window.TG_PAT}else w.innerHTML=[[8,12],[78,22],[20,62],[70,78],[45,40]].map(([x,y],i)=>`<i style="left:${x}%;top:${y}%;animation-delay:${-i*1.7}s">${R.icon}</i>`).join('')}}catch(e){}
-  const s=document.createElement('script');s.src='g_'+g+'.js';document.body.appendChild(s)})();
+  const s=document.createElement('script');s.src='g_'+g+'.js?v=1797966781';document.body.appendChild(s)})();
 </script>
 </body>
 </html>
