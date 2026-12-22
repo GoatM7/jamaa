@@ -154,7 +154,9 @@ function effectiveCaps(){const E=ENG.E;E.pub.cap=E.pub.cap||{};const mc=meta().c
 function swapDeep(o,a,b){if(Array.isArray(o)){for(let i=0;i<o.length;i++){if(o[i]===a)o[i]=b;else if(o[i]&&typeof o[i]==='object')swapDeep(o[i],a,b)}return o}
   if(o&&typeof o==='object'){for(const k of Object.keys(o)){let v=o[k];if(v===a)v=b;else if(v&&typeof v==='object')swapDeep(v,a,b);if(k===a){delete o[k];o[b]=v}else o[k]=v}}return o}
 function applySwaps(silent){const E=ENG.E;if(!E)return;const sw=meta().swaps||[];E.eng=E.eng||{};const done=new Set(E.eng.swd||[]);let ch=false;
-  sw.forEach(([a,b])=>{const k=a+'>'+b;if(done.has(k)||!a||!b)return;done.add(k);swapDeep(E,a,b);(ENG.snaps||[]).forEach(x=>swapDeep(x,a,b));if(ENG.acts[a]){delete ENG.acts[a]}ch=true});
+  sw.forEach(([a,b])=>{const k=a+'>'+b;if(done.has(k)||!a||!b)return;done.add(k);const oa=ENG.acts[a];swapDeep(E,a,b);(ENG.snaps||[]).forEach(x=>swapDeep(x,a,b));
+    /* آخر فعل للجوال القديم يبقى محسوب إنه انعالج، عشان ما ينعاد ويرجّع اسمه القديم للنتائج */
+    E.eng.lastN=E.eng.lastN||{};if(oa){ENG.acts[a]=oa;E.eng.lastN[a]=oa}if(ENG.acts[b])E.eng.lastN[b]=ENG.acts[b];else delete E.eng.lastN[b];ch=true});
   E.eng.swd=[...done].slice(-60);if(ch&&!silent)flush()}
 async function startEngine(){
   if(ENG.started)return;ENG.started=true;
