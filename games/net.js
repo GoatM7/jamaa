@@ -118,6 +118,13 @@ window.NET=(function(){
     new MutationObserver(addQR).observe(document.body,{childList:true,subtree:true});addQR();
     document.addEventListener('click',e=>{if(e.target.closest('[data-nqr]')){e.stopImmediatePropagation();e.preventDefault();try{R.showQR()}catch(x){}}},true);
   }
+
+  /* لاعب رجع من جوال ثاني: المضيف يبدّل معرّفه في حالة اللعبة (S) عشان تبقى نقاطه */
+  if(N.host){
+    const swd=new Set(((R.meta()||{}).swaps||[]).map(x=>x[0]+'>'+x[1]));
+    const sd=(o,a,b)=>{if(Array.isArray(o)){for(let i=0;i<o.length;i++){if(o[i]===a)o[i]=b;else if(o[i]&&typeof o[i]==='object')sd(o[i],a,b)}return}if(o&&typeof o==='object'){for(const k of Object.keys(o)){let v=o[k];if(v===a)v=b;else if(v&&typeof v==='object')sd(v,a,b);if(k===a){delete o[k];o[b]=v}else o[k]=v}}};
+    R.onMeta(m=>{(m&&m.swaps||[]).forEach(([a,b])=>{const k=a+'>'+b;if(swd.has(k))return;swd.add(k);try{const st=window.__S?window.__S():null;if(st)sd(st,a,b)}catch(e){console.warn('swap',e)}})});
+  }
   N.leave=()=>{try{R.backToLobby()}catch(e){}};
   return N;
 })();
