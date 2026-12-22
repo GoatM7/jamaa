@@ -275,7 +275,7 @@ function playerSheet(u){const m=members[u];if(!m)return;const t=mt(m);const c=$(
 function tgLock(g){const pl=teamPlayers();if(pl.length<(g.min||2))return `يبي ${g.min||2} لاعبين على الأقل`;return ''}
 function modeBadge(g){if(g.solo&&g.teamsOk===false)return 'فردي';return g.solo?'فردي أو فرق':'فريقين'}
 function renderTgList(){const el=$('#tglist');if(!el)return;
-  el.innerHTML=TGR().map((g,i)=>{const lk=tgLock(g);return `<button class="tgc ${lk?'lk':''}" data-tg="${g.id}" style="--gc:${g.col};animation-delay:${.05+i*.05}s"><span class="ic">${g.icon}</span><span class="tx"><b>${esc(g.name)}</b><small>${esc(g.desc)}</small><span class="bd"><em>${modeBadge(g)}</em><em>${esc(g.players||'')}</em>${lk?`<em class="lkm">🔒 ${lk}</em>`:''}</span></span></button>`}).join('');
+  el.innerHTML=TGR().map((g,i)=>{const lk=tgLock(g);return `<button class="tgc ${lk?'lk':''}" data-tg="${g.id}" style="--gc:${g.col};animation-delay:${.05+i*.05}s"><span class="ic ${window.TG_ARTS&&TG_ARTS[g.id]?'sv':''}">${window.TG_ARTS&&TG_ARTS[g.id]||g.icon}</span><span class="tx"><b>${esc(g.name)}</b><small>${esc(g.desc)}</small><span class="bd"><em>${modeBadge(g)}</em><em>${esc(g.players||'')}</em>${lk?`<em class="lkm">🔒 ${lk}</em>`:''}</span></span></button>`}).join('');
   const last=meta&&meta.last;const ag=$('#again');const lg=last&&(TGR().find(x=>x.id===last.id)||GAMES.find(x=>x.id===last.id));
   ag.hidden=!lg;if(lg)ag.textContent='↻ أعد آخر لعبة: '+lg.name;}
 
