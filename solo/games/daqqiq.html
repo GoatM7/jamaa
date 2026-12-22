@@ -234,6 +234,7 @@ h1,h2,.big{font-weight:700}
 .bub1{width:80px;height:80px;background:var(--acc2);top:14%;left:-24px;border-radius:20px!important}
 .bub2{width:60px;height:60px;background:var(--acc);bottom:20%;right:-18px;animation-delay:-3s!important}
 .dbd{display:grid;gap:6px;margin:10px auto 0;width:100%;max-width:400px;direction:ltr}
+.dph{max-width:520px;margin:10px auto 0;border:3px solid var(--ink);border-radius:16px;overflow:hidden;box-shadow:3px 3px 0 var(--ink);background:#fff}.dph img{display:block;width:100%;height:auto}
 .dc{aspect-ratio:1;display:grid;place-items:center;border:3px solid var(--ink);border-radius:14px;box-shadow:3px 3px 0 var(--ink);font-size:clamp(26px,9vw,42px);line-height:1}
 .dc.e{background:repeating-linear-gradient(45deg,#f1f3f5 0 8px,#fff 8px 16px)}
 .cover{aspect-ratio:1;border-radius:14px;background:repeating-linear-gradient(45deg,var(--bg2) 0 10px,#fff 10px 20px);border:3px dashed #a9c46c}
@@ -476,16 +477,18 @@ K.init=function(G){K.G=G;document.title=G.name;K.loadCfg();
 <script>
 (function(){
 const {$,$$,esc,snd}=K;const D=window.TG_DATA_daqqiq;
+const IMG=/\/solo\/games\//.test(location.pathname)?'../../games/img/daqqiq/':'https://goatm7.github.io/jamaa/games/img/daqqiq/';
 const ART=`<svg viewBox="0 0 240 220"><g stroke="#1f2a0a" stroke-width="6" stroke-linejoin="round"><rect x="34" y="34" width="54" height="54" rx="12" fill="#ff6b6b"/><rect x="96" y="34" width="54" height="54" rx="12" fill="#4dabf7"/><rect x="34" y="96" width="54" height="54" rx="12" fill="#ffd43b"/><rect x="96" y="96" width="54" height="54" rx="12" fill="#69db7c"/><path d="M118 150c22-30 70-30 92 0c-22 30-70 30-92 0z" fill="#fff"/><circle cx="164" cy="150" r="16" fill="#5c940d"/><circle cx="164" cy="150" r="6" fill="#1f2a0a"/></g></svg>`;
 K.init({id:'daqqiq',name:'دقّق',title:'دقّق',tag:'احفظ الصورة بكل تفاصيلها… وجاوب 3 أسئلة عنها',art:ART,
  bubbles:'<i class="bub bub1"></i><i class="bub bub2"></i>',modes:['teams','solo'],minSolo:1,minTeam:1,max:16,
  modeNote:{teams:'الفريق يدقّق ويجاوب مع بعض',solo:'كل لاعب له صورته'},
  how:[['دورك بالجوال','الجوال يتمرر، وكل لاعب (أو فريق) يجيه دوره بصورة جديدة.'],
-  ['دقّق','تطلع صورة فيها أشياء بألوان مختلفة لثواني. احفظ وش فيها، كم مرة تكرر، ولون كل مربع.'],
+  ['دقّق','تطلع صورة لثواني: صورة حقيقية أو مربعات ملونة. احفظ وش فيها، كم عددها، وألوانها.'],
   ['جاوب','تختفي الصورة وتطلع 3 أسئلة، لكل سؤال 4 خيارات.'],
   ['النقاط','كل جواب صح بنقطة.']],
  settings:[{k:'rounds',t:'num',n:'كم دور لكل لاعب أو فريق',d:3,opts:[1,2,3,4,5,6]},
-  {k:'size',t:'seg',n:'حجم الصورة',d:'mid',opts:[['easy','سهل 3×3'],['mid','متوسط 4×3'],['hard','صعب 4×4']]},
+  {k:'src',t:'seg',n:'نوع الصور',d:'mix',opts:[['mix','منوّع'],['photo','صور حقيقية'],['gen','مربعات']]},
+  {k:'size',t:'seg',n:'حجم المربعات',d:'mid',opts:[['easy','سهل 3×3'],['mid','متوسط 4×3'],['hard','صعب 4×4']]},
   {k:'mem',t:'seg',n:'وقت الحفظ',d:10,opts:[[6,'6 ث'],[10,'10 ث'],[15,'15 ث']]}],
  start});
 const SZ={easy:[3,3],mid:[4,3],hard:[4,4]};
@@ -510,14 +513,21 @@ function nu(){return K.units().length}
 function start(){K.S.i=0;next()}
 function next(){const S=K.S;if(S.i>=nu()*K.cfg.rounds)return K.win();S.u=S.i%nu();
   K.pass(K.isTeams()?'فريق '+K.uname(S.u):K.uname(S.u),`دور ${Math.floor(S.i/nu())+1} من ${K.cfg.rounds} • جهّز عيونك`,mem,{icon:'🔎',btn:K.isTeams()?'جاهزين 🔎':null,score:1,cur:S.u})}
-function mem(){const S=K.S;const sc=scene(K.cfg.size);S.g={sc,qs:questions(sc),sel:[-1,-1,-1],phase:'mem'};snd('riser');const g=S.g;
+let phDeck=null;
+function nextPh(){const all=D.ph||[];if(!all.length)return null;let used=[];try{used=JSON.parse(localStorage.getItem('jm_dqph')||'[]')}catch(e){}
+  let left=all.filter(p=>!used.includes(p.i));if(!left.length){used=[];left=all}const P=left[rnd(left.length)];used.push(P.i);try{localStorage.setItem('jm_dqph',JSON.stringify(used))}catch(e){}return P}
+function photoRound(){const P=nextPh();if(!P)return null;const qs=shuf(P.q).slice(0,3).map(([t,o])=>{const so=shuf(o);return {t,o:so,a:so.indexOf(o[0])}});const im=new Image();im.src=IMG+P.i+'.jpg';return {ph:P.i,cr:P.s,qs}}
+function mem(){const S=K.S;const src=K.cfg.src||'mix';const usePh=src==='photo'||(src==='mix'&&S.i%2===0);const pr=usePh?photoRound():null;
+  if(pr){S.g={ph:pr.ph,cr:pr.cr,qs:pr.qs,sel:[-1,-1,-1],phase:'mem'}}else{const sc=scene(K.cfg.size);S.g={sc,qs:questions(sc),sel:[-1,-1,-1],phase:'mem'}}snd('riser');const g=S.g;
   K.startTimer(K.cfg.mem,()=>{if(K.S.g!==g||K.over)return;g.phase='q';snd('whoosh');draw()});draw()}
+function pic(g){return `<div class="dph"><img src="${IMG}${g.ph}.jpg" alt=""></div>`}
+function view(g){return g.ph?pic(g):board(g.sc)}
 function board(sc,cover){return `<div class="dbd" style="grid-template-columns:repeat(${sc.cols},1fr)">${sc.cells.map(x=>cover?'<div class="cover"></div>':x?`<div class="dc" style="background:${D.colors[x.c][0]}">${x.e}</div>`:'<div class="dc e"></div>').join('')}</div>`}
 function draw(){const S=K.S,g=S.g,v=$('#v-g');const head=`<div class="qtop">${g.phase==='mem'?K.timerHTML(K.timeLeft()||K.cfg.mem,62):''}<div class="grow"><b>${esc(K.uname(S.u))}</b><small class="lbl">دور ${Math.floor(S.i/nu())+1} من ${K.cfg.rounds}</small></div>${K.exitBtn()}</div>`;
-  if(g.phase==='mem'){v.innerHTML=head+`<p class="hint" style="text-align:center;font-weight:800;margin:8px 0 0">دقّق زين! احفظ كل شي 🔎</p>${board(g.sc)}<div class="foot"><button class="btn s" id="dDone">حفظتها، اسألني</button></div>`}
+  if(g.phase==='mem'){v.innerHTML=head+`<p class="hint" style="text-align:center;font-weight:800;margin:8px 0 0">دقّق زين! احفظ كل شي 🔎</p>${view(g)}<div class="foot"><button class="btn s" id="dDone">حفظتها، اسألني</button></div>`}
   else if(g.phase==='q'){v.innerHTML=head+`<div class="dq">${g.qs.map((x,i)=>`<div class="dqi"><p><b>${i+1}.</b> ${esc(x.t)}</p><div class="dqo">${x.o.map((o,j)=>`<button class="dqb ${g.sel[i]===j?'on':''}" data-q="${i}" data-j="${j}">${x.sw?`<i style="background:${x.sw[j]}"></i>`:''}${esc(o)}</button>`).join('')}</div></div>`).join('')}</div><div class="foot"><button class="btn p" id="dSend" ${g.sel.includes(-1)?'disabled':''}>أرسل الأجوبة ✓</button></div>`}
   else{const n=g.qs.filter((x,i)=>g.sel[i]===x.a).length;
-    v.innerHTML=head+K.scoreBar(S.u)+`<div class="res"><b>${n} من 3</b>${n?'&lrm;+'+n+' '+(n===1?'نقطة':n===2?'نقطتين':'نقاط'):'ولا جواب صح'}</div>${board(g.sc)}<div class="dq">${g.qs.map((x,i)=>`<div class="dqi"><p><b>${i+1}.</b> ${esc(x.t)}</p><div class="dqo">${x.o.map((o,j)=>`<button class="dqb ${j===x.a?'ok':g.sel[i]===j?'bad':''}" disabled>${x.sw?`<i style="background:${x.sw[j]}"></i>`:''}${esc(o)}${j===x.a?' ✓':g.sel[i]===j?' ✗':''}</button>`).join('')}</div></div>`).join('')}</div><div class="foot"><button class="btn p" id="dN">${S.i+1>=nu()*K.cfg.rounds?'🏁 النتيجة':'الدور الجاي ◀'}</button></div>`}
+    v.innerHTML=head+K.scoreBar(S.u)+`<div class="res"><b>${n} من 3</b>${n?'&lrm;+'+n+' '+(n===1?'نقطة':n===2?'نقطتين':'نقاط'):'ولا جواب صح'}</div>${view(g)}<div class="dq">${g.qs.map((x,i)=>`<div class="dqi"><p><b>${i+1}.</b> ${esc(x.t)}</p><div class="dqo">${x.o.map((o,j)=>`<button class="dqb ${j===x.a?'ok':g.sel[i]===j?'bad':''}" disabled>${x.sw?`<i style="background:${x.sw[j]}"></i>`:''}${esc(o)}${j===x.a?' ✓':g.sel[i]===j?' ✗':''}</button>`).join('')}</div></div>`).join('')}</div>${g.ph&&g.cr?`<p class="hint" style="text-align:center;font-size:12px;opacity:.7">📷 ${esc(g.cr[1])} • ${esc(g.cr[0])} • ويكيميديا كومنز</p>`:''}<div class="foot"><button class="btn p" id="dN">${S.i+1>=nu()*K.cfg.rounds?'🏁 النتيجة':'الدور الجاي ◀'}</button></div>`}
   K.bindExit(v);
   $('#dDone')&&($('#dDone').onclick=()=>{K.stopTimer();g.phase='q';snd('whoosh');draw()});
   $$('[data-q]',v).forEach(b=>b.onclick=()=>{g.sel[+b.dataset.q]=+b.dataset.j;snd('tap');draw()});
