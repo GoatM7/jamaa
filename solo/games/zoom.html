@@ -521,8 +521,10 @@ function start(){let a=K.inCats(D.q.map(x=>({...x,id:x.i})));if(a.length<5)a=D.q
 function next(){const S=K.S;if(S.r>=K.cfg.rounds)return K.win();const it=deck.next();S.it=it;S.lock=new Set();S.done=null;S.fx=25+Math.random()*50;S.fy=25+Math.random()*50;
   if(IMG.startsWith('pk:'))window.PK.pre('zoom',it.i);else{const pre=new Image();pre.src=IMG+it.i+'.jpg'}
   K.pass('صورة '+(S.r+1)+' من '+K.cfg.rounds,'حطوا الجوال قدام الكل وجهزوا عيونكم 👀',go,{icon:'🔍',btn:'ابدأ الصورة 🔍',score:1})}
-function go(){const S=K.S;S.t0=Date.now();snd('riser');const it=S.it;K.startTimer(K.cfg.time,()=>{if(K.S.it!==it||K.over)return;finish(null)},()=>{const b=$('#z2');if(b)b.textContent=el()<K.cfg.time/2?'نقطتين ⚡':'نقطة'});draw()}
-function el(){return (Date.now()-K.S.t0)/1000}
+function go(){const S=K.S;S.t0=Date.now();S.pz=0;S.ps=0;snd('riser');const it=S.it;K.startTimer(K.cfg.time,()=>{if(K.S.it!==it||K.over)return;finish(null)},()=>{const b=$('#z2');if(b)b.textContent=el()<K.cfg.time/2?'نقطتين ⚡':'نقطة'});draw()}
+function el(){const S=K.S;return (Date.now()-S.t0-(S.pz||0)-(S.ps?Date.now()-S.ps:0))/1000}
+function hold(){const S=K.S;if(!S.ps)S.ps=Date.now()}
+function unhold(){const S=K.S;if(S.ps){S.pz=(S.pz||0)+Date.now()-S.ps;S.ps=0}}
 function draw(){const S=K.S,v=$('#v-g'),it=S.it;const d=K.cfg.time,zt=d*.85;const live=!S.done;const e=Math.min(el(),d);
   const sc=live?Math.max(1,7-6*Math.min(1,e/zt)):1;const cat=(D.cats.find(c=>c.id===it.c)||{}).n||'';
   v.innerHTML=`<div class="qtop">${live?K.timerHTML(K.timeLeft()||d,62):''}<div class="grow"><b>صورة ${S.r+1} من ${K.cfg.rounds}</b><small class="lbl">${esc(cat)}</small></div>${K.exitBtn()}</div>
@@ -535,8 +537,8 @@ function draw(){const S=K.S,v=$('#v-g'),it=S.it;const d=K.cfg.time,zt=d*.85;cons
   $$('.who button',v).forEach(b=>b.onclick=()=>judge(+b.dataset.u));
   $('#zSkip')&&($('#zSkip').onclick=()=>{K.stopTimer();finish(null)});
   $('#zN')&&($('#zN').onclick=()=>{snd('tap');S.r++;next()});K.show('v-g')}
-function judge(u){const S=K.S;if(S.done)return;const p=el()<=K.cfg.time/2?2:1;K.pauseTimer();
-  K.confirm(K.uname(u)+' وش قال؟','الجواب الصحيح: '+S.it.a[0],[{t:'✓ صح',cls:'p',f:()=>{K.stopTimer();finish(u,p)}},{t:'✗ غلط',cls:'s',f:()=>{S.lock.add(u);snd('bad');K.vib(120);if(S.lock.size>=K.units().length){K.stopTimer();finish(null)}else{K.resumeTimer();draw()}}}],()=>{K.resumeTimer()})}
+function judge(u){const S=K.S;if(S.done)return;const p=el()<=K.cfg.time/2?2:1;K.pauseTimer();hold();
+  K.confirm(K.uname(u)+' وش قال؟','الجواب الصحيح: '+S.it.a[0],[{t:'✓ صح',cls:'p',f:()=>{K.stopTimer();finish(u,p)}},{t:'✗ غلط',cls:'s',f:()=>{S.lock.add(u);snd('bad');K.vib(120);if(S.lock.size>=K.units().length){K.stopTimer();finish(null)}else{unhold();K.resumeTimer();draw()}}}],()=>{unhold();K.resumeTimer();draw()})}
 function finish(u,p){const S=K.S;if(S.done)return;S.done={u,p:p||0};if(u!=null){K.add(u,p);snd('ok');K.confetti(30)}else snd('bad');draw()}
 })();
 </script>

@@ -484,13 +484,15 @@ K.init=function(G){K.G=G;document.title=G.name;K.loadCfg();
 (function(){
 const {$,$$,esc,snd}=K;const D=window.TG_DATA_qadir;
 const ART=`<svg viewBox="0 0 240 220"><circle cx="112" cy="116" r="84" fill="#fff" stroke="#2b1a05" stroke-width="6"/><circle cx="112" cy="116" r="62" fill="#ff7a00" stroke="#2b1a05" stroke-width="5"/><circle cx="112" cy="116" r="40" fill="#fff" stroke="#2b1a05" stroke-width="5"/><circle cx="112" cy="116" r="18" fill="#2ec4b6" stroke="#2b1a05" stroke-width="5"/><path d="M118 110l74-62" stroke="#2b1a05" stroke-width="7" stroke-linecap="round"/><path d="M188 40l20-6-8 20-14 4z" fill="#2ec4b6" stroke="#2b1a05" stroke-width="5" stroke-linejoin="round"/><g font-family="Arial" font-weight="800" fill="#2b1a05"><text x="18" y="40" font-size="26">۱۲</text><text x="186" y="196" font-size="22">۹۹؟</text></g></svg>`;
-K.init({id:'qadir',name:'قدّرها',tag:'سؤال جوابه رقم… الأقرب للرقم الصحيح ياخذ النقاط',art:ART,
+K.init({id:'qadir',name:'قدّرها',tag:'سؤال جوابه رقم… كل ما قربت أكثر أخذت نقاط أكثر',art:ART,
  bubbles:'<i class="bub bub1"></i><i class="bub bub2"></i>',modes:['solo','teams'],minSolo:2,minTeam:1,max:16,
  modeNote:{solo:'كل واحد يكتب تقديره بالسر',teams:'كل فريق يتفق على رقم'},
  how:[['سؤال جوابه رقم','يطلع سؤال مثل: كم طول برج إيفل؟ أو: في أي سنة صار كذا؟'],
   ['كل واحد يقدّر بالسر','الجوال يتمرر، وكل لاعب (أو فريق) يكتب تقديره بدون ما يشوفه الباقين.'],
-  ['الكشف','بعد ما الكل يكتب، يطلع الجواب الصحيح وترتيب الأقرب.'],
-  ['النقاط','لحالكم: الأقرب 3 نقاط، الثاني 2، الثالث 1 (وإذا كنتم 3 أو أقل ياخذ الأقرب بس). واللي يجيبها بالضبط ياخذ 2 زيادة. الفرق: الفريق الأقرب نقطة، وبالضبط نقطتين.'],
+  ['الكشف','بعد ما الكل يكتب، يطلع الجواب الصحيح وكم بعدت كل إجابة.'],
+  ['النقاط','حسب قربك من الرقم الصحيح: بالضبط 5، ضمن 5% أربع، ضمن 15% ثلاث، ضمن 30% نقطتين، ضمن 50% نقطة، وأبعد من كذا صفر. أسئلة السنوات (ميلادي وهجري) بالفرق بالسنين: بالضبط 5، سنتين 4، خمس سنين 3، عشر سنين 2، 25 سنة نقطة.'],
+  ['الحساب الذهني','أدق: بالضبط 5، ضمن 1% أربع، 3% ثلاث، 7% نقطتين، 15% نقطة.'],
+  ['الأقرب 👑','اللي يكون أقرب من الكل (وضمن المدى وما تعادل معه أحد) ياخذ نقطة زيادة. نفس النظام للفرق.'],
   ['ملاحظة','أسئلة الحساب الذهني ما تطلع إلا إذا اخترت فئتها من الإعدادات.']],
  settings:[{k:'rounds',t:'num',n:'عدد الأسئلة',d:8,opts:[3,5,8,10,12,15,20]},
   {k:'itime',t:'seg',n:'وقت كتابة التقدير',d:20,opts:[[0,'بدون'],[10,'10 ث'],[15,'15 ث'],[20,'20 ث'],[30,'30 ث']],note:'إذا خلص الوقت ينحسب الرقم اللي كتبته'},
@@ -523,17 +525,21 @@ function input(u){const S=K.S;let val='',neg=false;const v=$('#v-in');const T=K.
    $('#iNeg').onclick=()=>{snd('tap');neg=!neg;draw()};
    $('#iOk').onclick=()=>{if(ok())submit()}};
   draw();K.show('v-in');if(T)K.startTimer(T,()=>{if(val.endsWith('.'))val=val.slice(0,-1);K.toast(ok()?'خلص الوقت، اعتمدنا رقمك':'خلص الوقت بدون جواب');submit()})}
+const isYear=(a,u,q)=>Number.isInteger(a)&&a>0&&a<=2100&&(/^(سنة|عام|السنة|هجرية|هـ)$/.test(String(u||'').trim())||/^في أي (عام|سنة)/.test(String(q||'').trim()));
+const YT=[[0,5],[2,4],[5,3],[10,2],[25,1]],PT=[[5,4],[15,3],[30,2],[50,1]],MT=[[1,4],[3,3],[7,2],[15,1]];
+function tier(d,a,yr,mt){if(d===0)return 5;if(yr){for(const [m,p] of YT)if(d<=m)return p;return 0}const r=d/Math.max(Math.abs(a),1)*100;for(const [m,p] of (mt?MT:PT))if(r<=m)return p;return 0}
 function reveal(){const S=K.S,a=S.q.a;const U=K.units();
   const list=U.map(u=>({u,v:S.g[u.i],d:S.g[u.i]==null?Infinity:Math.abs(S.g[u.i]-a)})).sort((x,y)=>x.d-y.d);
-  // النقاط
-  const pts={};const dists=[...new Set(list.map(x=>x.d))];
-  const few=U.length<=3;list.forEach(x=>{const rank=dists.indexOf(x.d);let p=0;if(x.d===Infinity){pts[x.u.i]=0;return}if(K.isTeams()){p=rank===0?(x.d===0?2:1):0}else{p=few?(rank===0?3:0):([3,2,1][rank]||0);if(x.d===0)p+=2}pts[x.u.i]=p;if(p)K.add(x.u.i,p)});
+  // النقاط حسب القرب
+  const yr=isYear(a,S.q.u,S.q.q);const mt=S.q.c==='qmath';const pts={};list.forEach(x=>{if(x.d===Infinity){pts[x.u.i]=0;return}x.pc=yr?null:Math.round(x.d/Math.max(Math.abs(a),1)*1000)/10;pts[x.u.i]=tier(x.d,a,yr,mt)});
+  if(list.length>1&&list[0].d!==Infinity&&pts[list[0].u.i]>0&&list[0].d<list[1].d){pts[list[0].u.i]+=1;list[0].best=1}
+  list.forEach(x=>{if(pts[x.u.i])K.add(x.u.i,pts[x.u.i])});
   snd('whoosh');setTimeout(()=>snd(list[0].d===0?'win':'ok'),250);
   const v=$('#v-res');
   v.innerHTML=`<div class="top"><span class="pill">سؤال ${S.r+1} من ${K.cfg.rounds}</span>${K.exitBtn()}</div>${K.scoreBar()}
    <div class="qcard" style="padding:12px"><div style="font-weight:700">${esc(S.q.q)}</div></div>
    <div class="ansbig" style="margin-top:12px"><small style="font-weight:700">الجواب الصحيح</small><b>${fmt(a)}</b><span>${esc(unit(S.q.u))}</span></div>
-   <div class="gl">${list.map((x,i)=>`<div class="gi" style="animation-delay:${.15+i*.08}s">${K.isTeams()?`<span class="av" style="background:${x.u.c}">${esc(K.ini(x.u.n))}</span>`:K.avatar(x.u.n)}<span>${esc(x.u.n)}<small>${x.d===Infinity?'ما جاوب':x.d===0?'🎯 بالضبط':'فرق '+fmt(x.d)}</small></span><b class="n">${x.v==null?'—':fmt(x.v)}</b><em class="${pts[x.u.i]?'':'z'}"><bdi dir="ltr">&lrm;+${pts[x.u.i]}</bdi></em></div>`).join('')}</div>
+   <div class="gl">${list.map((x,i)=>`<div class="gi" style="animation-delay:${.15+i*.08}s">${K.isTeams()?`<span class="av" style="background:${x.u.c}">${esc(K.ini(x.u.n))}</span>`:K.avatar(x.u.n)}<span>${esc(x.u.n)}<small>${x.d===Infinity?'ما جاوب':x.d===0?'🎯 بالضبط':yr?'فرق '+fmt(x.d)+(x.d===1?' سنة':x.d===2?' سنتين':x.d<=10?' سنين':' سنة'):'فرق '+x.pc+'%'}${x.best?' · 👑 الأقرب':''}</small></span><b class="n">${x.v==null?'—':fmt(x.v)}</b><em class="${pts[x.u.i]?'':'z'}"><bdi dir="ltr">&lrm;+${pts[x.u.i]}</bdi></em></div>`).join('')}</div>
    ${S.q.src?`<p class="src">المصدر: ${esc(S.q.src)}</p>`:''}
    <div class="foot"><button class="btn" id="rN">${S.r+1>=K.cfg.rounds?'النتيجة':'السؤال التالي'}</button></div>`;
   K.bindExit(v);$('#rN').onclick=()=>{snd('tap');S.r++;round()};K.show('v-res');if(list[0].d===0)K.confetti(40)}

@@ -240,6 +240,7 @@ h1,h2,.qtext{font-weight:800}
 .gr.m{background:var(--acc2)}
 .gr.sel{outline:4px dashed var(--acc);outline-offset:2px}
 .gr .w{display:flex;align-items:center;gap:8px;font-family:var(--fd);font-weight:800;font-size:20px}
+.gr .ns span.vt{opacity:.5;text-decoration:line-through}.vx{font-style:normal;display:inline-grid;place-items:center;width:24px;height:24px;margin-inline-start:6px;border:2px solid var(--ink);border-radius:7px;background:#fff;font-weight:800;cursor:pointer}
 .gr .w em{margin-inline-start:auto;font-style:normal;font-family:var(--fb);font-size:13px;font-weight:700;padding:1px 10px;border:2px solid var(--ink);border-radius:999px;background:#fff}
 .gr .ns{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .gr .ns span{display:inline-flex;align-items:center;gap:4px;padding:1px 8px 1px 4px;border-radius:999px;background:var(--bg2);font-weight:600;font-size:13.5px}
@@ -479,21 +480,23 @@ K.init=function(G){K.G=G;document.title=G.name;K.loadCfg();
 (function(){
 const {$,$$,esc,snd}=K;const D=window.TG_DATA_insijam;
 const ART=`<svg viewBox="0 0 240 220"><g stroke="#1f1147" stroke-width="6" stroke-linejoin="round"><path d="M28 60h86a14 14 0 0 1 14 14v40a14 14 0 0 1-14 14H64l-22 20v-20H28a14 14 0 0 1-14-14V74a14 14 0 0 1 14-14z" fill="#7048e8"/><path d="M212 82h-86a14 14 0 0 0-14 14v40a14 14 0 0 0 14 14h50l22 20v-20h14a14 14 0 0 0 14-14V96a14 14 0 0 0-14-14z" fill="#63e6be"/></g><g font-family="Arial" font-weight="900" font-size="28" text-anchor="middle"><text x="71" y="104" fill="#fff">تفاح</text><text x="169" y="126" fill="#1f1147">تفاح</text></g><path d="M112 26l6 12 13 2-10 9 3 13-12-7-12 7 3-13-10-9 13-2z" fill="#ffd43b" stroke="#1f1147" stroke-width="4" stroke-linejoin="round"/><path d="M60 186q30 22 60 0t60 0" fill="none" stroke="#1f1147" stroke-width="5" stroke-linecap="round"/></svg>`;
-K.init({id:'insijam',name:'انسجام الفريق',title:'انسجام<br>الفريق',tag:'اكتبوا نفس الجواب… بدون ما تتفقون',art:ART,
+K.init({id:'insijam',name:'انسجام الفريق',title:'انسجام<br>الفريق',tag:'اتفقوا على نفس الجواب… أو اختلفوا وجيبوا جواب ما أحد فكّر فيه',art:ART,
  bubbles:'<i class="bub bub1"></i><i class="bub bub2"></i>',modes:['teams','solo'],minSolo:3,minTeam:2,max:16,
  modeNote:{teams:'التطابق داخل فريقك',solo:'تطابق مع أي أحد'},
  how:[['طلب واحد للكل','يطلع طلب مثل: "اذكر فاكهة حمراء". اقروه كلكم.'],
   ['كل واحد يكتب بالسر','الجوال يتمرر، وكل لاعب يكتب أول شي يجي في باله بدون ما أحد يشوف.'],
   ['التطابق','بعد ما الكل يكتب، تنجمع الأجوبة المتشابهة. وإذا فيه جوابين بنفس المعنى بس الكتابة تختلف، اضغطوهم عشان تدمجونهم.'],
-  ['النقاط','لحالكم: كل واحد ياخذ نقطة عن كل شخص كتب نفس جوابه. بالفرق: إذا الفريق كله كتب نفس الجواب ياخذ 3 نقاط، وإذا أكثر من نص الفريق تطابقوا ياخذ نقطتين، وإذا تطابق اثنين أو أكثر بس أقل من النص ياخذ نقطة.']],
- settings:[{k:'rounds',t:'num',n:'عدد الجولات',d:6,opts:[3,4,5,6,8,10,12,15]}],
+  ['🤝 اتفقوا','لحالكم: كل واحد ياخذ نقطة عن كل شخص كتب نفس جوابه. بالفرق: إذا الفريق كله كتب نفس الجواب ياخذ 3 نقاط، وإذا أكثر من نص الفريق تطابقوا ياخذ نقطتين، وإذا تطابق اثنين أو أكثر بس أقل من النص ياخذ نقطة.'],
+  ['🙅 اختلفوا','الهدف العكس: اكتب جواب صحيح ما تتوقع أحد غيرك يكتبه. اللي انفرد بجوابه ياخذ نقطة، واللي تكرر جوابه عند أي لاعب (حتى من الفريق الثاني) ياخذ صفر. بالفرق تنجمع نقاط اللاعبين لفريقهم.'],
+  ['جواب ما يناسب؟','في "اختلفوا" لو أحد كتب جواب غلط أو ما يناسب الطلب، اضغطوا ✗ عند اسمه يلغيه وياخذ صفر.']],
+ settings:[{k:'goal',t:'seg',n:'الهدف',d:'agree',opts:[['agree','🤝 اتفقوا'],['differ','🙅 اختلفوا']]},{k:'rounds',t:'num',n:'عدد الجولات',d:6,opts:[3,4,5,6,8,10,12,15]}],
  start});
 let deck;
 function start(){deck=K.deck('insijam',D.q);K.S.r=0;round()}
 function round(){const S=K.S;if(S.r>=K.cfg.rounds)return K.win();S.q=deck.next();S.a={};S.k=0;S.merge=[];const v=$('#v-p');
   v.innerHTML=`<div class="top"><span class="pill">جولة ${S.r+1} من ${K.cfg.rounds}</span>${K.exitBtn()}</div>${K.scoreBar()}
   <div class="pc"><div class="e">🧠</div><div class="qtext">${esc(S.q.q)}</div></div>
-  <p class="note" style="text-align:center">بدون كلام ولا إشارات! كل واحد يكتب جوابه لما يجيه الجوال.</p>
+  <p class="note" style="text-align:center">${dif()?'🙅 اختلفوا: اكتب جواب صحيح ما أحد بيكتبه غيرك!':'🤝 اتفقوا: اكتب الجواب اللي تتوقع غيرك بيكتبه!'}<br>بدون كلام ولا إشارات، كل واحد يكتب لما يجيه الجوال.</p>
   <div class="foot"><button class="btn" id="pGo2">نبدأ نكتب</button><button class="btn alt sm" id="pSk">غيّر الطلب</button></div>`;
   K.bindExit(v);$('#pGo2').onclick=()=>{snd('tap');nextIn()};$('#pSk').onclick=()=>{snd('flip');S.q=deck.next();$('#v-p .qtext').textContent=S.q.q};K.show('v-p')}
 function nextIn(){const S=K.S;if(S.k>=K.P.length)return reveal();const n=K.P[S.k];K.pass(n,'اكتب جوابك بالسر',()=>input(n),{icon:'✍️'})}
@@ -504,23 +507,27 @@ function input(n){const S=K.S;const v=$('#v-in');
   K.bindExit(v);const inp=$('#iT');inp.oninput=()=>$('#iOk').disabled=!inp.value.trim();
   const ok=e=>{e&&e.preventDefault();const t=inp.value.trim();if(!t)return;S.a[n]=t;snd('stamp');S.k++;nextIn()};$('#iF').onsubmit=ok;$('#iOk').onclick=()=>ok();
   K.show('v-in');setTimeout(()=>inp.focus(),250)}
-function reveal(){const S=K.S;S.sel=null;S.mk={};drawRes()}
+function reveal(){const S=K.S;S.sel=null;S.mk={};S.vt={};drawRes()}
+const dif=()=>K.cfg.goal==='differ';
 function base(t){return K.norm(t).replace(/\s/g,'').replace(/ه$/,'')}
 function keyOf(n){return K.S.mk[n]||base(K.S.a[n])}
 function calc(names){const g={};names.forEach(n=>{const k=keyOf(n);(g[k]=g[k]||{k,w:K.S.a[n],ns:[]}).ns.push(n)});return Object.values(g).sort((a,b)=>b.ns.length-a.ns.length)}
-function drawRes(){const S=K.S;const v=$('#v-res');const blocks=K.isTeams()?K.teams.map((t,ti)=>({t,ti,g:calc(t.m)})):[{g:calc(K.P)}];
+function drawRes(){const S=K.S;const v=$('#v-res');const blocks=K.isTeams()&&!dif()?K.teams.map((t,ti)=>({t,ti,g:calc(t.m)})):[{g:calc(K.P)}];
   const pts=points(blocks);
   v.innerHTML=`<div class="top"><span class="pill">جولة ${S.r+1} من ${K.cfg.rounds}</span>${K.exitBtn()}</div>
   <div class="pc" style="padding:12px"><div style="font-family:var(--fd);font-weight:800;font-size:20px">${esc(S.q.q)}</div></div>
   <p class="note" style="text-align:center">${S.sel?'اضغط جواب ثاني عشان تدمجه معه، أو اضغطه مرة ثانية تلغي الاختيار':'جوابين بنفس المعنى؟ اضغط الأول وبعدين الثاني تدمجهم'}</p>
-  ${blocks.map(b=>`<div class="${b.t?'ti':''}">${b.t?`<h3><i style="background:${K.ucol(b.ti)}"></i>${esc(b.t.n)} <small class="lbl">&lrm;+${pts[b.t?b.ti:0]||0}</small></h3>`:''}<div class="grp">${b.g.map((g,i)=>`<button class="gr ${g.ns.length>1?'m':''} ${S.sel===g.k?'sel':''}" data-k="${esc(g.k)}" style="animation-delay:${i*.05}s"><div class="w">${esc(g.w)}${g.ns.length>1?`<em>${g.ns.length} متطابقين</em>`:''}</div><div class="ns">${g.ns.map(n=>`<span>${K.avatar(n)}${esc(n)}${K.isTeams()?'':` <b>&lrm;+${g.ns.length-1}</b>`}</span>`).join('')}</div></button>`).join('')}</div></div>`).join('')}
+  ${dif()?`<p class="note" style="text-align:center">${K.isTeams()?K.teams.map((t,ti)=>`${esc(t.n)} +${pts[ti]||0}`).join(' · '):''}</p>`:''}${blocks.map(b=>`<div class="${b.t?'ti':''}">${b.t?`<h3><i style="background:${K.ucol(b.ti)}"></i>${esc(b.t.n)} <small class="lbl">&lrm;+${pts[b.t?b.ti:0]||0}</small></h3>`:''}<div class="grp">${b.g.map((g,i)=>`<button class="gr ${g.ns.length>1?'m':''} ${S.sel===g.k?'sel':''}" data-k="${esc(g.k)}" style="animation-delay:${i*.05}s"><div class="w">${esc(g.w)}${g.ns.length>1?`<em>${dif()?'تكرر ×'+g.ns.length:g.ns.length+' متطابقين'}</em>`:''}</div><div class="ns">${g.ns.map(n=>`<span class="${S.vt[n]?'vt':''}">${K.avatar(n)}${esc(n)}${dif()?` <b>&lrm;+${S.vt[n]||g.ns.filter(m=>!S.vt[m]).length>1?0:1}</b><i class="vx" data-vt="${esc(n)}">${S.vt[n]?'↺':'✗'}</i>`:K.isTeams()?'':` <b>&lrm;+${g.ns.length-1}</b>`}</span>`).join('')}</div></button>`).join('')}</div></div>`).join('')}
   <div class="foot">${Object.keys(S.mk).length?`<button class="btn alt sm" id="rUn">↶ فك كل الدمج</button>`:''}<button class="btn" id="rOk">اعتمد النقاط</button></div>`;
   K.bindExit(v);
+  $$('.vx',v).forEach(x=>x.onclick=e=>{e.stopPropagation();const n=x.dataset.vt;if(S.vt[n])delete S.vt[n];else S.vt[n]=1;snd('tap');drawRes()});
   $$('.gr',v).forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(!S.sel){S.sel=k;snd('tap')}else if(S.sel===k){S.sel=null;snd('tap')}else{Object.keys(S.a).forEach(n=>{if(keyOf(n)===k)S.mk[n]=S.sel});S.sel=null;snd('pick')}drawRes()});
   $('#rUn')&&($('#rUn').onclick=()=>{snd('skip');S.mk={};S.sel=null;drawRes()});
   $('#rOk').onclick=()=>{if(S.done===S.r)return;S.done=S.r;const p=points(blocks);Object.keys(p).forEach(i=>p[i]&&K.add(+i,p[i]));snd(Object.values(p).some(x=>x)?'ok':'bad');S.r++;round()};
   K.show('v-res')}
-function points(blocks){const p={};if(K.isTeams()){blocks.forEach(b=>{const n=b.t.m.length,mx=Math.max(0,...b.g.map(g=>g.ns.length));p[b.ti]=mx<2?0:mx===n?3:mx>n/2?2:1})}else{blocks[0].g.forEach(g=>g.ns.forEach(n=>{p[K.P.indexOf(n)]=g.ns.length-1}))}return p}
+function points(blocks){const p={};
+  if(dif()){const S=K.S;blocks[0].g.forEach(g=>{const live=g.ns.filter(n=>!S.vt[n]).length;g.ns.forEach(n=>{const v=S.vt[n]||live>1?0:1;if(K.isTeams()){const ti=K.teams.findIndex(t=>t.m.includes(n));if(ti>=0)p[ti]=(p[ti]||0)+v}else p[K.P.indexOf(n)]=v})});return p}
+  if(K.isTeams()){blocks.forEach(b=>{const n=b.t.m.length,mx=Math.max(0,...b.g.map(g=>g.ns.length));p[b.ti]=mx<2?0:mx===n?3:mx>n/2?2:1})}else{blocks[0].g.forEach(g=>g.ns.forEach(n=>{p[K.P.indexOf(n)]=g.ns.length-1}))}return p}
 })();
 </script>
 </body>
