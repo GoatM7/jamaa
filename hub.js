@@ -1,7 +1,7 @@
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {getAuth,signInAnonymously,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import {getDatabase,ref,get,set,update,remove,onValue,onDisconnect,serverTimestamp,runTransaction} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
-import {firebaseConfig} from './firebase-config.js';
+import {firebaseConfig} from './firebase-config.js?v=1797966781';
 
 const AS=(new URLSearchParams(location.search).get('as')||'').replace(/\W/g,'').slice(0,8);
 const app=AS?initializeApp(firebaseConfig,'t_'+AS):initializeApp(firebaseConfig),auth=getAuth(app),db=getDatabase(app);
@@ -205,8 +205,23 @@ function openGame(id,gs){
   curGame=id;curGs=gs;curMode=isHost()?'host':'player';
   if(!tg&&isScreen()){/* الشاشة ما تشارك في الألعاب الفردية القديمة */$('#scrnote').hidden=false;$('#scrnote').querySelector('b').textContent=GAMES.find(x=>x.id===id).name;return}
   $('#scrnote').hidden=true;
-  frame.src=g.file+(tg?'?g='+id+'&':'?')+'net='+curMode+'&gs='+gs+(AS?'&as='+AS:'');stage.style.background=g.bg;stage.classList.add('on');hub.classList.add('off');
+  frame.src=g.file+(tg?'?g='+id+'&':'?')+'net='+curMode+'&gs='+gs+(AS?'&as='+AS:'')+'&v=1797966781';stage.style.background=g.bg;stage.classList.add('on');hub.classList.add('off');
 }
+/* تحديث تلقائي: إذا نزل تحديث جديد يتطبق بنفسه في لحظة آمنة (بين الجولات أو في الغرفة) بدون ما تطلعون */
+const JV=window.__JV||'';let upPend=null,upBusy=false;
+async function chkUp(){if(!JV||upPend)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&j.v!==JV)upPend=j.v}catch(e){}}
+function upSafe(){const a=document.activeElement;if(a&&/INPUT|TEXTAREA/.test(a.tagName)&&a.value)return false;if(!curGame)return true;
+  if(!TGR().some(x=>x.id===curGame))return false;
+  try{const w=frame.contentWindow,P=w.TGV&&w.TGV.pub;if(!P)return true;const fa=w.document.activeElement;if(fa&&/INPUT|TEXTAREA/.test(fa.tagName)&&fa.value)return false;
+    return ['ready','rev','board','end','turnEnd','tbready','pick'].includes(P.phase)&&!P.judge&&!P.vote}catch(e){return false}}
+async function applyUp(){if(!upPend||upBusy||!upSafe())return;
+  let tries={};try{tries=JSON.parse(sessionStorage.getItem('jm_up')||'{}')}catch(e){}const t=tries[upPend]||{n:0,at:0};
+  if(t.n>=2&&Date.now()-t.at<600000)return;/* ما نعيد التحميل أكثر من مرتين لنفس التحديث */
+  upBusy=true;tries[upPend]={n:t.n+1,at:Date.now()};try{sessionStorage.setItem('jm_up',JSON.stringify(tries))}catch(e){}
+  toast('🔄 نزّلنا تحديث جديد… لحظات');try{await fetch(location.pathname+location.search,{cache:'reload'})}catch(e){}
+  setTimeout(()=>location.reload(),700)}
+setTimeout(chkUp,20000);setInterval(chkUp,60000);setInterval(applyUp,3000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkUp()});
 function closeGame(){
   tgSubs.forEach(u=>u());tgSubs=new Set();$('#scrnote').hidden=true;
   gameSubs=new Set();actCbs=new Set();curGame=null;curGs=null;curMode=null;
