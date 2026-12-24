@@ -3,7 +3,7 @@
 const Dt=()=>window.TG_DATA_insijam||{q:[]};
 const mkey=v=>TG.AR.norm(v).replace(/ /g,'').replace(/ه$/,'');
 const root=(mg,k)=>{let n=0;while(mg&&mg[k]&&n++<50)k=mg[k];return k};
-const G=TGROUND({kind:'text',each:true,icon:'🧠',vetoable:true,mkey,
+const G=TGROUND({teamAvg:true,kind:'text',each:true,icon:'🧠',vetoable:true,mkey,
   /* مفتاح كل جواب بعد الدمج: نعرف منه مين مدموج مع مين */
   mkeys(E,subs){const o={};for(const u in subs)o[u]=root(E.eng.mg,mkey(subs[u].v));return o},
   pool(ctx){return Dt().q},

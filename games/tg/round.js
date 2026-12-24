@@ -19,7 +19,7 @@ window.TGROUND=function(D){
     const P=D.prep(E,item,ctx);E.eng.sec=P.secret;E.eng.item=item;
     E.pub.q={qid:'q'+(tb?'tb':E.pub.i)+'_'+ctx.now()%100000,...P.pub};if(!tb&&E.eng.gold===E.pub.i)E.pub.q.gold=1;
     E.eng.subs={};E.pub.done={};E.pub.wrong={};E.pub.lock={};E.pub.lastWrong=null;E.pub.rev=null;ctx.clearSug();
-    E.eng.tries=[];E.eng.force={};E.eng.rej={};
+    E.eng.tries=[];E.eng.force={};E.eng.rej={};E.eng.tn=null;
     if((D.cd||E.pub.q.gold)&&!E.pub.q.cdDone){E.pub.phase='cd';E.pub.q.cdEnd=ctx.now()+3000;ctx.setTimer(3,'cd');return}
     afterCd(E,ctx)}
   function afterCd(E,ctx){E.pub.q.cdDone=1;
@@ -35,11 +35,14 @@ window.TGROUND=function(D){
     const subs={};for(const k in E.eng.subs)subs[k]=E.eng.subs[k].v;
     E.pub.rev={...R,subs,ans:E.eng.sec,mk:D.mkeys?D.mkeys(E,E.eng.subs):null,ver:verdicts(E,R)};E.pub.phase='rev';stat(E,R)}
   function applyR(E,ctx,R,sg){if(E.pub.q&&E.pub.q.gold)sg*=2;
-    if(solo(E)){E.pub.ps=E.pub.ps||{};for(const u in R.pts)E.pub.ps[u]=(E.pub.ps[u]||0)+sg*R.pts[u]}
+    if(solo(E)){E.pub.ps=E.pub.ps||{};const tbP=E.pub.tb&&E.pub.tbP;for(const u in R.pts){if(tbP&&!tbP.includes(u))continue;E.pub.ps[u]=(E.pub.ps[u]||0)+sg*R.pts[u]}}
     else{const tp={0:0,1:0};
-      if(D.each){for(const u in R.pts){const t=ctx.teamOf(u);if(t>=0)tp[t]+=R.pts[u]}}else{for(const k in R.pts)tp[k]+=R.pts[k]}
+      if(D.each){for(const u in R.pts){const t=ctx.teamOf(u);if(t>=0)tp[t]+=R.pts[u]}
+        /* الفرق غير متساوية العدد: نقاط الفريق = متوسط أعضائه (عشان الفريق الأكبر ما ياخذ أفضلية) */
+        if(D.teamAvg&&!R.team){const n=E.eng.tn||(E.eng.tn={0:Math.max(1,ctx.active(0).filter(p=>p.uid!==E.pub.subj).length),1:Math.max(1,ctx.active(1).filter(p=>p.uid!==E.pub.subj).length)});[0,1].forEach(t=>tp[t]=Math.round(tp[t]/n[t]*10)/10)}}
+      else{for(const k in R.pts)tp[k]+=R.pts[k]}
       if(R.team){tp[0]=R.team[0];tp[1]=R.team[1]}
-      [0,1].forEach(t=>E.pub.score[t]=(E.pub.score[t]||0)+sg*tp[t]);R.tp=tp}}
+      [0,1].forEach(t=>E.pub.score[t]=Math.round(((E.pub.score[t]||0)+sg*tp[t])*10)/10);R.tp=tp}}
   /* المضيف يلغي جواب غير صحيح بعد الكشف (للألعاب اللي تسمح) */
   /* المضيف يعدّل بعد الكشف: يلغي جواب، أو يدمج جوابين بنفس المعنى، وتنحسب النقاط من جديد */
   function rescore(E,ctx,mut){const P=E.pub;
@@ -116,7 +119,7 @@ window.TGROUND=function(D){
       if(P.phase==='mem')return head+D.memView(V,q);
       if(P.phase==='rev')return head+D.revView(V,q,P.rev)+ovrView(V,P.rev)+tally(V);
       /* q */
-      if(P.tb&&isSolo(V)&&P.tbP&&!P.tbP.includes(V.me))return head+`<div class="sentbox">⚔️ جولة الحسم بين ${P.tbP.map(u=>esc(V.name(u))).join(' و')}، تابع معهم 👀</div>`;
+      if(P.tb&&isSolo(V)&&P.tbP&&!P.tbP.includes(V.me)&&P.subj!==V.me)return head+`<div class="sentbox">⚔️ جولة الحسم بين ${P.tbP.map(u=>esc(V.name(u))).join(' و')}، تابع معهم 👀</div>`;
       const iAmSubj=P.subj===V.me;if(iAmSubj)return head+`<div class="sentbox">الكل يحاول يتوقع جوابك… 👀</div>`;
       if(V.role!=='player'||(!isSolo(V)&&V.myT<0))return head+progress(V)+(V.role==='org'&&D.secretView?V.secret(D.secretView(V)):'');
       if(eachV(V)&&D.lockWrong){const lk=isSolo(V)?V.me:'t'+V.myT;const mine=P.done&&P.done[V.me];const teamGot=!isSolo(V)&&P.done&&P.done[lk];const lock=P.lock&&P.lock[lk];return head+(mine?`<div class="sentbox">✓ صح! ${isSolo(V)?'ننتظر الباقين':'جبتها لفريقك'}</div>`:teamGot?`<div class="sentbox">✓ فريقك جابها</div>`:lock?`<div class="sentbox" style="background:#ffe3e3">🔒 ${isSolo(V)?'جوابك غلط، تنتظر نهاية الجولة':'فريقكم جاوب غلط، تنتظرون نهاية الجولة'}</div>`:input(V,q))+progress(V)}

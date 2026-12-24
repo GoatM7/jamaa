@@ -1,9 +1,11 @@
 /* جاوب عنه — توقّع جواب صاحب الدور */
 (function(){
 const Dt=()=>window.TG_DATA_jawib||{q:[]};
-const G=TGROUND({kind:'choice',each:true,icon:'🪞',
+const G=TGROUND({kind:'choice',each:true,teamAvg:true,icon:'🪞',
   pool(ctx){return Dt().q},
-  subject(E,ctx){const pl=ctx.players().filter(p=>p.on&&(G.util.solo(E)||p.t>=0));if(!pl.length)return null;
+  subject(E,ctx){let pl=ctx.players().filter(p=>p.on&&(G.util.solo(E)||p.t>=0));if(!pl.length)return null;
+    /* جولة الحسم: صاحب الدور من غير المتعادلين (عشان المتعادلين كلهم يتوقعون) */
+    if(E.pub.tb&&G.util.solo(E)&&E.pub.tbP){const o=pl.filter(p=>!E.pub.tbP.includes(p.uid));if(o.length)pl=o}
     let t=null;if(!G.util.solo(E)){t=(E.eng.sT=(E.eng.sT==null?Math.round(Math.random()):1-E.eng.sT));}
     const cand=t==null?pl:pl.filter(p=>p.t===t);const L=cand.length?cand:pl;E.eng.si=E.eng.si||{};const key=t==null?'a':t;const i=(E.eng.si[key]||0)%L.length;E.eng.si[key]=i+1;return L[i].uid},
   prep(E,it,ctx){const o=ctx.shuffle(it.o.slice());return {pub:{text:it.q,opts:o},secret:null}},

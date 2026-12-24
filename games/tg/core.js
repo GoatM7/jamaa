@@ -205,7 +205,7 @@ function handleAct(u,a){const E=ENG.E;if(!E)return;const host=meta().host;
     setTimeout(()=>{const vt=ENG.E.pub.vote;if(!vt||vt.id!==j.id)return;const y=Object.keys(vt.y).length,n=Object.keys(vt.n).length;judgeDone(y>=n);flush()},10200);return}
   if(a.k==='vote'){const vt=E.pub.vote,j=E.pub.judge;if(!vt||vt.id!==a.id||!j)return;if(u===j.by)return;delete vt.y[u];delete vt.n[u];(a.v?vt.y:vt.n)[u]=1;flush();return}
   G.act(E,u,a,ctx);flush()}
-function loadData(){return new Promise(ok=>{if(window['TG_DATA_'+GID]||!G.data){ok();return}const s=document.createElement('script');s.src='data/'+GID+'.js?v=1797983720';s.onload=ok;s.onerror=()=>{console.error('data');ok()};document.head.appendChild(s)})}
+function loadData(){return new Promise(ok=>{if(window['TG_DATA_'+GID]||!G.data){ok();return}const s=document.createElement('script');s.src='data/'+GID+'.js?v=1798117773';s.onload=ok;s.onerror=()=>{console.error('data');ok()};document.head.appendChild(s)})}
 
 /* ========== أدوات العرض ========== */
 const VIEW={
@@ -352,6 +352,7 @@ document.addEventListener('click',e=>{
   const vt=e.target.closest('[data-vote]');if(vt){const j=V.pub&&V.pub.judge;if(j)VIEW.act({k:'vote',id:j.id,v:vt.dataset.vote==='1'?1:0});return}
   if(e.target.closest('[data-hidesec]')){hideSecrets=!hideSecrets;rerender();return}
   if(e.target.closest('[data-howok]')){showHow(false);return}
+  {const ht=e.target.closest('[data-howtab]');if(ht){howTab=ht.dataset.howtab;showHow(true);TG.SND.tap();return}}
   if(e.target.closest('[data-menux]')){$('#menu').hidden=true;return}
   const ad=e.target.closest('[data-adj]');if(ad){const [t,d]=ad.dataset.adj.split(',');VIEW.ctl('adj',{t:+t,d:+d});SND.tap();return}
   if(e.target.closest('[data-again]')){R.again&&R.again();return}
@@ -363,8 +364,15 @@ function openMenu(){const m=$('#menu');const P=V.pub||{};const solo=REG.soloOnly
   m.innerHTML=`<div class="sheet"><h3>تحكم المضيف</h3>${solo?'':`<p class="hint">تعديل النقاط يدويًا (ينحفظ في السجل)</p>${[0,1].map(t=>`<div class="adjr">${VIEW.teamChip(t,(P.score||{})[t])}<button class="ib" data-adj="${t},-1">−1</button><button class="ib" data-adj="${t},1">+1</button></div>`).join('')}`}
   <details><summary>السجل</summary><ol class="log">${(P.log||[]).slice().reverse().map(l=>`<li>${esc(l.t)}</li>`).join('')||'<li>فاضي</li>'}</ol></details>
   <button class="btn s" data-roomqr>📱 باركود الغرفة لدخول لاعب جديد</button><button class="btn no" data-quit>إنهاء اللعبة والرجوع للغرفة</button><button class="btn s" data-menux>إغلاق</button></div>`;m.hidden=false}
+let howTab=null,howMode=null;
 function showHow(on){const h=$('#how');if(!on){h.hidden=true;try{sessionStorage.setItem('tg_how_'+GID,'1')}catch(e){}return}
-  h.innerHTML=`<div class="sheet"><div class="hic">${window.TG_ART?`<div class="hart">${window.TG_ART}</div>`:(REG.icon||'')}</div><h3>طريقة اللعب: ${esc(REG.name)}</h3><ol>${(REG.how||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ol><button class="btn p" data-howok>فهمنا 👍</button></div>`;h.hidden=false}
+  /* شرح لكل وضع: كل واحد لحاله / فريقين / الكل فريق واحد */
+  const ms=(REG.set||[]).find(x=>x.k==='mode');const X={solo:REG.howS,teams:REG.howT,coop:REG.howC};const LB={solo:'👤 كل واحد لحاله',teams:'👥 فريقين',coop:'🤝 الكل فريق واحد'};
+  const modes=ms?ms.opts.map(o=>o[0]).filter(k=>X[k]&&X[k].length):[];const pm=VIEW.pub&&VIEW.pub.cfg&&VIEW.pub.cfg.mode;
+  let cur=howTab&&modes.includes(howTab)?howTab:(modes.includes(pm)?pm:(ms&&modes.includes(ms.d)?ms.d:modes[0]));
+  const tabs=modes.length>1?`<div class="htabs">${modes.map(k=>`<button class="htab ${k===cur?'on':''}" data-howtab="${k}">${LB[k]}${k===pm?'<small>وضعكم الحين</small>':''}</button>`).join('')}</div>`:'';
+  const ex=(cur&&X[cur])||[];
+  h.innerHTML=`<div class="sheet"><div class="hic">${window.TG_ART?`<div class="hart">${window.TG_ART}</div>`:(REG.icon||'')}</div><h3>طريقة اللعب: ${esc(REG.name)}</h3>${tabs}<ol>${(REG.how||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${ex.length?`<div class="hmode"><b>${LB[cur]}</b><ol>${ex.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>`:''}<button class="btn p" data-howok>فهمنا 👍</button></div>`;h.hidden=false}
 
 /* ========== التشغيل ========== */
 function confetti(){try{const C=['#ff4d6d','#ffd43b','#51cf66','#339af0','#cc5de8','#ff922b'];const box=document.createElement('div');box.className='cfx';
@@ -379,7 +387,7 @@ let booted=false;
 function boot(){if(booted||!R)return;booted=true;
   document.documentElement.classList.add('tg');
   try{if(!sessionStorage.getItem('tg_how_'+GID))showHow(true)}catch(e){showHow(true)}
-  R.sub('pub',v=>{v=dec(v);const was=V.pub;V.pub=v;if(v&&v.phase==='end'&&(!was||was.phase!=='end')){SND.win();vib(200);if(was)confetti()}rerender()});
+  R.sub('pub',v=>{v=dec(v);const was=V.pub;V.pub=v;if(v&&v.phase==='end'&&(!was||was.phase!=='end')){SND.win();vib(200);if(was)confetti()}try{const hw=document.getElementById('how');if(hw&&!hw.hidden&&howTab==null&&v&&v.cfg&&v.cfg.mode&&v.cfg.mode!==howMode){howMode=v.cfg.mode;showHow(true)}}catch(e){}rerender()});
   const sp=(force)=>{const t=VIEW.myT;if(sp.t===t&&!force)return;if(sp.u1)sp.u1();if(sp.u2)sp.u2();if(sp.t!==t)sp.n=0;sp.t=t;const retry=()=>{if(sp.t===t&&(sp.n=(sp.n||0)+1)<=5)setTimeout(()=>{if(sp.t===t)sp(true)},1200*sp.n)};if(t>=0){sp.u1=R.sub('team/'+t,v=>{V.team=dec(v);rerender()},retry);sp.u2=R.sub('sug/'+t,v=>{V.sug=v||{};rerender()},retry)}else{V.team=null;V.sug=null}};
   sp();R.onMembers(()=>{sp();rerender()});
   R.sub('priv/'+ME,v=>{V.priv=dec(v);rerender()});

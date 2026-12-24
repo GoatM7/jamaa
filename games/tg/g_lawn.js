@@ -19,12 +19,12 @@ function start(E,ctx){E.pub.k++;if(E.pub.k>=E.pub.n)return finish(E,ctx);
 function guessers(E,ctx){return ctx.players().filter(p=>p.on&&p.uid!==E.pub.T.g&&(solo(E)||p.t>=0))}
 function reveal(E,ctx){ctx.clearTimer();const tg=E.eng.target,ps={},sc={0:0,1:0};let near=0;
   for(const u in E.eng.picks){const d=dist(+E.eng.picks[u],tg);const p=d===0?3:d===1?2:d===2?1:0;ps[u]=p;if(d<=1)near++;
-    if(solo(E))E.pub.ps[u]=(E.pub.ps[u]||0)+p;else{const t=ctx.teamOf(u);if(t>=0)sc[t]+=p}}
-  const gp=Math.min(3,near);if(solo(E))E.pub.ps[E.pub.T.g]=(E.pub.ps[E.pub.T.g]||0)+gp;else{sc[E.pub.T.t]+=gp;[0,1].forEach(t=>E.pub.score[t]+=sc[t])}
+    if(solo(E)){if(!(E.pub.tb&&E.pub.tbP&&!E.pub.tbP.includes(u)))E.pub.ps[u]=(E.pub.ps[u]||0)+p}else{const t=ctx.teamOf(u);if(t>=0)sc[t]+=p}}
+  const gp=Math.min(3,near);if(solo(E)){if(!(E.pub.tb&&E.pub.tbP&&!E.pub.tbP.includes(E.pub.T.g)))E.pub.ps[E.pub.T.g]=(E.pub.ps[E.pub.T.g]||0)+gp}else{/* متوسط نقاط أعضاء كل فريق (عشان الفريق الأكبر ما ياخذ أفضلية) + نقاط الملمّح لفريقه */const cnt={0:0,1:0};for(const u in E.eng.picks){const t=ctx.teamOf(u);if(t>=0)cnt[t]++}[0,1].forEach(t=>{const n=Math.max(1,ctx.active(t).filter(p=>p.uid!==E.pub.T.g).length);sc[t]=Math.round(sc[t]/n*10)/10});sc[E.pub.T.t]+=gp;[0,1].forEach(t=>E.pub.score[t]=Math.round((E.pub.score[t]+sc[t])*10)/10)}
   if(E.priv[E.pub.T.g])delete E.priv[E.pub.T.g].target;
   E.pub.rev={tg,ps,gp,picks:{...E.eng.picks}};E.pub.phase='rev'}
 function finish(E,ctx){const tbN=E.eng.tbN||0;
-  if(solo(E)){const arr=Object.entries(E.pub.ps).sort((a,b)=>b[1]-a[1]);if(tbN<10&&arr.length>1&&arr[0][1]===arr[1][1]&&arr[0][1]>0){E.eng.tbN=tbN+1;E.pub.tb=true;E.pub.n+=1;E.pub.phase='tbready';return}
+  if(solo(E)){const arr=Object.entries(E.pub.ps).sort((a,b)=>b[1]-a[1]);if(tbN<10&&arr.length>1&&arr[0][1]===arr[1][1]&&arr[0][1]>0){E.eng.tbN=tbN+1;E.pub.tb=true;E.pub.tbP=arr.filter(x=>x[1]===arr[0][1]).map(x=>x[0]);E.pub.n+=1;E.pub.phase='tbready';return}
     ctx.end({w:-1,soloWinner:arr[0]?ctx.name(arr[0][0]):null,rank:arr,tie:arr.length>1&&arr[0][1]===arr[1][1]});return}
   const s=E.pub.score;if(s[0]===s[1]&&tbN<10){E.eng.tbN=tbN+1;E.pub.tb=true;E.pub.n+=2;E.pub.phase='tbready';return}ctx.end({w:s[0]===s[1]?-1:(s[0]>s[1]?0:1)})}
 TG.register({
@@ -37,7 +37,7 @@ TG.register({
   bar(V){const P=V.pub;if(P.phase==='ready'||P.phase==='rev'||P.phase==='tbready')return [{c:'next',l:P.phase==='rev'&&P.k+1>=P.n?'🏁 النتيجة':'▶ التالي'}];if(P.phase==='pick')return [{c:'next',l:'اكشف'}];if(P.phase==='clue')return [{c:'next',l:'تخطَّ التلميح'}];return []},
   view(V){const P=V.pub,T=P.T;
     if(P.phase==='end'){const r=P.end;if(r.w===-1&&r.rank)return `${soloHead(V,r,'أفضل ملمّح بالألوان')}<div class="rank">${r.rank.map(([u,s],i,A)=>`<div><span>${rkIcon(A,i)}</span><span>${esc(V.name(u))}</span><b>${s}</b></div>`).join('')}</div></div>`;return TG_winTeams(V)}
-    if(P.phase==='tbready')return `<div class="card" style="text-align:center"><div class="hic">⚔️</div><p class="big" style="font-size:30px">تعادل!</p><p class="hint">${V.solo?'دور زيادة':'دورين زيادة'} ونكمل لين يطلع فايز</p></div>`;
+    if(P.phase==='tbready')return `<div class="card" style="text-align:center"><div class="hic">⚔️</div><p class="big" style="font-size:30px">تعادل!</p><p class="hint">${V.solo?'دور حسم'+(P.tbP?' تنحسب نقاطه بس لـ'+P.tbP.map(u=>esc(V.name(u))).join(' و'):''):'دورين زيادة'}، ونكمل لين يطلع فايز</p></div>`;
     if(P.phase==='ready')return `<div class="card" style="text-align:center"><div class="hic">${window.TG_ART?`<div class="hart">${window.TG_ART}</div>`:'🎨'}</div><p class="big" style="font-size:30px">${P.n} أدوار</p>${grid(null,null)}<p class="hint">${V.isHost?'اضغط ابدأ تحت':'ننتظر المضيف'}</p></div>`;
     const head=`<div class="card" style="text-align:center"><span class="tag">الدور ${T.no} من ${P.n}</span><p class="hint">اللي يلمّح: <b>${esc(V.name(T.g))}</b></p>${T.clue?`<p class="big" style="font-size:38px">"${esc(T.clue)}"</p>`:''}</div>`;
     if(P.phase==='clue'){if(V.me===T.g){const tg=V.priv.target;return head+`<div class="card"><p class="hint">هذا لونك السري، لمّح له بكلمة أو كلمتين (بدون اسم اللون الصريح أحسن)</p><div class="sw" style="background:${tg!=null?col(tg%C,Math.floor(tg/C)):'#ccc'}"></div><div class="sgrow"><input class="tin" data-k="lc" placeholder="تلميحك" autocomplete="off"><button class="btn p" data-lc>أرسل</button></div></div>`+grid(null,tg)}
