@@ -1,7 +1,7 @@
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {getAuth,signInAnonymously,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import {getDatabase,ref,get,set,update,remove,onValue,onDisconnect,serverTimestamp,runTransaction} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
-import {firebaseConfig} from './firebase-config.js?v=1798123833';
+import {firebaseConfig} from './firebase-config.js?v=1798124527';
 
 const AS=(new URLSearchParams(location.search).get('as')||'').replace(/\W/g,'').slice(0,8);
 const app=AS?initializeApp(firebaseConfig,'t_'+AS):initializeApp(firebaseConfig),auth=getAuth(app),db=getDatabase(app);
@@ -205,7 +205,7 @@ function openGame(id,gs){
   curGame=id;curGs=gs;curMode=isHost()?'host':'player';
   if(!tg&&isScreen()){/* الشاشة ما تشارك في الألعاب الفردية القديمة */$('#scrnote').hidden=false;$('#scrnote').querySelector('b').textContent=GAMES.find(x=>x.id===id).name;return}
   $('#scrnote').hidden=true;
-  frame.src=g.file+(tg?'?g='+id+'&':'?')+'net='+curMode+'&gs='+gs+(AS?'&as='+AS:'')+'&v=1798123833';stage.style.background=g.bg;stage.classList.add('on');hub.classList.add('off');
+  frame.src=g.file+(tg?'?g='+id+'&':'?')+'net='+curMode+'&gs='+gs+(AS?'&as='+AS:'')+'&v=1798124527';stage.style.background=g.bg;stage.classList.add('on');hub.classList.add('off');
 }
 /* تحديث تلقائي: إذا نزل تحديث جديد يتطبق بنفسه في لحظة آمنة (بين الجولات أو في الغرفة) بدون ما تطلعون */
 const JV=window.__JV||'';let upPend=null,upBusy=false;
@@ -325,7 +325,7 @@ function modeBadge(g){if(g.solo&&g.teamsOk===false)return 'فردي';return g.so
 function renderTgList(){const el=$('#tglist');if(!el)return;
   el.innerHTML=TGR().map((g,i)=>{const C=(window.TG_CARDS||{})[g.id];const art=window.TG_ARTS&&TG_ARTS[g.id];
     /* نفس تصميم بطاقات الألعاب الأربع الأصلية */
-    if(C&&art)return `<button class="gc ${C.t}" data-tg="${g.id}" style="animation-delay:${Math.min(i,8)*.06}s"><div class="tx"><h2>${esc(g.name)}</h2><p>${esc(g.desc)}</p><div class="chips">${[C.chips[0],(g.min||2)===1?'لاعب وأكثر':(g.min||2)+' لاعبين وأكثر'].map(c=>`<span>${esc(c)}</span>`).join('')}</div></div><div class="art">${art}</div></button>`;
+    if(C&&art)return `<button class="gc ${C.t}" data-tg="${g.id}" style="animation-delay:${Math.min(i,8)*.06}s">${g.duo?'<i class="duob">2 في 1</i>':''}<div class="tx"><h2>${esc(g.name)}</h2><p>${esc(g.desc)}</p>${g.duo?`<div class="duo">${g.duo.map(([i,t])=>`<span>${i} ${esc(t)}</span>`).join('<b>أو</b>')}</div>`:''}<div class="chips">${[C.chips[0],(g.min||2)===1?'لاعب وأكثر':(g.min||2)+' لاعبين وأكثر'].map(c=>`<span>${esc(c)}</span>`).join('')}</div></div><div class="art">${art}</div></button>`;
     return `<button class="tgc" data-tg="${g.id}" style="--gc:${g.col};animation-delay:${.05+i*.05}s"><span class="ic">${g.icon}</span><span class="tx"><b>${esc(g.name)}</b><small>${esc(g.desc)}</small><span class="bd"><em>${modeBadge(g)}</em><em>${esc(g.players||'')}</em></span></span></button>`}).join('');
   const last=meta&&meta.last;const ag=$('#again');const lg=last&&(TGR().find(x=>x.id===last.id)||GAMES.find(x=>x.id===last.id));
   ag.hidden=!lg||!isHost();if(lg)ag.textContent='↻ أعد آخر لعبة: '+lg.name;}
