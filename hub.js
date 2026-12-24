@@ -1,7 +1,7 @@
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {getAuth,signInAnonymously,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import {getDatabase,ref,get,set,update,remove,onValue,onDisconnect,serverTimestamp,runTransaction} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
-import {firebaseConfig} from './firebase-config.js?v=1798117773';
+import {firebaseConfig} from './firebase-config.js?v=1798123833';
 
 const AS=(new URLSearchParams(location.search).get('as')||'').replace(/\W/g,'').slice(0,8);
 const app=AS?initializeApp(firebaseConfig,'t_'+AS):initializeApp(firebaseConfig),auth=getAuth(app),db=getDatabase(app);
@@ -205,7 +205,7 @@ function openGame(id,gs){
   curGame=id;curGs=gs;curMode=isHost()?'host':'player';
   if(!tg&&isScreen()){/* الشاشة ما تشارك في الألعاب الفردية القديمة */$('#scrnote').hidden=false;$('#scrnote').querySelector('b').textContent=GAMES.find(x=>x.id===id).name;return}
   $('#scrnote').hidden=true;
-  frame.src=g.file+(tg?'?g='+id+'&':'?')+'net='+curMode+'&gs='+gs+(AS?'&as='+AS:'')+'&v=1798117773';stage.style.background=g.bg;stage.classList.add('on');hub.classList.add('off');
+  frame.src=g.file+(tg?'?g='+id+'&':'?')+'net='+curMode+'&gs='+gs+(AS?'&as='+AS:'')+'&v=1798123833';stage.style.background=g.bg;stage.classList.add('on');hub.classList.add('off');
 }
 /* تحديث تلقائي: إذا نزل تحديث جديد يتطبق بنفسه في لحظة آمنة (بين الجولات أو في الغرفة) بدون ما تطلعون */
 const JV=window.__JV||'';let upPend=null,upBusy=false;
