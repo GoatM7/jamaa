@@ -205,7 +205,7 @@ function handleAct(u,a){const E=ENG.E;if(!E)return;const host=meta().host;
     setTimeout(()=>{const vt=ENG.E.pub.vote;if(!vt||vt.id!==j.id)return;const y=Object.keys(vt.y).length,n=Object.keys(vt.n).length;judgeDone(y>=n);flush()},10200);return}
   if(a.k==='vote'){const vt=E.pub.vote,j=E.pub.judge;if(!vt||vt.id!==a.id||!j)return;if(u===j.by)return;delete vt.y[u];delete vt.n[u];(a.v?vt.y:vt.n)[u]=1;flush();return}
   G.act(E,u,a,ctx);flush()}
-function loadData(){return new Promise(ok=>{if(window['TG_DATA_'+GID]||!G.data){ok();return}const s=document.createElement('script');s.src='data/'+GID+'.js?v=1798123833';s.onload=ok;s.onerror=()=>{console.error('data');ok()};document.head.appendChild(s)})}
+function loadData(){return new Promise(ok=>{if(window['TG_DATA_'+GID]||!G.data){ok();return}const s=document.createElement('script');s.src='data/'+GID+'.js?v=1798124527';s.onload=ok;s.onerror=()=>{console.error('data');ok()};document.head.appendChild(s)})}
 
 /* ========== أدوات العرض ========== */
 const VIEW={
@@ -367,7 +367,7 @@ function openMenu(){const m=$('#menu');const P=V.pub||{};const solo=REG.soloOnly
 let howTab=null,howMode=null;
 function showHow(on){const h=$('#how');if(!on){h.hidden=true;try{sessionStorage.setItem('tg_how_'+GID,'1')}catch(e){}return}
   /* شرح لكل وضع: كل واحد لحاله / فريقين / الكل فريق واحد */
-  const ms=(REG.set||[]).find(x=>x.k==='mode');const X={solo:REG.howS,teams:REG.howT,coop:REG.howC};const LB={solo:'👤 كل واحد لحاله',teams:'👥 فريقين',coop:'🤝 الكل فريق واحد'};
+  const ms=(REG.set||[]).find(x=>x.k==='mode');const X={solo:REG.howS,teams:REG.howT,coop:REG.howC,...(REG.howM||{})};const LB={solo:'👤 كل واحد لحاله',teams:'👥 فريقين',coop:'🤝 الكل فريق واحد'};if(REG.howM&&ms)ms.opts.forEach(o=>{if(!LB[o[0]])LB[o[0]]=o[1]});
   const modes=ms?ms.opts.map(o=>o[0]).filter(k=>X[k]&&X[k].length):[];const pm=VIEW.pub&&VIEW.pub.cfg&&VIEW.pub.cfg.mode;
   let cur=howTab&&modes.includes(howTab)?howTab:(modes.includes(pm)?pm:(ms&&modes.includes(ms.d)?ms.d:modes[0]));
   const tabs=modes.length>1?`<div class="htabs">${modes.map(k=>`<button class="htab ${k===cur?'on':''}" data-howtab="${k}">${LB[k]}${k===pm?'<small>وضعكم الحين</small>':''}</button>`).join('')}</div>`:'';
