@@ -18,6 +18,9 @@ window.NET=(function(){
   N.byUid=u=>R.players().find(p=>p.uid===u)||null;
   N.byName=n=>R.players().find(p=>p.name===n)||null;
   N.now=()=>R.now();
+  /* اختيارات سريعة لعدد الجولات (تنضاف جنب العداد في إعدادات الألعاب الأصلية) */
+  N.endChips=(opts,cur,pp)=>{if(!document.getElementById('endchcss')){const st=document.createElement('style');st.id='endchcss';st.textContent='.row:has(.endch){flex-wrap:wrap}.endch{flex-basis:100%;order:5;display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.endch button{font:inherit;font-weight:700;font-size:14px;padding:6px 12px;border-radius:999px;border:2px solid #141026;background:#fff;color:#141026;cursor:pointer}.endch button.on{background:#141026;color:#fff}';document.head.appendChild(st)}
+    return '<div class="endch">'+(pp?`<button type="button" data-a="endSet" data-v="${pp}" class="${+cur===pp?'on':''}">🔁 دور لكل لاعب (${pp})</button>`:'')+opts.map(v=>`<button type="button" data-a="endSet" data-v="${v}" class="${+cur===v?'on':''}">${v}</button>`).join('')+'</div>'};
   N.toast=t=>{try{R.toast(t)}catch(e){}};
   let ridC=0;N.rid=()=>Date.now().toString(36)+'-'+(ridC++);
 
