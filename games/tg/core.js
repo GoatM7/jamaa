@@ -123,6 +123,14 @@ const ctx={
     if(fresh.length<n){/* السجل خلص: نصفّره لهذي العناصر */pool.forEach(x=>h.delete(x.id));fresh=pool}
     const out=shuffle(fresh).slice(0,n);out.forEach(x=>{h.add(x.id);used.add(x.id)});ENG.E.eng.usedIds=[...used];
     try{localStorage.setItem(key,JSON.stringify([...h].slice(-20000)))}catch(e){}return out},
+  /* تدوير الأدوار: ترتيب ثابت ينحفظ من أول اللعبة، اللي يطلع أو ينقطع يتخطاه الدور للي بعده، واللي يرجع ياخذ دوره.
+     cap: أقصى عدد أدوار لكل لاعب (0 = بدون حد، يلف) */
+  rot(key,pool,cap){const E=ENG.E;E.eng.rot=E.eng.rot||{};const r=E.eng.rot[key]||(E.eng.rot[key]={});r.o=r.o||[];r.c=r.c||{};r.i=r.i||0;
+    const on=pool.map(p=>p.uid||p);on.forEach(u=>{if(!r.o.includes(u))r.o.push(u)});const n=r.o.length;
+    for(let s=0;s<n;s++){const j=(r.i+s)%n,u=r.o[j];if(on.includes(u)&&(!cap||(r.c[u]||0)<cap)){r.i=(j+1)%n;r.c[u]=(r.c[u]||0)+1;return u}}return null},
+  rotLeft(key,pool,cap){const r=(ENG.E.eng.rot||{})[key]||{};const c=r.c||{};return pool.map(p=>p.uid||p).reduce((a,u)=>a+Math.max(0,cap-(c[u]||0)),0)},
+  /* عدد الأدوار: رقم، أو "دور لكل لاعب" (p1 / p2 / p3) */
+  rnd:v=>{const m=/^p(\d)$/.exec(String(v||''));return m?{pp:+m[1]}:{n:+v||0}},
   remain(items){const used=new Set(ENG.E.eng.usedIds||[]);return items.filter(x=>!used.has(x.id)).length},
   /* الحكم: إذا فيه منظم هو الحكم، وإلا كابتن الفريق الخصم */
   judge(req){const E=ENG.E;const org=meta().hp===false;const t=req.team;
@@ -205,7 +213,7 @@ function handleAct(u,a){const E=ENG.E;if(!E)return;const host=meta().host;
     setTimeout(()=>{const vt=ENG.E.pub.vote;if(!vt||vt.id!==j.id)return;const y=Object.keys(vt.y).length,n=Object.keys(vt.n).length;judgeDone(y>=n);flush()},10200);return}
   if(a.k==='vote'){const vt=E.pub.vote,j=E.pub.judge;if(!vt||vt.id!==a.id||!j)return;if(u===j.by)return;delete vt.y[u];delete vt.n[u];(a.v?vt.y:vt.n)[u]=1;flush();return}
   G.act(E,u,a,ctx);flush()}
-function loadData(){return new Promise(ok=>{if(window['TG_DATA_'+GID]||!G.data){ok();return}const s=document.createElement('script');s.src='data/'+GID+'.js?v=1798125754';s.onload=ok;s.onerror=()=>{console.error('data');ok()};document.head.appendChild(s)})}
+function loadData(){return new Promise(ok=>{if(window['TG_DATA_'+GID]||!G.data){ok();return}const s=document.createElement('script');s.src='data/'+GID+'.js?v=1798219949';s.onload=ok;s.onerror=()=>{console.error('data');ok()};document.head.appendChild(s)})}
 
 /* ========== أدوات العرض ========== */
 const VIEW={
@@ -389,7 +397,7 @@ function boot(){if(booted||!R)return;booted=true;
   try{if(!sessionStorage.getItem('tg_how_'+GID))showHow(true)}catch(e){showHow(true)}
   R.sub('pub',v=>{v=dec(v);const was=V.pub;V.pub=v;if(v&&v.phase==='end'&&(!was||was.phase!=='end')){SND.win();vib(200);if(was)confetti()}try{const hw=document.getElementById('how');if(hw&&!hw.hidden&&howTab==null&&v&&v.cfg&&v.cfg.mode&&v.cfg.mode!==howMode){howMode=v.cfg.mode;showHow(true)}}catch(e){}rerender()});
   const sp=(force)=>{const t=VIEW.myT;if(sp.t===t&&!force)return;if(sp.u1)sp.u1();if(sp.u2)sp.u2();if(sp.t!==t)sp.n=0;sp.t=t;const retry=()=>{if(sp.t===t&&(sp.n=(sp.n||0)+1)<=5)setTimeout(()=>{if(sp.t===t)sp(true)},1200*sp.n)};if(t>=0){sp.u1=R.sub('team/'+t,v=>{V.team=dec(v);rerender()},retry);sp.u2=R.sub('sug/'+t,v=>{V.sug=v||{};rerender()},retry)}else{V.team=null;V.sug=null}};
-  sp();R.onMembers(()=>{sp();rerender()});
+  sp();R.onMembers(()=>{sp();rerender();/* لاعب طلع أو انقطع: بعد 8 ثواني (عشان قفلة الشاشة السريعة) نشوف هل دوره لازم ينتقل */if(IS_ENGINE()&&G.onDrop)setTimeout(()=>{const E=ENG.E;if(!E||!E.pub||E.pub.phase==='end')return;try{if(G.onDrop(E,ctx))flush()}catch(e){console.error(e)}},8000)});
   R.sub('priv/'+ME,v=>{V.priv=dec(v);rerender()});
   R.onMeta(()=>{if(IS_ENGINE()&&!ENG.started)startEngine();else if(IS_ENGINE()&&ENG.E)applySwaps();rerender()});
   if(IS_ENGINE())startEngine();

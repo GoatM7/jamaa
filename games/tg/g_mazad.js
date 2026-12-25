@@ -4,8 +4,9 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const Dt=()=>window.TG_DATA_mazad||{q:[]};
 const mate=E=>E.pub.cfg.mode==='mate';
 /* ترتيب عشوائي ثابت لكل فريق، وكل جولة يتغير المزايد واللي يعدّد عنه (أ يزاود عن ب، ب عن ج، ج عن أ…) */
-function order(E,ctx,t){E.eng.ord=E.eng.ord||{0:[],1:[]};const on=ctx.active(t).map(p=>p.uid);let o=E.eng.ord[t].filter(u=>on.includes(u));on.forEach(u=>{if(!o.includes(u))o.splice(Math.floor(Math.random()*(o.length+1)),0,u)});E.eng.ord[t]=o;return o}
-function pair(E,ctx,t){const o=order(E,ctx,t);if(!o.length)return [null,null];E.eng.ix=E.eng.ix||{0:0,1:0};const i=E.eng.ix[t]%o.length;E.eng.ix[t]++;const b=o[i];return [b,o.length>1?o[(i+1)%o.length]:b]}
+/* ترتيب ثابت لكل فريق (عشوائي من البداية): اللي يزاود ياخذ دوره بالترتيب، واللي طلع يتخطاه الدور، و"خويه" هو اللي بعده بالترتيب من المتصلين */
+function pair(E,ctx,t){const act=ctx.active(t);if(!act.length)return [null,null];E.eng.rot=E.eng.rot||{};if(!E.eng.rot['m'+t])E.eng.rot['m'+t]={o:ctx.shuffle(act.map(p=>p.uid)),i:0,c:{}};
+  const b=ctx.rot('m'+t,act,0);const r=E.eng.rot['m'+t],on=act.map(p=>p.uid);const j=r.o.indexOf(b);let m=b;for(let s=1;s<r.o.length;s++){const u=r.o[(j+s)%r.o.length];if(on.includes(u)&&u!==b){m=u;break}}return [b,m]}
 function start(E,ctx){E.pub.k++;if(E.pub.k>=E.pub.n)return finish(E,ctx);
   const c=ctx.pick(Dt().q,1)[0];if(!c)return finish(E,ctx);E.eng.cat=c.q;
   const t0=E.pub.k%2===0?E.eng.first:1-E.eng.first;
@@ -24,7 +25,7 @@ function goPerf(E,ctx){E.pub.cat=E.eng.cat;Object.keys(E.priv).forEach(u=>{if(E.
 function end(E,ctx,ok){ctx.clearTimer();const R=E.pub.R;const t=R.bid.t;E.pub.score[ok?t:1-t]++;R.ok=ok;E.pub.phase='rev'}
 function finish(E,ctx){const s=E.pub.score;if(s[0]===s[1]&&(E.eng.tbN||0)<10&&E.pub.n){E.eng.tbN=(E.eng.tbN||0)+1;E.pub.tb=true;E.pub.n+=2;E.pub.phase='tbready';return}ctx.end({w:s[0]===s[1]?-1:(s[0]>s[1]?0:1)})}
 TG.register({data:true,
-  init(E,cfg){E.pub.n=(+cfg.rounds||3)*2;E.pub.k=-1;E.eng.first=Math.random()<.5?0:1;E.pub.phase='ready'},
+  init(E,cfg,ctx){const RR=ctx.rnd(cfg.rounds||'p1');E.pub.n=(RR.pp?Math.max(1,Math.max(ctx.active(0).length,ctx.active(1).length))*RR.pp:(RR.n||3))*2;E.pub.k=-1;E.eng.first=Math.random()<.5?0:1;E.pub.phase='ready'},
   ctl(E,c,a,ctx){const P=E.pub;if(c==='next'){if(['ready','rev','tbready'].includes(P.phase))start(E,ctx);else if(P.phase==='bid')settle(E,ctx);else if(P.phase==='go')goCd(E,ctx);else if(P.phase==='cd'){ctx.clearTimer();goPerf(E,ctx)}else if(P.phase==='perf')end(E,ctx,P.R.count>=P.R.bid.n)}
     if(c==='cnt'&&P.phase==='perf'){P.R.count=Math.max(0,P.R.count+(+a.d||0));if(P.R.count>=P.R.bid.n)end(E,ctx,true)}},
   act(E,u,a,ctx){const P=E.pub,R=P.R;if(!R)return;
@@ -33,6 +34,9 @@ TG.register({data:true,
       else if(a.k==='pass'&&R.bid){settle(E,ctx)}}
     else if(P.phase==='go'&&a.k==='start'&&u===R.perf){goCd(E,ctx)}
     else if(P.phase==='perf'&&a.k==='cnt'&&(u===R.counter||(u===R.bd[1-R.bid.t]))){R.count=Math.max(0,R.count+(+a.d>0?1:-1));if(R.count>=R.bid.n)end(E,ctx,true)}},
+  /* اللي بيعدّد طلع قبل ما يبدأ: يعدّد بداله واحد متصل من فريقه */
+  onDrop(E,ctx){const P=E.pub,R=P.R;if(!R||P.phase!=='go'||!R.bid)return false;const t=R.bid.t;const on=ctx.active(t).map(p=>p.uid);if(on.includes(R.perf)||!on.length)return false;
+    ctx.log(ctx.name(R.perf)+' طلع، يعدّد بداله واحد من فريقه');R.perf=on.includes(R.bd[t])&&mate(E)?(on.find(u=>u!==R.bd[t])||R.bd[t]):(on.includes(R.bd[t])?R.bd[t]:on[0]);R.knows=R.perf===R.bd[t];return true},
   timeout(E,k,ctx){if(k==='cd'&&E.pub.phase==='cd'){goPerf(E,ctx);return}if(k==='bid'&&E.pub.phase==='bid'){const R=E.pub.R;if(!R.bid)R.bid={n:1,t:R.turn};settle(E,ctx)}else if(k==='perf'&&E.pub.phase==='perf')end(E,ctx,E.pub.R.count>=E.pub.R.bid.n)},
   bar(V){const P=V.pub;if(['ready','rev','tbready'].includes(P.phase))return [{c:'next',l:'▶ الجولة التالية'}];if(P.phase==='bid')return [{c:'next',l:'ثبّت المزايدة'}];if(P.phase==='go')return [{c:'next',l:'▶ ابدأ عنه'}];if(P.phase==='perf')return [{c:'cnt',l:'+1',x:{d:1}},{c:'cnt',l:'−1',x:{d:-1}},{c:'next',l:'إنهاء'}];return []},
   view(V){const P=V.pub,R=P.R,T=V.teams;

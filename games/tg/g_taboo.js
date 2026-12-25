@@ -33,8 +33,9 @@ function advance(E,ctx){const T=E.pub.turn,lim=+E.pub.cfg.loss||3;
 function startTurn(E,ctx){
   const seq=E.eng.seq,k=E.pub.k;const t=seq[k];
   const mem=ctx.active(t);if(!mem.length){E.pub.k++;return nextTurn(E,ctx)}
-  const idx=(E.eng.exIdx[t]||0)%mem.length;E.eng.exIdx[t]=(E.eng.exIdx[t]||0)+1;
-  E.pub.turn={t,exp:mem[idx].uid,no:Math.floor(k/2)+1,correct:0,burned:0,skippedN:0,limitHit:false,cycling:false,words:[]};
+  /* الشارح بترتيب ثابت داخل الفريق: اللي يطلع يتخطاه الدور */
+  const ex=ctx.rot(t,mem,0)||mem[0].uid;
+  E.pub.turn={t,exp:ex,no:Math.floor(k/2)+1,correct:0,burned:0,skippedN:0,limitHit:false,cycling:false,words:[]};
   E.eng.skipped=[];E.eng.cur=null;E.pub.phase='ready';E.pub.ev=null;E.pub.burnObj=null;E.team={0:{},1:{}};
   Object.keys(E.priv).forEach(u=>{if(E.priv[u])delete E.priv[u].card})}
 function endTurn(E,ctx,why){const T=E.pub.turn;ctx.clearTimer();
@@ -50,12 +51,12 @@ function nextTurn(E,ctx){
   startTurn(E,ctx)}
 TG.register({
   data:true,
-  init(E,cfg,ctx){const r=+cfg.rounds||3;E.eng.seq=[];for(let i=0;i<r;i++)E.eng.seq.push(0,1);E.eng.exIdx={0:0,1:0};E.pub.k=0;E.pub.total=r;
+  init(E,cfg,ctx){const RR=ctx.rnd(cfg.rounds||'p1');const r=RR.pp?Math.max(1,Math.max(ctx.active(0).length,ctx.active(1).length))*RR.pp:(RR.n||3);E.eng.seq=[];for(let i=0;i<r;i++)E.eng.seq.push(0,1);E.eng.exIdx={0:0,1:0};E.pub.k=0;E.pub.total=r;
     if(Math.random()<.5)E.eng.seq=E.eng.seq.map(t=>1-t);startTurn(E,ctx)},
   ctl(E,c,a,ctx){
     if(c==='go'&&E.pub.phase==='ready'){E.pub.phase='play';ctx.setTimer(+E.pub.cfg.time||60,'turn');advance(E,ctx)}
     else if(c==='next'&&E.pub.phase==='turnEnd'){E.pub.k++;nextTurn(E,ctx)}
-    else if(c==='skipExp'&&E.pub.phase==='ready'){const T=E.pub.turn;const mem=ctx.active(T.t);if(mem.length>1){const i=mem.findIndex(p=>p.uid===T.exp);T.exp=mem[(i+1)%mem.length].uid}}
+    else if(c==='skipExp'&&E.pub.phase==='ready'){const T=E.pub.turn;const mem=ctx.active(T.t);if(mem.length>1){T.exp=ctx.rot(T.t,mem.filter(p=>p.uid!==T.exp),0)||T.exp}}
   },
   act(E,u,a,ctx){const T=E.pub.turn;if(!T)return;
     if(a.k==='go'&&E.pub.phase==='ready'&&u===T.exp){this.ctl(E,'go',a,ctx);return}
@@ -81,6 +82,10 @@ TG.register({
   judged(E,id,ok,ctx){/* ok = قبلوا الاعتراض: نلغي الحرق */
     if(!ok)return;const T=E.pub.turn;const i=T.words.map(x=>x.s).lastIndexOf('x');if(i<0)return;
     T.words[i].s='k';T.burned--;E.pub.score[1-T.t]--;T.correct++;E.pub.score[T.t]++;ctx.log('الاعتراض مقبول: الحرق انلغى والكلمة انحسبت صح')},
+  /* الشارح طلع: قبل البداية يتغير للي بعده في فريقه، وأثناء الشرح ينتهي دوره */
+  onDrop(E,ctx){const T=E.pub.turn;if(!T||ctx.players().some(p=>p.uid===T.exp&&p.on))return false;
+    if(E.pub.phase==='ready'){const mem=ctx.active(T.t);if(!mem.length)return false;ctx.log(ctx.name(T.exp)+' طلع، الشرح للي بعده');T.exp=ctx.rot(T.t,mem,0)||mem[0].uid;return true}
+    if(E.pub.phase==='play'){endTurn(E,ctx,'الشارح طلع من الغرفة');return true}return false},
   timeout(E,k,ctx){if(k==='turn'&&E.pub.phase==='play')endTurn(E,ctx,'خلص الوقت')},
   bar(V){const P=V.pub;if(P.phase==='ready')return [{c:'go',l:'▶ ابدأ الدور'},{c:'skipExp',l:'غيّر الشارح',cls:''}];if(P.phase==='turnEnd')return [{c:'next',l:'الدور اللي بعده ◀'}];return []},
   view(V){const P=V.pub,esc=V.esc,T=P.turn;if(P.phase==='end')return TG_winTeams(V);if(!T)return V.wait('لحظات…');

@@ -24,7 +24,7 @@ window.TGROUND=function(D){
     afterCd(E,ctx)}
   function afterCd(E,ctx){E.pub.q.cdDone=1;
     if(D.mem){E.pub.phase='mem';E.pub.q.memEnd=ctx.now()+D.mem(E)*1000;ctx.setTimer(D.mem(E),'mem');return}
-    if(D.subject){E.pub.phase='subj';E.pub.subj=D.subject(E,ctx);ctx.setTimer(+E.pub.cfg.time?Math.max(20,+E.pub.cfg.time):0,'subj');return}
+    if(D.subject){const su=D.subject(E,ctx);if(su==null){if(E.pub.tb)return finish(E,ctx,true);E.pub.n=E.pub.i;return finish(E,ctx)}E.pub.phase='subj';E.pub.subj=su;ctx.setTimer(+E.pub.cfg.time?Math.max(20,+E.pub.cfg.time):0,'subj');return}
     openQ(E,ctx)}
   function openQ(E,ctx){E.pub.phase='q';E.pub.q.start=ctx.now();if(D.onOpen)D.onOpen(E,ctx);const t=D.qtime?D.qtime(E):(+E.pub.cfg.time||0);if(t)ctx.setTimer(t,'q');else ctx.clearTimer()}
   function allIn(E,ctx){if(D.isDone)return D.isDone(E,ctx,who(E,ctx));const w=who(E,ctx);return w.length&&w.every(k=>E.eng.subs[k]!=null)}
@@ -88,7 +88,11 @@ window.TGROUND=function(D){
     else{const s=E.pub.score;if(s[0]===s[1]&&canTb){E.eng.tbN=tbN+1;E.pub.tbN=tbN+1;E.pub.phase='tbready';return}E.pub.stats=mkStats(E,ctx);ctx.end({w:s[0]===s[1]?-1:(s[0]>s[1]?0:1)})}}
   const G={
     data:true,
-    init(E,cfg,ctx){const n=+cfg.rounds||10;const list=ctx.pick(D.pool(ctx,E),n);E.eng.list=list;E.pub.n=list.length;E.pub.i=-1;E.pub.ps={};E.pub.phase='ready';if(String(cfg.gold)!=='0'&&list.length>=5)E.eng.gold=1+Math.floor(Math.random()*(list.length-1));
+    /* لاعب طلع: صاحب الدور ينتقل للي بعده، ولو الباقين كلهم جاوبوا نكشف */
+    onDrop(E,ctx){const P=E.pub;
+      if(P.phase==='subj'&&D.subject&&P.subj&&!ctx.players().some(p=>p.uid===P.subj&&p.on)){ctx.log(ctx.name(P.subj)+' طلع، الدور للي بعده');const su=D.subject(E,ctx);if(su==null){if(!P.tb)P.n=P.i;finish(E,ctx,!!P.tb);return true}P.subj=su;return true}
+      if(P.phase==='q'&&allIn(E,ctx)){reveal(E,ctx);return true}return false},
+    init(E,cfg,ctx){const RR=ctx.rnd(cfg.rounds||10);let n=RR.n||10;if(RR.pp&&D.subject){const so=solo(E);const on=ctx.players().filter(p=>p.on&&(so||p.t>=0));n=(so?on.length:2*Math.max(ctx.active(0).length,ctx.active(1).length))*RR.pp;E.eng.pp=so?RR.pp:0}const list=ctx.pick(D.pool(ctx,E),n);E.eng.list=list;E.pub.n=list.length;E.pub.i=-1;E.pub.ps={};E.pub.phase='ready';if(String(cfg.gold)!=='0'&&list.length>=5)E.eng.gold=1+Math.floor(Math.random()*(list.length-1));
       if(!list.length)ctx.log('ما فيه محتوى يناسب اختيارك');else if(list.length<n)ctx.log(`المتاح في اختيارك ${list.length} بس`)},
     ctl(E,c,a,ctx){const P=E.pub;
       if(c==='veto'&&a&&a.u){veto(E,ctx,a.u);return}

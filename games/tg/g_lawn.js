@@ -11,9 +11,11 @@ function pickTarget(E,ctx){let d=E.eng.deck||[];if(!d.length){d=ctx.shuffle(FAM.
   const f=d.shift();E.eng.deck=d;E.eng.lastF=f;const xs=FAM[f];const x=xs[Math.floor(Math.random()*xs.length)];const y=1+Math.floor(Math.random()*(Rw-2));return y*C+x}
 const LCOL=['#e03131','#1971c2','#2f9e44','#f08c00','#9c36b5','#0c8599','#c2255c','#5c940d','#e8590c','#3b5bdb','#862e9c','#087f5b'];
 function start(E,ctx){E.pub.k++;if(E.pub.k>=E.pub.n)return finish(E,ctx);
-  const pl=ctx.players().filter(p=>p.on&&(solo(E)||p.t>=0));let g;
-  if(solo(E)){g=pl[E.pub.k%pl.length]}else{const t=E.pub.k%2===0?E.eng.first:1-E.eng.first;const a=ctx.active(t);E.eng.gi=E.eng.gi||{};const i=(E.eng.gi[t]||0)%Math.max(1,a.length);E.eng.gi[t]=i+1;g=a[i]||pl[0]}
-  if(!g){ctx.log('ما فيه لاعبين متصلين، نوقف اللعبة');return finish(E,ctx)}
+  const pl=ctx.players().filter(p=>p.on&&(solo(E)||p.t>=0));let g=null;
+  /* الدور بترتيب ثابت: اللي طلع يتخطاه الدور، وفي "دور لكل لاعب" تنلغي أدواره الباقية */
+  if(solo(E)){const pp=E.pub.tb?0:(E.eng.pp||0);const u=ctx.rot('a',pl,pp);g=pl.find(p=>p.uid===u)||null;if(g&&pp)E.pub.n=E.pub.k+1+ctx.rotLeft('a',pl,pp)}
+  else{let t=E.pub.k%2===0?E.eng.first:1-E.eng.first;let u=ctx.rot(t,ctx.active(t),0);if(!u&&ctx.active(1-t).length){t=1-t;u=ctx.rot(t,ctx.active(t),0)}g=pl.find(p=>p.uid===u)||null}
+  if(!g){if(!pl.length)ctx.log('ما فيه لاعبين متصلين، نوقف اللعبة');return finish(E,ctx)}
   const target=pickTarget(E,ctx);E.eng.target=target;
   E.pub.T={g:g.uid,t:g.t,no:E.pub.k+1,clue:null};E.priv[g.uid]={...(E.priv[g.uid]||{}),target};E.pub.picks={};E.eng.picks={};E.pub.rev=null;E.pub.phase='clue';ctx.setTimer(60,'clue')}
 function guessers(E,ctx){return ctx.players().filter(p=>p.on&&p.uid!==E.pub.T.g&&(solo(E)||p.t>=0))}
@@ -28,11 +30,15 @@ function finish(E,ctx){const tbN=E.eng.tbN||0;
     ctx.end({w:-1,soloWinner:arr[0]?ctx.name(arr[0][0]):null,rank:arr,tie:arr.length>1&&arr[0][1]===arr[1][1]});return}
   const s=E.pub.score;if(s[0]===s[1]&&tbN<10){E.eng.tbN=tbN+1;E.pub.tb=true;E.pub.n+=2;E.pub.phase='tbready';return}ctx.end({w:s[0]===s[1]?-1:(s[0]>s[1]?0:1)})}
 TG.register({
-  init(E,cfg,ctx){const pl=ctx.players().length;E.pub.n=(+cfg.rounds||2)*(solo(E)?pl:2);E.pub.k=-1;E.pub.ps={};E.eng.first=Math.random()<.5?0:1;E.pub.phase='ready'},
+  init(E,cfg,ctx){const R=ctx.rnd(cfg.rounds||'p1');E.eng.pp=R.pp||0;if(solo(E)){const pl=ctx.players().filter(p=>p.on).length;E.pub.n=R.pp?pl*R.pp:R.n}else{const per=R.pp?Math.max(ctx.active(0).length,ctx.active(1).length)*R.pp:R.n;E.pub.n=per*2}E.pub.k=-1;E.pub.ps={};E.eng.first=Math.random()<.5?0:1;E.pub.phase='ready'},
   ctl(E,c,a,ctx){const P=E.pub;if(c==='next'){if(P.phase==='ready'||P.phase==='rev'||P.phase==='tbready')start(E,ctx);else if(P.phase==='pick')reveal(E,ctx);else if(P.phase==='clue'){P.T.clue=P.T.clue||'(بدون تلميح)';P.phase='pick';ctx.setTimer(+P.cfg.time||40,'pick')}}},
   act(E,u,a,ctx){const P=E.pub;
     if(P.phase==='clue'&&a.k==='clue'&&u===P.T.g){const c=String(a.v||'').trim().split(/\s+/).slice(0,2).join(' ').slice(0,24);if(!c)return;P.T.clue=c;P.phase='pick';ctx.setTimer(+P.cfg.time||40,'pick')}
     else if(P.phase==='pick'&&a.k==='pick'&&u!==P.T.g&&E.eng.picks[u]==null&&guessers(E,ctx).some(p=>p.uid===u)){const c=+a.c;if(!(c>=0&&c<C*Rw))return;E.eng.picks[u]=c;P.picks[u]=1;if(guessers(E,ctx).every(p=>E.eng.picks[p.uid]!=null))reveal(E,ctx)}},
+  /* اللي عليه الدور طلع: الدور ينتقل مباشرة للي بعده بدون ما تنحسب جولة */
+  onDrop(E,ctx){const P=E.pub;const on=u=>ctx.players().some(p=>p.uid===u&&p.on);
+    if(P.phase==='clue'&&P.T&&!on(P.T.g)){ctx.log(ctx.name(P.T.g)+' طلع، الدور للي بعده');if(E.priv[P.T.g])delete E.priv[P.T.g].target;P.k--;start(E,ctx);return true}
+    if(P.phase==='pick'){const g=guessers(E,ctx);if(g.length&&g.every(p=>E.eng.picks[p.uid]!=null)){reveal(E,ctx);return true}}return false},
   timeout(E,k,ctx){if(k==='clue'&&E.pub.phase==='clue'){E.pub.T.clue='(انتهى وقت التلميح)';E.pub.phase='pick';ctx.setTimer(+E.pub.cfg.time||40,'pick')}else if(k==='pick'&&E.pub.phase==='pick')reveal(E,ctx)},
   bar(V){const P=V.pub;if(P.phase==='ready'||P.phase==='rev'||P.phase==='tbready')return [{c:'next',l:P.phase==='rev'&&P.k+1>=P.n?'🏁 النتيجة':'▶ التالي'}];if(P.phase==='pick')return [{c:'next',l:'اكشف'}];if(P.phase==='clue')return [{c:'next',l:'تخطَّ التلميح'}];return []},
   view(V){const P=V.pub,T=P.T;
