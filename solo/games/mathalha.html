@@ -1,6 +1,13 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<script>(function(){var H='3197599217',K='jm_lock';function h(s){var x=2166136261;for(var i=0;i<s.length;i++){x^=s.charCodeAt(i);x=Math.imul(x,16777619)>>>0}return String(x)}
+try{if(localStorage.getItem(K)===H)return}catch(e){}
+function show(){var d=document.createElement('div');d.id='jmlock';d.setAttribute('dir','rtl');d.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#fff7e6;display:grid;place-items:center;font-family:"Readex Pro",system-ui,sans-serif;color:#141026;padding:24px';
+d.innerHTML='<div style="max-width:340px;width:100%;text-align:center"><div style="font-size:56px">🔒</div><h1 style="margin:6px 0;font-size:30px">جمعة</h1><p style="margin:0 0 16px;opacity:.8">اكتب الرمز عشان تفتح نسخة الجوال الواحد</p><input id="jmlk" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" style="width:100%;box-sizing:border-box;font:700 28px system-ui;text-align:center;letter-spacing:8px;padding:12px;border:3px solid #141026;border-radius:14px"><button id="jmlb" style="margin-top:12px;width:100%;font:800 20px system-ui;padding:12px;border:3px solid #141026;border-radius:14px;background:#ffd43b;color:#141026">افتح</button><p id="jmle" style="color:#c92a2a;font-weight:700;min-height:22px;margin:10px 0 0"></p></div>';
+document.body.appendChild(d);var i=d.querySelector('#jmlk');function go(){var v=(i.value||'').replace(/[٠-٩]/g,function(c){return '٠١٢٣٤٥٦٧٨٩'.indexOf(c)});if(h('jamaa-solo:'+v)===H){try{localStorage.setItem(K,H)}catch(e){}d.remove()}else{d.querySelector('#jmle').textContent='الرمز غلط';i.value='';i.focus()}}
+d.querySelector('#jmlb').onclick=go;i.onkeydown=function(e){if(e.key==='Enter')go()};setTimeout(function(){i.focus()},50)}
+if(document.body)show();else document.addEventListener('DOMContentLoaded',show)})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
