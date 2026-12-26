@@ -211,6 +211,7 @@ function handleAct(u,a){const E=ENG.E;if(!E)return;const host=meta().host;
     else if(c==='adjp'){if(E.pub.ps&&a.u in E.pub.ps){ctx.snap('تعديل نقاط');E.pub.ps[a.u]+=+a.d;ctx.log(`تعديل يدوي: ${ctx.name(a.u)} ${a.d>0?'+':''}${a.d}`)}}
     else if(c==='jok'||c==='jno'){if(E.pub.judge)judgeDone(c==='jok')}
     /* بداية اللعبة: عدّ تنازلي 3-2-1 عند الكل قبل ما تبدأ فعليًا */
+    else if(c==='setgoal'&&(a.v==='agree'||a.v==='differ')&&E.pub.cfg){E.pub.cfg.goal=a.v;ctx.log('المضيف غيّر الهدف إلى '+(a.v==='differ'?'🙅 اختلفوا':'🤝 اتفقوا'))}
     else if(c==='next'&&E.pub.phase==='ready'&&GID!=='kahoot'){if(!E.pub.go)E.pub.go={at:R.now()+(window.top.__mockFast?400:3600)}}
     else G.ctl&&G.ctl(ENG.E,c,a,ctx);
     flush();return}
@@ -223,7 +224,7 @@ function handleAct(u,a){const E=ENG.E;if(!E)return;const host=meta().host;
     setTimeout(()=>{const vt=ENG.E.pub.vote;if(!vt||vt.id!==j.id)return;const y=Object.keys(vt.y).length,n=Object.keys(vt.n).length;judgeDone(y>=n);flush()},10200);return}
   if(a.k==='vote'){const vt=E.pub.vote,j=E.pub.judge;if(!vt||vt.id!==a.id||!j)return;if(u===j.by)return;delete vt.y[u];delete vt.n[u];(a.v?vt.y:vt.n)[u]=1;flush();return}
   G.act(E,u,a,ctx);flush()}
-function loadData(){return new Promise(ok=>{if(window['TG_DATA_'+GID]||!G.data){ok();return}const s=document.createElement('script');s.src='data/'+GID+'.js?v=1798254640';s.onload=ok;s.onerror=()=>{console.error('data');ok()};document.head.appendChild(s)})}
+function loadData(){return new Promise(ok=>{if(window['TG_DATA_'+GID]||!G.data){ok();return}const s=document.createElement('script');s.src='data/'+GID+'.js?v=1798256143';s.onload=ok;s.onerror=()=>{console.error('data');ok()};document.head.appendChild(s)})}
 
 /* ========== أدوات العرض ========== */
 const VIEW={
@@ -375,13 +376,14 @@ document.addEventListener('click',e=>{
   const ad=e.target.closest('[data-adj]');if(ad){const [t,d]=ad.dataset.adj.split(',');VIEW.ctl('adj',{t:+t,d:+d});SND.tap();return}
   if(e.target.closest('[data-again]')){R.again&&R.again();return}
   if(e.target.closest('[data-lobby]')){R.backToLobby();return}
+  {const sg=e.target.closest('[data-setgoal]');if(sg){TGV.ctl('setgoal',{v:sg.dataset.setgoal});$('#menu').hidden=true;return}}
   if(e.target.closest('[data-roomqr]')){try{R.showQR()}catch(_){}return}
   if(e.target.closest('[data-roompl]')){try{R.showPlayers()}catch(_){}return}{const q=e.target.closest('[data-quit]');if(q){if(q.dataset.armed){R.backToLobby()}else{q.dataset.armed='1';q.textContent='متأكد؟ اضغط مرة ثانية للإنهاء';setTimeout(()=>{if(q.isConnected){delete q.dataset.armed;q.textContent='إنهاء اللعبة والرجوع للغرفة';}},4000)}return}}
   if(e.target.closest('[data-orgjd]')){VIEW.ctl(e.target.closest('[data-orgjd]').dataset.orgjd);return}
 });
 function openMenu(){const m=$('#menu');const P=V.pub||{};const solo=REG.soloOnly||(P.cfg&&P.cfg.mode==='solo');
   m.innerHTML=`<div class="sheet"><h3>تحكم المضيف</h3>${solo?'':`<p class="hint">تعديل النقاط يدويًا (ينحفظ في السجل)</p>${[0,1].map(t=>`<div class="adjr">${VIEW.teamChip(t,(P.score||{})[t])}<button class="ib" data-adj="${t},-1">−1</button><button class="ib" data-adj="${t},1">+1</button></div>`).join('')}`}
-  <details><summary>السجل</summary><ol class="log">${(P.log||[]).slice().reverse().map(l=>`<li>${esc(l.t)}</li>`).join('')||'<li>فاضي</li>'}</ol></details>
+  ${(REG.set||[]).some(x=>x.k==='goal'&&(x.opts||[]).some(o=>o[0]==='agree'))?`<p class="hint">الهدف (يتغير عند الكل مباشرة)</p><div class="row2">${[['agree','🤝 اتفقوا'],['differ','🙅 اختلفوا']].map(([k,l])=>`<button class="btn ${(P.cfg&&P.cfg.goal||'agree')===k?'p':'s'}" data-setgoal="${k}">${l}</button>`).join('')}</div>`:''}<details><summary>السجل</summary><ol class="log">${(P.log||[]).slice().reverse().map(l=>`<li>${esc(l.t)}</li>`).join('')||'<li>فاضي</li>'}</ol></details>
   <button class="btn s" data-roomqr>📱 باركود الغرفة لدخول لاعب جديد</button><button class="btn s" data-roompl>👥 اللاعبين (استبعاد لاعب)</button><button class="btn no" data-quit>إنهاء اللعبة والرجوع للغرفة</button><button class="btn s" data-menux>إغلاق</button></div>`;m.hidden=false}
 let howTab=null,howMode=null,needHow=false;
 /* العد التنازلي لبداية اللعبة: يقفل الشرح والقائمة عند الكل ويعرض 3-2-1 */
@@ -394,8 +396,9 @@ function showHow(on){const h=$('#how');if(!on){h.hidden=true;try{sessionStorage.
   const modes=ms?ms.opts.map(o=>o[0]).filter(k=>X[k]&&X[k].length):[];const pm=VIEW.pub&&VIEW.pub.cfg&&VIEW.pub.cfg.mode;
   let cur=howTab&&modes.includes(howTab)?howTab:(modes.includes(pm)?pm:(ms&&modes.includes(ms.d)?ms.d:modes[0]));
   const tabs=modes.length>1?`<div class="htabs">${modes.map(k=>`<button class="htab ${k===cur?'on':''}" data-howtab="${k}">${LB[k]}${k===pm?'<small>وضعكم الحين</small>':''}</button>`).join('')}</div>`:'';
-  const ex=(cur&&X[cur])||[];
-  h.innerHTML=`<div class="sheet"><div class="hic">${window.TG_ART?`<div class="hart">${window.TG_ART}</div>`:(REG.icon||'')}</div><h3>طريقة اللعب: ${esc(REG.name)}</h3>${tabs}<ol>${(REG.how||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${ex.length?`<div class="hmode"><b>${LB[cur]}</b><ol>${ex.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>`:''}<button class="btn p" data-howok>فهمنا 👍</button></div>`;h.hidden=false}
+  const gl=VIEW.pub&&VIEW.pub.cfg&&VIEW.pub.cfg.goal;const gfix=x=>gl&&/^قبل اللعبة تختارون الهدف/.test(x)?'🎯 الهدف بهاللعبة: '+(gl==='differ'?'🙅 اختلفوا (تبي ينفرد جوابك)':'🤝 اتفقوا (تبون تتطابق إجاباتكم)')+'، والمضيف يقدر يغيّره من القائمة':x;const gx=x=>!gl||!/^(🤝 اتفقوا|🙅 اختلفوا)/.test(x)||(gl==='differ'?/^🙅/.test(x):/^🤝/.test(x));
+  const ex=((cur&&X[cur])||[]).filter(gx);
+  h.innerHTML=`<div class="sheet"><div class="hic">${window.TG_ART?`<div class="hart">${window.TG_ART}</div>`:(REG.icon||'')}</div><h3>طريقة اللعب: ${esc(REG.name)}</h3>${tabs}<ol>${(REG.how||[]).filter(gx).map(gfix).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${ex.length?`<div class="hmode"><b>${LB[cur]}</b><ol>${ex.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>`:''}<button class="btn p" data-howok>فهمنا 👍</button></div>`;h.hidden=false}
 
 /* ========== التشغيل ========== */
 function confetti(){try{const C=['#ff4d6d','#ffd43b','#51cf66','#339af0','#cc5de8','#ff922b'];const box=document.createElement('div');box.className='cfx';
@@ -411,7 +414,7 @@ function boot(){if(booted||!R)return;booted=true;
   document.documentElement.classList.add('tg');
   /* صفحة الشرح تنتظر إعدادات اللعبة عشان تفتح على الوضع اللي اختاره المضيف مباشرة */
   try{needHow=!sessionStorage.getItem('tg_how_'+GID)}catch(e){needHow=true}if(needHow)setTimeout(()=>{if(needHow){needHow=false;showHow(true)}},2500);
-  R.sub('pub',v=>{v=dec(v);const was=V.pub;V.pub=v;if(needHow&&v&&v.cfg){needHow=false;if(!v.go&&['ready',undefined].includes(v.phase))showHow(true);else try{sessionStorage.setItem('tg_how_'+GID,'1')}catch(e){}}if(v&&v.go&&!(was&&was.go))goCount(v.go.at);if(v&&v.phase==='end'&&(!was||was.phase!=='end')){SND.win();vib(200);if(was)confetti()}try{const hw=document.getElementById('how');if(hw&&!hw.hidden&&howTab==null&&v&&v.cfg&&v.cfg.mode&&v.cfg.mode!==howMode){howMode=v.cfg.mode;showHow(true)}}catch(e){}rerender()});
+  R.sub('pub',v=>{v=dec(v);const was=V.pub;V.pub=v;if(needHow&&v&&v.cfg){needHow=false;if(!v.go&&['ready',undefined].includes(v.phase))showHow(true);else try{sessionStorage.setItem('tg_how_'+GID,'1')}catch(e){}}if(v&&v.go&&!(was&&was.go))goCount(v.go.at);if(was&&was.cfg&&v&&v.cfg&&v.cfg.goal&&was.cfg.goal&&v.cfg.goal!==was.cfg.goal){howTab=null;showHow(true);tgToast(v.cfg.goal==='differ'?'الهدف صار: 🙅 اختلفوا':'الهدف صار: 🤝 اتفقوا')}if(v&&v.phase==='end'&&(!was||was.phase!=='end')){SND.win();vib(200);if(was)confetti()}try{const hw=document.getElementById('how');if(hw&&!hw.hidden&&howTab==null&&v&&v.cfg&&v.cfg.mode&&v.cfg.mode!==howMode){howMode=v.cfg.mode;showHow(true)}}catch(e){}rerender()});
   const sp=(force)=>{const t=VIEW.myT;if(sp.t===t&&!force)return;if(sp.u1)sp.u1();if(sp.u2)sp.u2();if(sp.t!==t)sp.n=0;sp.t=t;const retry=()=>{if(sp.t===t&&(sp.n=(sp.n||0)+1)<=5)setTimeout(()=>{if(sp.t===t)sp(true)},1200*sp.n)};if(t>=0){sp.u1=R.sub('team/'+t,v=>{V.team=dec(v);rerender()},retry);sp.u2=R.sub('sug/'+t,v=>{V.sug=v||{};rerender()},retry)}else{V.team=null;V.sug=null}};
   sp();R.onMembers(()=>{sp();rerender();/* لاعب طلع أو انقطع: بعد 8 ثواني (عشان قفلة الشاشة السريعة) نشوف هل دوره لازم ينتقل */if(IS_ENGINE()&&G.onDrop)setTimeout(()=>{const E=ENG.E;if(!E||!E.pub||E.pub.phase==='end')return;try{if(G.onDrop(E,ctx))flush()}catch(e){console.error(e)}},8000)});
   R.sub('priv/'+ME,v=>{V.priv=dec(v);rerender()});
