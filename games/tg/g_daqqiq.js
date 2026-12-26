@@ -24,8 +24,8 @@ function questions(sc){const D=Dt();const items=sc.cells.filter(Boolean);const b
   return shuf(gens).slice(0,3).map(g=>g())}
 const sel={};
 const G=TGROUND({kind:'choice',each:true,icon:'🔎',
-  pool(ctx){const n=+ctx.cfg().rounds||8;const src=ctx.cfg().src||'mix';const ph=shuf(Dt().ph||[]);const a=[];
-    for(let i=0;i<n+3;i++){const usePh=ph.length&&(src==='photo'||(src==='mix'&&i%2===0));a.push(usePh?{id:'p:'+ph.pop().i}:{id:'d'+i+'_'+Math.random().toString(36).slice(2,7)})}return a},
+  pool(ctx){const n=+ctx.cfg().rounds||8;const src=ctx.cfg().src||'mix';/* الصور اللي ما طلعت قبل أول، ونسحب من البنك كله */const all=(Dt().ph||[]).map(p=>({id:'p:'+p.i}));if(src==='photo'&&all.length)return all;const ph=shuf(ctx.unseen(all,n+3).slice(0,Math.max(n+3,ctx.unseen(all,1).length)));const a=[];
+    for(let i=0;i<n+3;i++){const usePh=ph.length&&(src==='photo'||(src==='mix'&&i%2===0));a.push(usePh?ph.pop():{id:'d'+i+'_'+Math.random().toString(36).slice(2,7)})}return a},
   mem(E){return +E.pub.cfg.mem||10},
   prep(E,it,ctx){if(String(it.id).startsWith('p:')){const P=(Dt().ph||[]).find(x=>x.i===it.id.slice(2));if(P){const qs=shuf(P.q).slice(0,3).map(([t,o])=>{const so=shuf(o);return {t,o:so,a:so.indexOf(o[0])}});E.eng.qs=qs;return {pub:{ph:P.i,cr:P.s,qs:qs.map(q=>({t:q.t,o:q.o}))},secret:{a:qs.map(q=>q.a)}}}}
     const sc=scene(E.pub.cfg.diff||'mid');const qs=questions(sc);E.eng.qs=qs;return {pub:{sc,qs:qs.map(q=>({t:q.t,o:q.o,sw:q.sw}))},secret:{a:qs.map(q=>q.a)}}},
@@ -34,7 +34,7 @@ const G=TGROUND({kind:'choice',each:true,icon:'🔎',
   score(E,subs,ctx){const A=E.eng.sec.a;const pts={},cor={};for(const k in subs){const a=String(subs[k].v).split(',').map(Number);cor[k]=a.map((x,i)=>x===A[i]);pts[k]=cor[k].filter(Boolean).length}
     if(G.util.solo(E))return {pts,cor};
     /* فرق: جواب الفريق في كل سؤال = اختيار الأغلبية؛ الفريق اللي جاوب أسئلة أكثر صح ياخذ نقطة، والتعادل نقطة للكل */
-    const tc={0:0,1:0},tv={0:[],1:[]};[0,1].forEach(t=>{const mem=Object.keys(subs).filter(k=>ctx.teamOf(k)===t);if(!mem.length)return;for(let i=0;i<3;i++){const cnt=[0,0,0,0];mem.forEach(k=>{const a=String(subs[k].v).split(',').map(Number);cnt[a[i]]++});const m=Math.max(...cnt);const pick=cnt.indexOf(m);tv[t][i]=pick;if(pick===A[i]&&cnt.filter(x=>x===m).length===1)tc[t]++}});
+    const tc={0:0,1:0},tv={0:[],1:[]};[0,1].forEach(t=>{const mem=Object.keys(subs).filter(k=>ctx.teamOf(k)===t);if(!mem.length)return;for(let i=0;i<3;i++){const cnt=[0,0,0,0];mem.forEach(k=>{const a=String(subs[k].v).split(',').map(Number);cnt[a[i]]++});const m=Math.max(...cnt);const one=cnt.filter(x=>x===m).length===1,pick=one?cnt.indexOf(m):-1;tv[t][i]=pick;if(pick===A[i])tc[t]++}});
     const team={0:0,1:0};const any=Object.keys(subs).length;if(any){if(tc[0]>tc[1])team[0]=1;else if(tc[1]>tc[0])team[1]=1;else if(tc[0]>0){team[0]=1;team[1]=1}}
     return {pts,cor,team,tc,tv}},
   memView(V,q){return `<p class="hint" style="font-weight:800">دقّق زين! 🔎 احفظ كل شي</p>${q.ph?photo(q):board(q.sc)}`},
@@ -44,7 +44,7 @@ const G=TGROUND({kind:'choice',each:true,icon:'🔎',
   secretView(V){const s=V.eng&&V.eng.sec;const q=V.pub.q;return s&&q?q.qs.map((x,i)=>`${i+1}) ${x.o[s.a[i]]}`).join(' • '):''},
   revView(V,q,r){const A=r.ans.a;const nm=k=>V.esc(V.name(k));
     const my=r.subs&&r.subs[V.me]!=null?String(r.subs[V.me]).split(',').map(Number):null;
-    const qrows=q.qs.map((x,i)=>`<div class="dqr"><p><b>${i+1}.</b> ${V.esc(x.t)}</p>${my?(my[i]===A[i]?`<span class="mine ok2">إجابتك ✓ ${V.esc(x.o[my[i]])}</span>`:`<span class="mine no2">إجابتك ✗ ${V.esc(x.o[my[i]])}</span>`):''}<span class="ok">الصح: ${V.esc(x.o[A[i]])}</span>${!V.solo&&r.tv?[0,1].map(t=>r.tv[t][i]!=null?`<small style="color:${V.teams[t].c}">${V.teams[t].sh} ${r.tv[t][i]===A[i]?'✓':'✗'} ${V.esc(x.o[r.tv[t][i]])}</small>`:'').join(''):''}</div>`).join('');
+    const qrows=q.qs.map((x,i)=>`<div class="dqr"><p><b>${i+1}.</b> ${V.esc(x.t)}</p>${my?(my[i]===A[i]?`<span class="mine ok2">إجابتك ✓ ${V.esc(x.o[my[i]])}</span>`:`<span class="mine no2">إجابتك ✗ ${V.esc(x.o[my[i]])}</span>`):''}<span class="ok">الصح: ${V.esc(x.o[A[i]])}</span>${!V.solo&&r.tv?[0,1].map(t=>r.tv[t][i]!=null?`<small style="color:${V.teams[t].c}">${V.teams[t].sh} ${r.tv[t][i]<0?'✗ تعادل التصويت':(r.tv[t][i]===A[i]?'✓ ':'✗ ')+V.esc(x.o[r.tv[t][i]])}</small>`:'').join(''):''}</div>`).join('');
     const ppl=Object.keys(r.cor||{}).sort((a,b)=>(r.pts[b]||0)-(r.pts[a]||0)).map(k=>`<div class="rvi"><span>${nm(k)}</span><b>${r.cor[k].map(x=>x?'✓':'✗').join(' ')}</b><em class="${r.pts[k]?'':'z'}">${V.solo?'&lrm;+'+(r.pts[k]||0):r.pts[k]+'/3'}</em></div>`).join('');
     const tl=!V.solo&&r.tc?`<p class="hint" style="font-weight:800">${V.teams[0].sh} ${r.tc[0]} من 3 • ${V.teams[1].sh} ${r.tc[1]} من 3 ${r.team&&(r.team[0]||r.team[1])?'— '+(r.team[0]&&r.team[1]?'تعادل: نقطة لكل فريق':'النقطة لـ'+V.esc(V.teams[r.team[0]?0:1].n)):''}</p>`:'';
     return `<div class="card">${qrows}${tl}</div><div class="card"><div class="rv">${ppl||'<p class="hint">ما أحد جاوب</p>'}</div></div>${q.ph&&q.cr?`<p class="hint" style="font-size:12px;opacity:.7">📷 ${V.esc(q.cr[1])} • ${V.esc(q.cr[0])} • ويكيميديا كومنز</p>`:''}`}

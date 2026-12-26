@@ -10,6 +10,10 @@ const G=TGROUND({kind:'choice',each:true,teamAvg:true,icon:'🪞',
     if(E.pub.tb){const o=pl.filter(p=>!(E.pub.tbP||[]).includes(p.uid));return ctx.rot('tb',o.length?o:pl,0)}
     if(G.util.solo(E)){const pp=E.eng.pp||0;const u=ctx.rot('a',pl,pp);if(u&&pp)E.pub.n=E.pub.i+1+ctx.rotLeft('a',pl,pp);return u}
     let t=(E.eng.sT=(E.eng.sT==null?Math.round(Math.random()):1-E.eng.sT));let u=ctx.rot(t,pl.filter(p=>p.t===t),0);if(!u){t=1-t;u=ctx.rot(t,pl.filter(p=>p.t===t),0)}return u},
+  swapSubj(E,ctx,cur){const so=G.util.solo(E),pl=ctx.players().filter(p=>p.on&&(so||p.t>=0));const pp=E.eng.pp||0;
+    if(E.pub.tb)return ctx.rotSwap('tb',pl,cur,0);
+    if(so){const u=ctx.rotSwap('a',pl,cur,pp);if(u&&pp)E.pub.n=E.pub.i+1+ctx.rotLeft('a',pl,pp);return u}
+    const t=ctx.teamOf(cur);return t<0?null:ctx.rotSwap(t,pl.filter(p=>p.t===t),cur,0)},
   prep(E,it,ctx){const o=ctx.shuffle(it.o.slice());return {pub:{text:it.q,opts:o},secret:null}},
   score(E,subs,ctx){const a=E.eng.sec;const pts={};let hits=0;for(const k in subs){const ok=+subs[k].v===a;pts[k]=ok?1:0;if(ok)hits++}
     if(G.util.solo(E)&&E.pub.subj)pts[E.pub.subj]=(pts[E.pub.subj]||0)+hits;return {pts,hits}},

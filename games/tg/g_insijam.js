@@ -7,13 +7,14 @@ const G=TGROUND({teamAvg:true,kind:'text',each:true,icon:'🧠',vetoable:true,mk
   /* مفتاح كل جواب بعد الدمج: نعرف منه مين مدموج مع مين */
   mkeys(E,subs){const o={};for(const u in subs)o[u]=root(E.eng.mg,mkey(subs[u].v));return o},
   pool(ctx){return Dt().q},
-  prep(E,it){return {pub:{text:it.q},secret:null}},
+  prep(E,it){E.eng.tn2=null;return {pub:{text:it.q},secret:null}},
   clean(v){v=String(v||'').trim().slice(0,40);if(!v||!TG.AR.norm(v).replace(/ /g,''))return null;return v},
   score(E,subs,ctx){const AR=TG.AR;const solo=G.util.solo(E);const dif=E.pub.cfg.goal==='differ';const groups={};const vt=E.eng.veto||{};
     for(const u in subs){if(vt[u])continue;const key=(solo||dif?'':ctx.teamOf(u)+'|')+root(E.eng.mg,mkey(subs[u].v));(groups[key]=groups[key]||[]).push(u)}
     const pts={};for(const u in vt)if(subs[u])pts[u]=0;for(const g in groups){const m=groups[g];m.forEach(u=>pts[u]=dif?(m.length>1?0:1):(m.length>1?m.length-1:0))}
     let team=null;if(!solo&&!dif){/* اتفقوا بالفرق: 3 إذا الفريق كله تطابق، 2 إذا أكثر من النص، 1 إذا اثنين أو أكثر */team={0:0,1:0};
-      [0,1].forEach(t=>{const sent=Object.keys(subs).filter(u=>ctx.teamOf(u)===t&&!vt[u]);const n=sent.length;let mx=0,best=null;
+      const mem=E.eng.tn2||(E.eng.tn2={0:Math.max(1,ctx.active(0).length),1:Math.max(1,ctx.active(1).length)});
+      [0,1].forEach(t=>{const sent=Object.keys(subs).filter(u=>ctx.teamOf(u)===t&&!vt[u]);const n=mem[t];let mx=0,best=null;
         for(const g in groups){if(!g.startsWith(t+'|'))continue;if(groups[g].length>mx){mx=groups[g].length;best=groups[g]}}
         const p=mx<2?0:mx===n?3:mx>n/2?2:1;team[t]=p;sent.forEach(u=>pts[u]=0);if(best&&p)best.forEach(u=>pts[u]=p)})}
     const cl=Object.values(groups).filter(m=>m.length>1).sort((a,b)=>b.length-a.length).map(m=>({w:subs[m[0]].v,m}));return team?{pts,cl,team}:{pts,cl}},

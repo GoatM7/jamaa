@@ -20,7 +20,7 @@ const IMG='../img/zoom/';
 const ZMAX=7;
 function el(V){const q=V.pub.q;if(!q||!q.start)return 0;return Math.max(0,(V.now()-q.start)/1000)}
 const G=TGROUND({cd:true,showTries:true,ovrPts:(q,o)=>o.s<=(q.dur||20)/2?'نقطتين':'نقطة',kind:'text',each:true,lockWrong:true,icon:'🔍',noTb:false,
-  pool(ctx){const c=ctx.cfg();let p=Dt().q;if(c.cats&&c.cats.length)p=p.filter(x=>c.cats.includes(x.c));return p},
+  pool(ctx){const c=ctx.cfg();/* رقم الصورة هو المعرّف: بدونه جولة التعادل ما كانت تلقى صورة، والصور تتكرر */let p=Dt().q.map(x=>({...x,id:x.i}));if(c.cats&&c.cats.length)p=p.filter(x=>c.cats.includes(x.c));return p},
   prep(E,it,ctx){const fx=25+Math.random()*50,fy=25+Math.random()*50;const cat=(Dt().cats.find(c=>c.id===it.c)||{}).n||'';
     return {pub:{img:it.i,fx:+fx.toFixed(1),fy:+fy.toFixed(1),cat,dur:+E.pub.cfg.time||20},secret:{a:it.a,s:it.s,img:it.i}}},
   retry(E,v,ctx){return ctx.AR.check(v,E.eng.sec.a,{auto:1})!=='no'},

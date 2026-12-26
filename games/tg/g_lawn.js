@@ -16,6 +16,8 @@ function start(E,ctx){E.pub.k++;if(E.pub.k>=E.pub.n)return finish(E,ctx);
   if(solo(E)){const pp=E.pub.tb?0:(E.eng.pp||0);const u=ctx.rot('a',pl,pp);g=pl.find(p=>p.uid===u)||null;if(g&&pp)E.pub.n=E.pub.k+1+ctx.rotLeft('a',pl,pp)}
   else{let t=E.pub.k%2===0?E.eng.first:1-E.eng.first;let u=ctx.rot(t,ctx.active(t),0);if(!u&&ctx.active(1-t).length){t=1-t;u=ctx.rot(t,ctx.active(t),0)}g=pl.find(p=>p.uid===u)||null}
   if(!g){if(!pl.length)ctx.log('ما فيه لاعبين متصلين، نوقف اللعبة');return finish(E,ctx)}
+  give(E,ctx,g)}
+function give(E,ctx,g){Object.keys(E.priv).forEach(u=>{if(E.priv[u])delete E.priv[u].target});
   const target=pickTarget(E,ctx);E.eng.target=target;
   E.pub.T={g:g.uid,t:g.t,no:E.pub.k+1,clue:null};E.priv[g.uid]={...(E.priv[g.uid]||{}),target};E.pub.picks={};E.eng.picks={};E.pub.rev=null;E.pub.phase='clue';ctx.setTimer(60,'clue')}
 function guessers(E,ctx){return ctx.players().filter(p=>p.on&&p.uid!==E.pub.T.g&&(solo(E)||p.t>=0))}
@@ -26,12 +28,16 @@ function reveal(E,ctx){ctx.clearTimer();const tg=E.eng.target,ps={},sc={0:0,1:0}
   if(E.priv[E.pub.T.g])delete E.priv[E.pub.T.g].target;
   E.pub.rev={tg,ps,gp,picks:{...E.eng.picks}};E.pub.phase='rev'}
 function finish(E,ctx){const tbN=E.eng.tbN||0;
-  if(solo(E)){const arr=Object.entries(E.pub.ps).sort((a,b)=>b[1]-a[1]);if(tbN<10&&arr.length>1&&arr[0][1]===arr[1][1]&&arr[0][1]>0){E.eng.tbN=tbN+1;E.pub.tb=true;E.pub.tbP=null;E.pub.tbT=arr.filter(x=>x[1]===arr[0][1]).map(x=>x[0]);E.pub.n+=1;E.pub.phase='tbready';return}
+  if(solo(E)){const arr=ctx.rankAll(E.pub.ps);if(tbN<999&&arr.length>1&&arr[0][1]===arr[1][1]){E.eng.tbN=tbN+1;E.pub.tb=true;E.pub.tbP=null;E.pub.tbT=arr.filter(x=>x[1]===arr[0][1]).map(x=>x[0]);E.pub.k=E.pub.n-1;E.pub.n+=1;E.pub.phase='tbready';return}
     ctx.end({w:-1,soloWinner:arr[0]?ctx.name(arr[0][0]):null,rank:arr,tie:arr.length>1&&arr[0][1]===arr[1][1]});return}
-  const s=E.pub.score;if(s[0]===s[1]&&tbN<10){E.eng.tbN=tbN+1;E.pub.tb=true;E.pub.n+=2;E.pub.phase='tbready';return}ctx.end({w:s[0]===s[1]?-1:(s[0]>s[1]?0:1)})}
+  const s=E.pub.score;if(s[0]===s[1]&&tbN<999){E.eng.tbN=tbN+1;E.pub.tb=true;E.pub.k=E.pub.n-1;E.pub.n+=2;E.pub.phase='tbready';return}ctx.end({w:s[0]===s[1]?-1:(s[0]>s[1]?0:1)})}
 TG.register({
   init(E,cfg,ctx){const R=ctx.rnd(cfg.rounds||'p1');E.eng.pp=R.pp||0;if(solo(E)){const pl=ctx.players().filter(p=>p.on).length;E.pub.n=R.pp?pl*R.pp:R.n}else{const per=R.pp?Math.max(ctx.active(0).length,ctx.active(1).length)*R.pp:R.n;E.pub.n=per*2}E.pub.k=-1;E.pub.ps={};E.eng.first=Math.random()<.5?0:1;E.pub.phase='ready'},
-  ctl(E,c,a,ctx){const P=E.pub;if(c==='next'){if(P.phase==='ready'||P.phase==='rev'||P.phase==='tbready')start(E,ctx);else if(P.phase==='pick')reveal(E,ctx);else if(P.phase==='clue'){P.T.clue=P.T.clue||'(بدون تلميح)';P.phase='pick';ctx.setTimer(+P.cfg.time||40,'pick')}}},
+  ctl(E,c,a,ctx){const P=E.pub;
+    if(P.phase==='clue'&&(c==='newq'||c==='chp')){const pl=ctx.players().filter(p=>p.on&&(solo(E)||p.t>=0));let g=pl.find(p=>p.uid===P.T.g);
+      if(c==='chp'){const pp=solo(E)&&!P.tb?(E.eng.pp||0):0;const pool=solo(E)?pl:ctx.active(P.T.t);const u=ctx.rotSwap(solo(E)?'a':P.T.t,pool,P.T.g,pp);if(!u){ctx.log('ما فيه لاعب ثاني متصل');return}if(pp)P.n=P.k+1+ctx.rotLeft('a',pl,pp);g=pl.find(p=>p.uid===u);ctx.log('تغيّر الملمّح: '+ctx.name(u))}
+      if(!g)return;ctx.clearTimer();give(E,ctx,g);return}
+    if(c==='next'){if(P.phase==='ready'||P.phase==='rev'||P.phase==='tbready')start(E,ctx);else if(P.phase==='pick')reveal(E,ctx);else if(P.phase==='clue'){P.T.clue=P.T.clue||'(بدون تلميح)';P.phase='pick';ctx.setTimer(+P.cfg.time||40,'pick')}}},
   act(E,u,a,ctx){const P=E.pub;
     if(P.phase==='clue'&&a.k==='clue'&&u===P.T.g){const c=String(a.v||'').trim().split(/\s+/).slice(0,2).join(' ').slice(0,24);if(!c)return;P.T.clue=c;P.phase='pick';ctx.setTimer(+P.cfg.time||40,'pick')}
     else if(P.phase==='pick'&&a.k==='pick'&&u!==P.T.g&&E.eng.picks[u]==null&&guessers(E,ctx).some(p=>p.uid===u)){const c=+a.c;if(!(c>=0&&c<C*Rw))return;E.eng.picks[u]=c;P.picks[u]=1;if(guessers(E,ctx).every(p=>E.eng.picks[p.uid]!=null))reveal(E,ctx)}},
@@ -40,11 +46,11 @@ TG.register({
     if(P.phase==='clue'&&P.T&&!on(P.T.g)){ctx.log(ctx.name(P.T.g)+' طلع، الدور للي بعده');if(E.priv[P.T.g])delete E.priv[P.T.g].target;P.k--;start(E,ctx);return true}
     if(P.phase==='pick'){const g=guessers(E,ctx);if(g.length&&g.every(p=>E.eng.picks[p.uid]!=null)){reveal(E,ctx);return true}}return false},
   timeout(E,k,ctx){if(k==='clue'&&E.pub.phase==='clue'){E.pub.T.clue='(انتهى وقت التلميح)';E.pub.phase='pick';ctx.setTimer(+E.pub.cfg.time||40,'pick')}else if(k==='pick'&&E.pub.phase==='pick')reveal(E,ctx)},
-  bar(V){const P=V.pub;if(P.phase==='ready'||P.phase==='rev'||P.phase==='tbready')return [{c:'next',l:P.phase==='rev'&&P.k+1>=P.n?'🏁 النتيجة':'▶ التالي'}];if(P.phase==='pick')return [{c:'next',l:'اكشف'}];if(P.phase==='clue')return [{c:'next',l:'تخطَّ التلميح'}];return []},
+  bar(V){const P=V.pub;if(P.phase==='ready'||P.phase==='rev'||P.phase==='tbready')return [{c:'next',l:P.phase==='rev'&&P.k+1>=P.n?'🏁 النتيجة':P.phase==='ready'?'▶ ابدأ':'▶ التالي'}];if(P.phase==='pick')return [{c:'next',l:'اكشف'}];if(P.phase==='clue')return [{c:'next',l:'بدون تلميح'},{c:'newq',l:'⏭ لون ثاني',cls:''},{c:'chp',l:'🔄 تغيير لاعب',cls:''}];return []},
   view(V){const P=V.pub,T=P.T;
     if(P.phase==='end'){const r=P.end;if(r.w===-1&&r.rank)return `${soloHead(V,r,'أفضل ملمّح بالألوان')}<div class="rank">${r.rank.map(([u,s],i,A)=>`<div><span>${rkIcon(A,i)}</span><span>${esc(V.name(u))}</span><b>${s}</b></div>`).join('')}</div></div>`;return TG_winTeams(V)}
     if(P.phase==='tbready')return `<div class="card" style="text-align:center"><div class="hic">⚔️</div><p class="big" style="font-size:30px">تعادل!</p><p class="hint">${V.solo?(P.tbT?'تعادل بين '+P.tbT.map(u=>esc(V.name(u))).join(' و')+'. دور زيادة والكل يلعب':'دور زيادة والكل يلعب'):'دورين زيادة'}، ونكمل لين يطلع فايز</p></div>`;
-    if(P.phase==='ready')return `<div class="card" style="text-align:center"><div class="hic">${window.TG_ART?`<div class="hart">${window.TG_ART}</div>`:'🎨'}</div><p class="big" style="font-size:30px">${P.n} أدوار</p>${grid(null,null)}<p class="hint">${V.isHost?'اضغط ابدأ تحت':'ننتظر المضيف'}</p></div>`;
+    if(P.phase==='ready')return `<div class="card" style="text-align:center"><div class="hic">${window.TG_ART?`<div class="hart">${window.TG_ART}</div>`:'🎨'}</div><p class="big" style="font-size:30px">${P.n===1?'دور واحد':P.n===2?'دورين':P.n+(P.n<=10?' أدوار':' دور')}</p>${grid(null,null)}<p class="hint">${V.isHost?'اضغط ابدأ تحت':'ننتظر المضيف'}</p></div>`;
     const head=`<div class="card" style="text-align:center"><span class="tag">الدور ${T.no} من ${P.n}</span><p class="hint">اللي يلمّح: <b>${esc(V.name(T.g))}</b></p>${T.clue?`<p class="big" style="font-size:38px">"${esc(T.clue)}"</p>`:''}</div>`;
     if(P.phase==='clue'){if(V.me===T.g){const tg=V.priv.target;return head+`<div class="card"><p class="hint">هذا لونك السري، لمّح له بكلمة أو كلمتين (بدون اسم اللون الصريح أحسن)</p><div class="sw" style="background:${tg!=null?col(tg%C,Math.floor(tg/C)):'#ccc'}"></div><div class="sgrow"><input class="tin" data-k="lc" placeholder="تلميحك" autocomplete="off"><button class="btn p" data-lc>أرسل</button></div></div>`+grid(null,tg)}
       return head+V.wait(`${esc(V.name(T.g))} يفكر بتلميح…`,'جهز عيونك 👀')}

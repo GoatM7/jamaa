@@ -12,7 +12,8 @@ function pool(ctx){const c=ctx.cfg();let p=Dt().q;if(c.cats&&c.cats.length){cons
   if(c.diff&&c.diff!=='mix'){const m={easy:1,mid:2,hard:3}[c.diff];const f=p.filter(x=>x.d===m);if(f.length>=3)p=f}return p}
 const pts=(E,i)=>(FEUD?E.eng.it.p[i]:i+1)*(E.pub.L&&E.pub.L.x2?2:1);
 /* المطابقة: أول شي التطابق التام في كل العناصر، وبعدها القريب (أخطاء إملائية بسيطة) */
-function match(AR,v,L){let near=-1;for(let i=0;i<L.length;i++){const r=AR.check(v,L[i],{auto:1});if(r==='yes')return i;if(r==='near'&&near<0)near=i}return near}
+/* لو الكلمة قريبة من عنصرين بنفس الدرجة (مثل "مانشستر") ما نخمّن أيهم */
+function match(AR,v,L){let near=-1,nd=99,tie=0;for(let i=0;i<L.length;i++){const r=AR.check(v,L[i],{auto:1});if(r==='yes')return i;if(r==='near'){const d=AR.d||0;if(d<nd){nd=d;near=i;tie=0}else if(d===nd)tie=1}}return tie?-1:near}
 function load(E,ctx){const it=ctx.pick(pool(ctx),1)[0];if(!it)return false;E.eng.it={a:it.a,p:FEUD?it.p:it.a.map((_,i)=>i+1),src:it.src||''};
   const cat=(Dt().cats.find(c=>c.id===it.c)||{});E.pub.L={no:E.pub.k+1,q:it.q,cat:(cat.ic?cat.ic+' ':'')+(cat.n||''),n:it.a.length,f:{},log:[]};if(!E.pub.tb&&E.pub.k===E.eng.dbl)E.pub.L.x2=1;
   return true}
@@ -51,7 +52,7 @@ function toSteal(E,ctx){const L=E.pub.L;L.mode='steal';const o=1-L.ctrl;if(!ctx.
 function endBoard(E,ctx,stole){const L=E.pub.L;const w=stole?1-L.ctrl:L.ctrl;E.pub.score[w]+=L.bank;L.win=w;L.stole=stole?1:0;endList(E,ctx)}
 function endList(E,ctx){ctx.clearTimer();const L=E.pub.L;L.cur=null;E.pub.rev={all:all(E),src:E.eng.it.src};E.pub.phase='rev'}
 function finish(E,ctx,noMore){const s=E.pub.score;const tbN=E.eng.tbN||0;
-  if(s[0]===s[1]&&tbN<10&&!noMore&&E.pub.n){E.eng.tbN=tbN+1;E.pub.tb=true;E.pub.n+=1;E.pub.phase='tbready';return}
+  if(s[0]===s[1]&&tbN<999&&!noMore&&E.pub.n){E.eng.tbN=tbN+1;E.pub.tb=true;E.pub.k=E.pub.n-1;E.pub.n+=1;E.pub.phase='tbready';return}
   ctx.end({w:s[0]===s[1]?-1:(s[0]>s[1]?0:1)})}
 
 /* ===== الفردي ===== */
@@ -76,8 +77,8 @@ function solReveal(E,ctx){if(E.pub.phase!=='play')return;ctx.clearTimer();const 
     if(!(E.pub.tb&&E.pub.tbP&&!E.pub.tbP.includes(u)))E.pub.ps[u]=(E.pub.ps[u]||0)+gain[u]}
   Object.keys(E.priv).forEach(u=>{if(E.priv[u]){delete E.priv[u].mine;delete E.priv[u].msg}});
   E.pub.rev={all:all(E),src:E.eng.it.src,gain,by,wr,ov:{}};E.pub.phase='rev'}
-function solFinish(E,ctx,noMore){const arr=Object.entries(E.pub.ps).sort((a,b)=>b[1]-a[1]);const tbN=E.eng.tbN||0;
-  if(!noMore&&tbN<10&&arr.length>1&&arr[0][1]===arr[1][1]&&arr[0][1]>0){E.eng.tbN=tbN+1;E.pub.tb=true;E.pub.tbP=null;E.pub.tbT=arr.filter(x=>x[1]===arr[0][1]).map(x=>x[0]);E.pub.n+=1;E.pub.phase='tbready';return}
+function solFinish(E,ctx,noMore){const arr=ctx.rankAll(E.pub.ps);const tbN=E.eng.tbN||0;
+  if(!noMore&&tbN<999&&arr.length>1&&arr[0][1]===arr[1][1]){E.eng.tbN=tbN+1;E.pub.tb=true;E.pub.tbP=null;E.pub.tbT=arr.filter(x=>x[1]===arr[0][1]).map(x=>x[0]);E.pub.k=E.pub.n-1;E.pub.n+=1;E.pub.phase='tbready';return}
   ctx.end({w:-1,soloWinner:arr[0]&&arr[0][1]>0?ctx.name(arr[0][0]):null,rank:arr.slice(0,20),tie:arr.length>1&&arr[0][1]===arr[1][1]})}
 
 TG.register({data:true,
@@ -85,11 +86,16 @@ TG.register({data:true,
   ctl(E,c,a,ctx){const P=E.pub;
     if(c==='next'){if(['ready','rev','tbready'].includes(P.phase))return solo(E)?solStart(E,ctx):startList(E,ctx);
       if(P.phase==='play'){if(solo(E))return solReveal(E,ctx);if(P.L&&P.L.cur)return teamAns(E,ctx,P.L.cur,'')}}
+    /* المضيف يغيّر القائمة: نفس الجولة بقائمة ثانية، ونقاط هالقائمة تنلغي */
+    if(c==='newq'&&P.phase==='play'&&P.L){if(!ctx.remain(pool(ctx))){ctx.log('ما بقت قائمة بديلة');return}ctx.clearTimer();if(!solo(E)&&!FEUD)for(const k in P.L.f){const x=P.L.f[k];P.score[x.t]-=x.p}ctx.log('المضيف غيّر '+(FEUD?'اللوحة':'القائمة'));P.k--;return solo(E)?solStart(E,ctx):startList(E,ctx)}
     /* تصحيح المضيف: إجابة انحسبت غلط، يختار لها العنصر الصح */
     if(c==='tovr'&&!solo(E)&&a&&P.L){const L=P.L,e=(L.log||[])[+a.j],i=+a.i;if(!e||e.ok||e.ovr||!(i>=0&&i<L.n)||L.f[K(i)])return;ctx.snap('تصحيح المضيف');
       e.ovr=1;e.ok=1;e.i=i;L.f[K(i)]={t:e.t,u:e.u,a:E.eng.it.a[i][0],p:pts(E,i)};const p=pts(E,i);
-      if(P.phase==='play'&&!(FEUD&&L.mode==='steal')){if(!e.to){L.err['t'+e.t]=Math.max(0,L.err['t'+e.t]-1);if(L.err['t'+e.t]<ERR(E))L.out['t'+e.t]=0}if(FEUD)L.bank+=p;else P.score[e.t]+=p;if(Object.keys(L.f).length>=L.n){if(FEUD)return endBoard(E,ctx,false);return endList(E,ctx)}}
-      else{P.score[e.t]+=p}
+      if(FEUD&&P.phase==='rev'){/* بعد الكشف: لو كانت إجابة السرقة تنتقل اللوحة كلها للسارق، وإلا تنضاف للي أخذ اللوحة */
+        if(e.t!==L.ctrl&&!L.stole){P.score[L.win]-=L.bank;L.bank+=p;L.win=e.t;L.stole=1;P.score[e.t]+=L.bank}else{L.bank+=p;P.score[L.win]+=p}}
+      else if(P.phase==='play'){if(!e.to){L.err['t'+e.t]=Math.max(0,L.err['t'+e.t]-1);if(L.err['t'+e.t]<ERR(E))L.out['t'+e.t]=0}if(FEUD)L.bank+=p;else P.score[e.t]+=p;if(Object.keys(L.f).length>=L.n){if(FEUD)return endBoard(E,ctx,false);return endList(E,ctx)}
+        /* رجع له خطأ باقي: يكمل لوحته بدل السرقة */if(FEUD&&L.mode==='steal'&&e.t===L.ctrl&&!L.out['t'+e.t]){L.mode='play';turnTo(E,ctx,e.t)}}
+      else P.score[e.t]+=p;
       if(P.rev)P.rev.all=all(E);ctx.log('المضيف حسب "'+e.v+'" = '+E.eng.it.a[i][0]);return}
     if(c==='sovr'&&solo(E)&&P.phase==='rev'&&a&&P.rev){const u=String(a.u),i=+a.i,s=E.eng.ps[u];if(!s||!(i>=0&&i<P.rev.all.length)||s.f.includes(i))return;ctx.snap('تصحيح المضيف');
       s.f.push(i);const p=pts(E,i);P.rev.gain[u]=(P.rev.gain[u]||0)+p;(P.rev.by[K(i)]=P.rev.by[K(i)]||[]).push(u);P.rev.ov[u+'_'+i]=1;
@@ -103,12 +109,14 @@ TG.register({data:true,
     if(solo(E)){const pl=solPlayers(E,ctx);if(pl.length&&pl.every(p=>!E.eng.ps[p.uid]||E.eng.ps[p.uid].d)){solReveal(E,ctx);return true}return false}
     const L=P.L;if(!L||!L.cur||ctx.players().some(p=>p.uid===L.cur&&p.on))return false;ctx.log(ctx.name(L.cur)+' طلع، الدور للي بعده');turnTo(E,ctx,L.turn);return true},
   bar(V){const P=V.pub;if(['ready','rev','tbready'].includes(P.phase))return [{c:'next',l:P.phase==='rev'&&P.k+1>=P.n?'🏁 النتيجة':(P.phase==='ready'?'▶ ابدأ':(FEUD?'▶ اللوحة التالية':'▶ القائمة التالية'))}];
-    if(P.phase==='play')return V.solo?[{c:'next',l:'اكشف الحين'}]:[{c:'next',l:'⏭ حسبها خطأ وكمّل'}];return []},
+    if(P.phase==='play')return [V.solo?{c:'next',l:'اكشف الحين'}:{c:'next',l:'✗ حسبها خطأ'},{c:'newq',l:FEUD?'⏭ لوحة ثانية':'⏭ قائمة ثانية',cls:''}];return []},
   view(V){return view(V)}
 });
 
 /* ===== العرض ===== */
+const cntT=n=>{const w=FEUD?['لوحة وحدة','لوحتين','لوحات','لوحة']:['قائمة وحدة','قائمتين','قوائم','قائمة'];return n===1?w[0]:n===2?w[1]:n+' '+(n<=10?w[2]:w[3])};
 const pmark=p=>`<em class="lp">${p}</em>`;
+const orgAll=V=>V.role==='org'&&V.eng&&V.eng.it?V.secret(V.eng.it.a.map((a,i)=>`${i+1}. ${esc(a[0])}`).join('<br>'),'كل الإجابات، مرئية لك فقط'):'';
 function slots(V,L,rev,mineF){const n=L.n,f=L.f||{};let h='';
   for(let i=0;i<n;i++){const x=f[K(i)];const R=rev&&rev.all?rev.all[i]:null;const mine=mineF&&mineF.find(m=>m[0]===i);
     const tc=x&&x.t>=0&&!V.solo?V.teams[x.t].c:null;const txt=x?x.a:mine?mine[1]:R?R.a:'';const p=FEUD?(x?x.p:mine?mine[2]:R?R.p:''):(i+1)*(L.x2?2:1);
@@ -119,7 +127,7 @@ function errs(V,L,t){const e=L.err?L.err['t'+t]:0,m=Math.max(1,+V.pub.cfg.errs||
 function head(V,L){return `<div class="card lhead"><span class="tag">${V.pub.tb?'⚔️ قائمة حسم':`${FEUD?'اللوحة':'القائمة'} ${L.no} من ${V.pub.n}`}${L.cat?' • '+esc(L.cat):''}</span>${L.x2?'<p class="lx2">⭐ دبل: النقاط ×2</p>':''}<p class="lq">${esc(L.q)}</p>${FEUD?'':'<p class="hint">رقم 1 الأسهل بنقطة… ورقم 10 الأصعب بعشر نقاط</p>'}</div>`}
 function view(V){const P=V.pub,L=P.L;
   if(P.phase==='end'){const r=P.end;if(r.w===-1&&r.rank)return `${soloHead(V,r,FEUD?'بطل اللوحات':'بطل القوائم')}<div class="rank">${r.rank.map(([u,s],i,A)=>`<div><span>${rkIcon(A,i)}</span><span>${esc(V.name(u))}</span><b>${s}</b></div>`).join('')}</div></div>`;return TG_winTeams(V)}
-  if(P.phase==='ready'||P.phase==='tbready'){const tb=P.phase==='tbready';return `<div class="card" style="text-align:center"><div class="hic">${tb?'⚔️':(window.TG_ART?`<div class="hart">${window.TG_ART}</div>`:O.icon)}</div><p class="big" style="font-size:30px">${tb?'تعادل!':`${P.n} ${FEUD?'لوحات':'قوائم'}`}</p><p class="hint">${tb?(V.solo&&P.tbT?'تعادل بين '+P.tbT.map(u=>esc(V.name(u))).join(' و')+'. جولة زيادة والكل يلعب، ونكمل لين يتقدم واحد':'جولة حسم، ونكمل لين يطلع فايز'):(V.isHost?'اضغط ابدأ تحت':'ننتظر المضيف')}</p></div>`}
+  if(P.phase==='ready'||P.phase==='tbready'){const tb=P.phase==='tbready';return `<div class="card" style="text-align:center"><div class="hic">${tb?'⚔️':(window.TG_ART?`<div class="hart">${window.TG_ART}</div>`:O.icon)}</div><p class="big" style="font-size:30px">${tb?'تعادل!':cntT(P.n)}</p><p class="hint">${tb?(V.solo&&P.tbT?'تعادل بين '+P.tbT.map(u=>esc(V.name(u))).join(' و')+(FEUD?'. لوحة زيادة':'. قائمة زيادة')+' والكل يلعب، ونكمل لين يتقدم واحد':'جولة حسم، ونكمل لين يطلع فايز'):(V.isHost?'اضغط ابدأ تحت':'ننتظر المضيف')}</p></div>`}
   if(!L)return '';
   if(V.solo)return soloView(V,P,L);
   let h=head(V,L);
@@ -130,12 +138,13 @@ function view(V){const P=V.pub,L=P.L;
     const who=`<div class="lwho" style="--tc:${T.c}">${FEUD&&L.mode==='steal'?'🦹 فرصة سرقة واحدة: ':''}الدور على <b>${esc(V.name(L.cur))}</b> <small>${T.sh} ${esc(T.n)}</small></div>`;
     const msg=V.priv.msg&&V.now()-V.priv.msg.n<5000?`<p class="lmsg">${esc(V.priv.msg.t)}</p>`:'';
     h+=who+(me?`<div class="sgrow"><input class="tin" data-k="la" placeholder="اكتب إجابتك" autocomplete="off" enterkeyhint="send"><button class="btn p" data-la>جاوب</button></div>${msg}<p class="hint">${FEUD&&L.mode==='steal'?'إجابة وحدة: لو صحت تاخذون كل نقاط اللوحة':'تقدر تتشاور مع فريقك بصوت'}</p>`:`<p class="hint">${V.myT===L.turn?'ساعده بصوت 🗣️':'انتظروا… واستعدوا لدوركم'}</p>`)}
+  if(P.phase==='play')h+=orgAll(V);
   h+=slots(V,L,P.phase==='rev'?P.rev:null);
   const lg=(L.log||[]);
-  if(lg.length)h+=`<div class="card llog"><p class="hint">الإجابات</p>${lg.map((e,j)=>`<div class="lg ${e.ok?'ok':'no'}"><span>${esc(V.name(e.u))}</span><b>${esc(e.v)}</b><em>${e.ok?(e.ovr?'✓ بتصحيح المضيف':'✓'):'✗'}</em>${V.isHost&&!e.ok&&!e.to?`<button class="lfix" data-lfix="${j}">✓ صح؟</button>`:''}</div>${V.isHost&&window._lfix===j&&!e.ok?fixPick(V,L,`data-tovr="${j}"`):''}`).join('')}</div>`;
+  if(lg.length)h+=`<div class="card llog"><p class="hint">الإجابات</p>${lg.map((e,j)=>`<div class="lg ${e.ok?'ok':'no'}"><span>${esc(V.name(e.u))}</span><b>${esc(e.v)}</b><em>${e.ok?(e.ovr?'✓ بتصحيح المضيف':'✓'):'✗'}</em>${V.isHost&&!e.ok&&!e.to&&(P.phase==='rev'||V.role==='org')?`<button class="lfix" data-lfix="${j}">✓ صح؟</button>`:''}</div>${V.isHost&&window._lfix===j&&!e.ok?fixPick(V,L,`data-tovr="${j}"`):''}`).join('')}</div>`;
   if(P.phase==='rev'&&P.rev&&P.rev.src)h+=`<p class="zcred">المصدر: ${esc(P.rev.src)}</p>`;
   return h}
-function fixPick(V,L,attr,have){const n=L.n;let b='';for(let i=0;i<n;i++){if(L.f&&L.f[K(i)])continue;if(have&&have.includes(i))continue;const R=V.pub.rev&&V.pub.rev.all?V.pub.rev.all[i]:null;b+=`<button class="sc" ${attr} data-i="${i}">${i+1}${R?' • '+esc(R.a):''}</button>`}
+function fixPick(V,L,attr,have){const n=L.n;let b='';for(let i=0;i<n;i++){if(L.f&&L.f[K(i)])continue;if(have&&have.includes(i))continue;const R=V.pub.rev&&V.pub.rev.all?V.pub.rev.all[i]:(V.role==='org'&&V.eng&&V.eng.it?{a:V.eng.it.a[i][0]}:null);b+=`<button class="sc" ${attr} data-i="${i}">${i+1}${R?' • '+esc(R.a):''}</button>`}
   return `<div class="lfixp"><p class="hint">اختر العنصر الصحيح:</p><div class="scs">${b||'<p class="hint">ما فيه عناصر باقية</p>'}</div></div>`}
 function soloView(V,P,L){let h=head(V,L);
   if(P.phase==='play'){const m=V.priv.mine;const pl=Object.entries(P.prog||{});
@@ -144,10 +153,10 @@ function soloView(V,P,L){let h=head(V,L);
       if(m.d)h+=`<div class="sentbox">${m.e>=Math.max(1,+P.cfg.errs||3)?'خلصت أخطاءك':'✓ خلصت'} — ننتظر الباقين</div>`;
       else h+=`<div class="sgrow"><input class="tin" data-k="la" placeholder="اكتب عنصر من القائمة" autocomplete="off" enterkeyhint="send"><button class="btn p" data-la>أرسل</button></div>${msg}${last?`<p class="lmsg ${last.ok?'g':''}">${last.ok?'✓ صح: ':'✗ مو موجودة: '}${esc(last.v)}</p>`:''}<div class="lmine">${errs(V,{err:{t0:m.e}},0)}<button class="btn s sm" data-lfin>خلصت ✋</button></div>`;
       h+=slots(V,L,null,m.f)}
-    else h+=`<p class="hint">تتفرج على هالقائمة</p>`;return h}
+    else h+=orgAll(V)+`<p class="hint">${V.role==='player'?'دخلت والقائمة شغّالة، تلعب من اللي بعدها':'تتفرج على هالقائمة'}</p>`;return h}
   const R=P.rev;if(!R)return h;
   const g=Object.entries(R.gain||{}).sort((a,b)=>b[1]-a[1]);
-  h+=`<div class="card lgr">${g.map(([u,p],i)=>`<div><span>${['🥇','🥈','🥉'][i]||''} ${esc(V.name(u))}</span><small>جاب ${((R.by&&Object.values(R.by).filter(a=>a.includes(u)).length)||0)} من ${L.n}</small><b class="${p?'':'z'}">&lrm;+${p}</b></div>`).join('')||'<p class="hint">ما أحد لعب</p>'}</div>`;
+  h+=`<div class="card lgr">${g.map(([u,p],i)=>`<div><span>${p>0?rkIcon(g,i):''} ${esc(V.name(u))}</span><small>جاب ${((R.by&&Object.values(R.by).filter(a=>a.includes(u)).length)||0)} من ${L.n}</small><b class="${p?'':'z'}">&lrm;+${p}</b></div>`).join('')||'<p class="hint">ما أحد لعب</p>'}</div>`;
   h+=slots(V,L,R);
   if(V.isHost&&R.wr&&Object.keys(R.wr).length){h+=`<div class="card llog"><p class="hint">إجابات انحسبت غلط (لو وحدة منها صح اضغطها)</p>${Object.entries(R.wr).map(([u,w])=>w.map((v,j)=>{const k=u+'|'+j;const have=Object.entries(R.by||{}).filter(([,a])=>a.includes(u)).map(([x])=>+x.slice(1));return `<div class="lg no"><span>${esc(V.name(u))}</span><b>${esc(v)}</b><button class="lfix" data-lfix="${esc(k)}">✓ صح؟</button></div>${window._lfix===k?fixPick(V,{n:L.n,f:{}},`data-sovr="${esc(u)}"`,have):''}`}).join('')).join('')}</div>`}
   if(R.src)h+=`<p class="zcred">المصدر: ${esc(R.src)}</p>`;return h}

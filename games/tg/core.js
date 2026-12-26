@@ -26,26 +26,30 @@ const AR={
     if(!keepAl)s=s.split(' ').map(w=>w.length>3&&w.startsWith('ال')?w.slice(2):w).join(' ');
     return s;
   },
+  /* كلمات معروفة (إجابات ثانية في نفس البنك): لو كتب "غينيا" ما نقبلها على إنها غلطة إملائية من "كينيا" */
+  W:null,
   lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]},
   /* يرجع: yes | near | no */
   check(input,acc,o){o=o||{};const keepAl=!!o.keepAl,noSp=!!o.noSpace;
     let x=AR.norm(input,keepAl);if(noSp)x=x.replace(/ /g,'');if(!x)return 'no';
-    let best=99,bl=1;
-    for(const a of acc||[]){let y=AR.norm(a,keepAl);if(noSp)y=y.replace(/ /g,'');if(!y)continue;if(x===y)return 'yes';if(/^[\d ]+$/.test(y)||/^[\d ]+$/.test(x))continue;const d=AR.lev(x,y);if(d<best){best=d;bl=y.length}}
+    let best=99,bl=1,ba='';AR.d=0;
+    for(const a of acc||[]){let y=AR.norm(a,keepAl);if(noSp)y=y.replace(/ /g,'');if(!y)continue;if(x===y)return 'yes';if(/^[\d ]+$/.test(y)||/^[\d ]+$/.test(x))continue;const d=AR.lev(x,y);if(d<best){best=d;bl=y.length;ba=y}}
     /* auto: قبول تلقائي بدون حكم، فالكلمات القصيرة (4 حروف وأقل) لازم تطابق بالضبط عشان ما تنقبل كلمة ثانية مثل نمر/نهر */
     const lim=o.auto?(bl<=4?0:bl<=8?1:2):(bl<=4?1:bl<=8?2:3);
-    if(best<=lim)return 'near';
+    if(best<=lim&&!(o.auto&&AR.W&&ba.length===x.length&&AR.W.has(x))){AR.d=best;return 'near'}
     /* بدون مسافات: "ابوظبي" = "ابو ظبي" */
     const xs=x.replace(/ /g,'');for(const a of acc||[]){const ys=AR.norm(a,keepAl).replace(/ /g,'');if(ys&&ys===xs)return 'yes'}
     /* الكلمة المميزة من جواب بكلمتين: "نعناع" لـ"نعناع طائفي" (مو الكلمات العامة مثل كرة أو مدينة) */
-    if(!noSp&&xs.length>=4&&!AR.GEN.has(x)){for(const a of acc||[]){const w=AR.norm(a,keepAl).split(' ').filter(Boolean);if(w.length===2&&!w.some(z=>AR.Q.has(z))){const L=w.slice().sort((p,q)=>q.length-p.length)[0];if(!AR.GEN.has(L)&&AR.lev(x,L)<=(L.length>=7?1:0))return 'near'}}}
+    if(!noSp&&xs.length>=4&&!AR.GEN.has(x)&&!(AR.W&&AR.W.has(x))){for(const a of acc||[]){const w=AR.norm(a,keepAl).split(' ').filter(Boolean);if(w.length===2&&!w.some(z=>AR.Q.has(z))){const L=w.slice().sort((p,q)=>q.length-p.length)[0];if(!AR.GEN.has(L)&&AR.lev(x,L)<=(L.length>=7?1:0)){AR.d=2.5;return 'near'}}}}
     return 'no';
   }
 };
 /* كلمات تميّز بين شيئين (كوريا الجنوبية/الشمالية، غينيا/غينيا بيساو): ما نقبل نص الجواب فيها */
-AR.Q=new Set('جنوبيه شماليه شرقيه غربيه وسطي وسطى استوائيه بيساو جديده متحده عظمي كبري صغري الصغري الكبري الاولي الثانيه'.split(' ').map(w=>w));
+AR.Q=new Set('جنوب شمال شرق غرب ديمقراطيه امريكيه بريطانيه فرنسيه جنوبيه شماليه شرقيه غربيه وسطي وسطى استوائيه بيساو جديده متحده عظمي كبري صغري الصغري الكبري الاولي الثانيه'.split(' ').map(w=>w));
 AR.GEN=new Set('كره كرة مدينه جزيره جبل نهر بحر برج قصر مسجد شارع سوق جامعه مطار ملعب حديقه متحف بنك شركه فريق نادي دوله مملكه امير ملك رئيس جهاز لعبه فيلم مسلسل سياره طياره قطار شجره زهره فاكهه عصير قهوه شاي كبير صغير جديد قديم ابيض اسود احمر اخضر ازرق اصفر عربي سعودي'.split(' ').map(w=>AR.norm(w)));
 window.TG_AR=AR;
+/* كلمات البنك المعروفة (تنبني مرة وحدة) */
+AR.setBank=L=>{AR.W=new Set();L.forEach(a=>(a||[]).forEach(v=>AR.W.add(AR.norm(v))))};
 
 /* ========== الأصوات ========== */
 const SND={
@@ -79,7 +83,7 @@ const ME=R?R.me:null;
 function teamsInfo(){const m=meta().teams||{};return [0,1].map(t=>({n:(m[t]&&m[t].n)||TEAMDEF[t].n,c:TEAMDEF[t].c,sh:TEAMDEF[t].sh}))}
 function isHost(){return meta().host===ME}
 function hostPlays(){return meta().hp!==false}
-function players(){const m=meta(),ms=members();return Object.entries(ms).filter(([u,x])=>x&&x.name&&x.role!=='screen'&&(m.hp!==false||u!==m.host)).sort((a,b)=>(a[1].j||0)-(b[1].j||0)).map(([u,x])=>({uid:u,name:x.name,c:x.c||0,t:(x.t==='0'||x.t==='1')?+x.t:-1,on:x.on!==false}))}
+function players(){const m=meta(),ms=members();for(const u in ms)if(ms[u]&&ms[u].name)NMC[u]=ms[u].name;return Object.entries(ms).filter(([u,x])=>x&&x.name&&x.role!=='screen'&&(m.hp!==false||u!==m.host)).sort((a,b)=>(a[1].j||0)-(b[1].j||0)).map(([u,x])=>({uid:u,name:x.name,c:x.c||0,t:(x.t==='0'||x.t==='1')?+x.t:-1,on:x.on!==false}))}
 function myRole(){const m=meta(),x=members()[ME]||{};if(x.role==='screen')return 'screen';if(m.host===ME&&m.hp===false)return 'org';return 'player'}
 function engineUid(){return meta().engine||meta().host}
 const IS_ENGINE=()=>engineUid()===ME;
@@ -96,6 +100,8 @@ function parseNum(x){let t=String(x==null?'':x).trim().replace(/[\u0660-\u0669]/
   if(/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(t))t=t.replace(/,/g,'');else if(/^-?\d+,\d+$/.test(t))t=t.replace(',','.');
   if(!/^-?(\d+\.?\d*|\.\d+)$/.test(t))return NaN;return Number(t)}
 const ENG={E:null,last:{},acts:{},sug:{0:{},1:{}},snaps:[],timerI:null,started:false};
+/* أسماء اللي طلعوا تبقى معروفة في السجل والترتيب */
+const NMC={};
 const ctx={
   AR,shuffle,clone,esc,fmtN,
   now:()=>R.now(),
@@ -103,16 +109,16 @@ const ctx={
   teams:teamsInfo,
   team:t=>players().filter(p=>p.t===t),
   active:t=>players().filter(p=>p.t===t&&p.on),
-  name:u=>{const p=players().find(x=>x.uid===u);return p?p.name:(members()[u]&&members()[u].name)||'؟'},
+  name:u=>{const n=(members()[u]&&members()[u].name)||'';if(n)NMC[u]=n;return n||NMC[u]||'لاعب طلع'},
   teamOf:u=>{const p=players().find(x=>x.uid===u);return p?p.t:-1},
   cap:t=>{const E=ENG.E;return E&&E.pub.cap?E.pub.cap[t]:null},
   sug:t=>ENG.sug[t]||{},
   cfg:()=>ENG.E.pub.cfg||{},
-  setTimer(sec,key){const E=ENG.E;if(!sec){E.pub.tm=null;return}E.pub.tm={end:R.now()+sec*1000,dur:sec,key,run:true,left:sec}},
+  setTimer(sec,key){const E=ENG.E;E.pub.hpause=false;delete E.pub.holdAt;delete E.pub.holdQ;if(!sec){E.pub.tm=null;return}E.pub.tm={end:R.now()+sec*1000,dur:sec,key,run:true,left:sec}},
   addTime(sec){const tm=ENG.E.pub.tm;if(!tm)return;if(tm.run)tm.end+=sec*1000;else tm.left+=sec;tm.dur+=sec},
-  clearTimer(){ENG.E.pub.tm=null},
+  clearTimer(){ENG.E.pub.tm=null;ENG.E.pub.hpause=false},
   timeLeft(){const tm=ENG.E.pub.tm;if(!tm)return 0;return tm.run?Math.max(0,(tm.end-R.now())/1000):tm.left},
-  snap(label){ENG.snaps.push({label,E:clone(ENG.E)});if(ENG.snaps.length>12)ENG.snaps.shift()},
+  snap(label){const e=clone(ENG.E);if(e.pub.tm&&e.pub.tm.run)e.pub.tm.left=ctx.timeLeft();ENG.snaps.push({label,E:e});if(ENG.snaps.length>12)ENG.snaps.shift();ENG.E.pub.und=ENG.snaps.length},
   log(txt){const E=ENG.E;E.pub.log=(E.pub.log||[]).concat([{t:txt,at:R.now()}]).slice(-30)},
   /* الإرسال التلقائي: أكثر اقتراح عليه 👍، وفي الأرقام الوسيط */
   topSug(t,qid,kind){const S=ENG.sug[t]||{};const l=Object.values(S).filter(x=>x&&x.q===qid&&x.v!==''&&x.v!=null);if(!l.length)return null;
@@ -120,16 +126,22 @@ const ctx={
     l.sort((a,b)=>Object.keys(b.lk||{}).length-Object.keys(a.lk||{}).length||(a.ts||0)-(b.ts||0));return l[0].v},
   clearSug(){ENG.sug={0:{},1:{}};R.put('sug',null)},
   /* اختيار عناصر بدون تكرار (سجل على جهاز المحرك) */
-  pick(items,n,key){key='tg_hist_'+(key||GID);let h;try{h=new Set(JSON.parse(localStorage.getItem(key)||'[]'))}catch(e){h=new Set()}
-    const used=new Set(ENG.E.eng.usedIds||[]);let pool=items.filter(x=>!used.has(x.id));let fresh=pool.filter(x=>!h.has(x.id));
-    if(fresh.length<n){/* السجل خلص: نصفّره لهذي العناصر */pool.forEach(x=>h.delete(x.id));fresh=pool}
-    const out=shuffle(fresh).slice(0,n);out.forEach(x=>{h.add(x.id);used.add(x.id)});ENG.E.eng.usedIds=[...used];
-    try{localStorage.setItem(key,JSON.stringify([...h].slice(-20000)))}catch(e){}return out},
+  hist(key){try{return new Set(JSON.parse(localStorage.getItem('tg_hist_'+(key||GID))||'[]'))}catch(e){return new Set()}},
+  /* العناصر اللي ما طلعت للحين (وإذا أقل من المطلوب يرجع الكل) */
+  unseen(items,n,key){const h=ctx.hist(key),used=new Set(ENG.E.eng.usedIds||[]);const f=items.filter(x=>!h.has(x.id)&&!used.has(x.id));return f.length>=(n||1)?f:f.concat(shuffle(items.filter(x=>h.has(x.id)&&!used.has(x.id))))},
+  pick(items,n,key){const h=ctx.hist(key);
+    const used=new Set(ENG.E.eng.usedIds||[]);const pool=items.filter(x=>!used.has(x.id));let fresh=shuffle(pool.filter(x=>!h.has(x.id)));
+    if(fresh.length<n){/* البنك خلص: نطلّع الباقي اللي ما طلع أول، وبعده نبدأ دورة جديدة */const old=shuffle(pool.filter(x=>h.has(x.id)));items.forEach(x=>h.delete(x.id));fresh=fresh.concat(old)}
+    const out=shuffle(fresh.slice(0,n));out.forEach(x=>{h.add(x.id);used.add(x.id)});ENG.E.eng.usedIds=[...used];
+    try{localStorage.setItem('tg_hist_'+(key||GID),JSON.stringify([...h].filter(x=>!/^[dg]\d+_/.test(x)).slice(-20000)))}catch(e){}return out},
   /* تدوير الأدوار: ترتيب ثابت ينحفظ من أول اللعبة، اللي يطلع أو ينقطع يتخطاه الدور للي بعده، واللي يرجع ياخذ دوره.
      cap: أقصى عدد أدوار لكل لاعب (0 = بدون حد، يلف) */
   rot(key,pool,cap){const E=ENG.E;E.eng.rot=E.eng.rot||{};const r=E.eng.rot[key]||(E.eng.rot[key]={});r.o=r.o||[];r.c=r.c||{};r.i=r.i||0;
-    const on=pool.map(p=>p.uid||p);on.forEach(u=>{if(!r.o.includes(u))r.o.push(u)});const n=r.o.length;
+    const on=pool.map(p=>p.uid||p);/* ترتيب الأدوار قرعة في البداية، واللي يدخل بعدين يجي في الآخر */shuffle(on.filter(u=>!r.o.includes(u))).forEach(u=>r.o.push(u));const n=r.o.length;
     for(let s=0;s<n;s++){const j=(r.i+s)%n,u=r.o[j];if(on.includes(u)&&(!cap||(r.c[u]||0)<cap)){r.i=(j+1)%n;r.c[u]=(r.c[u]||0)+1;return u}}return null},
+  /* تغيير لاعب: يلعب اللي بعده بداله، واللي تغيّر يبقى دوره محفوظ وياخذه بعده */
+  rotSwap(key,pool,cur,cap){const r=(ENG.E.eng.rot||{})[key];if(!r)return null;r.c=r.c||{};const on=pool.map(p=>p.uid||p).filter(u=>u!==cur);const n=r.o.length,j=r.o.indexOf(cur);if(j<0)return null;
+    for(const lim of cap?[cap,0]:[0])for(let s=1;s<n;s++){const k=(j+s)%n,u=r.o[k];if(on.includes(u)&&(!lim||(r.c[u]||0)<lim)){r.o[j]=u;r.o[k]=cur;r.c[u]=(r.c[u]||0)+1;r.c[cur]=Math.max(0,(r.c[cur]||0)-1);r.i=(j+1)%n;return u}}return null},
   rotLeft(key,pool,cap){const r=(ENG.E.eng.rot||{})[key]||{};const c=r.c||{};return pool.map(p=>p.uid||p).reduce((a,u)=>a+Math.max(0,cap-(c[u]||0)),0)},
   /* عدد الأدوار: رقم، أو "دور لكل لاعب" (p1 / p2 / p3) */
   rnd:v=>{const m=/^p(\d)$/.exec(String(v||''));return m?{pp:+m[1]}:{n:+v||0}},
@@ -149,6 +161,7 @@ const ctx={
         else if(res.soloWinner){wn=[res.soloWinner];lab=res.soloWinner}
         else if(res.w===-1){/* تعادل الفريقين بعد كل جولات الحسم: نكتب أسماء الكل */wn=PL.filter(p=>p.t===0||p.t===1).map(p=>p.name);lab=wn.length?wn.join(' و'):null}}catch(e){}
       R.addSession({g:GID,name:REG.name,w:res.w,solo:lab,wn:wn.slice(0,20)})}}catch(e){}},
+  rankAll(ps){const o={...(ps||{})};players().forEach(p=>{if(!(p.uid in o))o[p.uid]=0});return Object.entries(o).sort((a,b)=>b[1]-a[1])},
   flush:()=>flush()
 };
 /* وقت الإيقاف ما ينحسب من عمر السؤال (التلميحات والتكبير) */
@@ -182,11 +195,12 @@ function applySwaps(silent){const E=ENG.E;if(!E)return;const sw=meta().swaps||[]
 async function startEngine(){
   if(ENG.started)return;ENG.started=true;
   await loadData();
+  try{const d=window['TG_DATA_'+GID];if(d&&['hints','zoom','top10','feud'].includes(GID))AR.setBank(GID==='hints'?d.q.map(x=>x.acc):GID==='zoom'?d.q.map(x=>x.a):d.q.flatMap(x=>x.a));else if(d&&GID==='kalima')AR.setBank(d.q.map(x=>x.acc||[x.w]))}catch(e){}
   const saved=dec(await R.get('eng'));
   if(saved&&saved.gs===GS&&saved.E){ENG.E=saved.E;ENG.E.priv=ENG.E.priv||{};ENG.E.team=ENG.E.team||{0:{},1:{}};ENG.E.eng=ENG.E.eng||{}}
   else{const cfg=clone(meta().cfg||{});ENG.E={pub:{cfg,phase:'init',score:{0:0,1:0},cap:{},log:[]},team:{0:{},1:{}},priv:{},eng:{}};
     if(cfg.mode!=='solo'&&!REG.soloOnly)effectiveCaps();R.put('sug',null);G.init(ENG.E,cfg,ctx)}
-  ENG.E.pub.engine=ME;applySwaps(true);
+  ENG.E.pub.engine=ME;ENG.E.pub.und=0;applySwaps(true);
   ENG.acts={...(ENG.E.eng.lastN||{})};
   R.sub('act',v=>{v=v||{};for(const u in v){const a=v[u];if(!a||a._n==null)continue;const k=String(a._n);if(ENG.acts[u]===k)continue;ENG.acts[u]=k;if(ENG.E){ENG.E.eng.lastN=ENG.E.eng.lastN||{};ENG.E.eng.lastN[u]=k}try{handleAct(u,a)}catch(e){console.error(e)}}});
   [0,1].forEach(t=>R.sub('sug/'+t,v=>{ENG.sug[t]=v||{};if(G.onSug&&ENG.E){G.onSug(ENG.E,t,ctx);flush()}}));
@@ -206,8 +220,8 @@ function handleAct(u,a){const E=ENG.E;if(!E)return;const host=meta().host;
   if(a.k==='ctl'){if(u!==host)return;const c=a.c;
     if(c==='pause'){const tm=E.pub.tm;if(tm&&tm.run){tm.left=ctx.timeLeft();tm.run=false;holdStart(E)}E.pub.hpause=true}
     else if(c==='resume'){const tm=E.pub.tm;if(tm&&!tm.run&&!E.pub.judge){tm.run=true;tm.end=R.now()+tm.left*1000;releaseStart(E)}E.pub.hpause=false}
-    else if(c==='undo'){const s=ENG.snaps.pop();if(s){const keepCfg=E.pub.cfg;const uv=(E.pub.uv||0)+1;ENG.E=s.E;ENG.E.pub.cfg=keepCfg;ENG.E.pub.uv=uv;ENG.E.eng=ENG.E.eng||{};ENG.E.eng.lastN={...ENG.acts};ctx.log('تراجع: '+(s.label||''))}}
-    else if(c==='adj'){const t=+a.t,d=+a.d;if((t===0||t===1)&&Math.abs(d)<=50){ctx.snap('تعديل نقاط');E.pub.score[t]=(E.pub.score[t]||0)+d;ctx.log(`تعديل يدوي: ${teamsInfo()[t].n} ${d>0?'+':''}${d}`)}}
+    else if(c==='undo'){const s=ENG.snaps.pop();if(s){const keepCfg=E.pub.cfg;const uv=(E.pub.uv||0)+1;ENG.E=s.E;ENG.E.pub.cfg=keepCfg;ENG.E.pub.uv=uv;ENG.E.eng=ENG.E.eng||{};ENG.E.eng.lastN={...ENG.acts};ENG.E.pub.und=ENG.snaps.length;const tm=ENG.E.pub.tm;if(tm&&tm.run&&tm.end<R.now()+3000)tm.end=R.now()+Math.max(5,tm.left||0)*1000;ctx.log('تراجع: '+(s.label||''))}}
+    else if(c==='adj'){const t=+a.t,d=+a.d;if((t===0||t===1)&&Math.abs(d)<=1000){ctx.snap('تعديل نقاط');E.pub.score[t]=(E.pub.score[t]||0)+d;ctx.log(`تعديل يدوي: ${teamsInfo()[t].n} ${d>0?'+':''}${d}`)}}
     else if(c==='adjp'){if(E.pub.ps&&a.u in E.pub.ps){ctx.snap('تعديل نقاط');E.pub.ps[a.u]+=+a.d;ctx.log(`تعديل يدوي: ${ctx.name(a.u)} ${a.d>0?'+':''}${a.d}`)}}
     else if(c==='jok'||c==='jno'){if(E.pub.judge)judgeDone(c==='jok')}
     /* بداية اللعبة: عدّ تنازلي 3-2-1 عند الكل قبل ما تبدأ فعليًا */
@@ -224,7 +238,7 @@ function handleAct(u,a){const E=ENG.E;if(!E)return;const host=meta().host;
     setTimeout(()=>{const vt=ENG.E.pub.vote;if(!vt||vt.id!==j.id)return;const y=Object.keys(vt.y).length,n=Object.keys(vt.n).length;judgeDone(y>=n);flush()},10200);return}
   if(a.k==='vote'){const vt=E.pub.vote,j=E.pub.judge;if(!vt||vt.id!==a.id||!j)return;if(u===j.by)return;delete vt.y[u];delete vt.n[u];(a.v?vt.y:vt.n)[u]=1;flush();return}
   G.act(E,u,a,ctx);flush()}
-function loadData(){return new Promise(ok=>{if(window['TG_DATA_'+GID]||!G.data){ok();return}const s=document.createElement('script');s.src='data/'+GID+'.js?v=1798259022';s.onload=ok;s.onerror=()=>{console.error('data');ok()};document.head.appendChild(s)})}
+function loadData(){return new Promise(ok=>{if(window['TG_DATA_'+GID]||!G.data){ok();return}const s=document.createElement('script');s.src='data/'+GID+'.js?v=1798290666';s.onload=ok;s.onerror=()=>{console.error('data');ok()};document.head.appendChild(s)})}
 
 /* ========== أدوات العرض ========== */
 const VIEW={
@@ -316,6 +330,7 @@ function render(){
   $$('#app input[data-k]').forEach(i=>{if(keep.has(i.dataset.k))i.value=keep.get(i.dataset.k)});
   if(fk){const i=$(`#app input[data-k="${fk}"]`);if(i){i.focus({preventScroll:true});try{i.setSelectionRange(sel[0],sel[1])}catch(e){}}}
   if($('#main'))$('#main').scrollTop=sc;
+  {/* شريط المضيف ما يغطي آخر المحتوى مهما كان ارتفاعه */const hb=$('.hostbar'),mn=$('#main');if(hb&&mn)mn.style.paddingBottom=(hb.offsetHeight+30)+'px'}
   G.after&&G.after(VIEW);
   tickTimer();
   try{fxAfter(P)}catch(e){}
@@ -343,7 +358,7 @@ function hostBar(P){
   const extra=(G.bar?G.bar(VIEW):[])||[];const paused=P.hpause;
   const btn=(c,l,cls,x)=>`<button class="hb ${cls||''}" data-ctl="${c}" ${x?`data-x='${esc(JSON.stringify(x))}'`:''}>${l}</button>`;
   if(P.phase==='end')return `<nav class="hostbar"><button class="hb go" data-again>↻ نعيدها</button><button class="hb" data-lobby>🏠 الغرفة</button></nav>`;
-  return `<nav class="hostbar">${extra.map(x=>btn(x.c,x.l,x.cls||'go',x.x)).join('')}${P.tm?btn(paused?'resume':'pause',paused?'▶ كمّل':'⏸ إيقاف مؤقت'):''}${btn('undo','↶ تراجع')}${btn('menu','⚙')}</nav>`;
+  return `<nav class="hostbar">${extra.map(x=>btn(x.c,x.l,x.cls??'go',x.x)).join('')}${P.tm?btn(paused?'resume':'pause',paused?'▶ كمّل':'⏸'):''}${P.und?btn('undo','↶ تراجع'):''}${btn('menu','⚙')}</nav>`;
 }
 function judgeBlock(){
   const P=V.pub||{},j=P.judge;if(!j)return '';const T=teamsInfo()[j.team]||{c:'#888',n:''};
@@ -381,8 +396,10 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-roompl]')){try{R.showPlayers()}catch(_){}return}{const q=e.target.closest('[data-quit]');if(q){if(q.dataset.armed){R.backToLobby()}else{q.dataset.armed='1';q.textContent='متأكد؟ اضغط مرة ثانية للإنهاء';setTimeout(()=>{if(q.isConnected){delete q.dataset.armed;q.textContent='إنهاء اللعبة والرجوع للغرفة';}},4000)}return}}
   if(e.target.closest('[data-orgjd]')){VIEW.ctl(e.target.closest('[data-orgjd]').dataset.orgjd);return}
 });
+/* خطوة التعديل اليدوي تناسب نقاط اللعبة */
+const STEP=({tahadi:100,kahoot:100,feud:5})[GID]||1;
 function openMenu(){const m=$('#menu');const P=V.pub||{};const solo=REG.soloOnly||(P.cfg&&P.cfg.mode==='solo');
-  m.innerHTML=`<div class="sheet"><h3>تحكم المضيف</h3>${solo?'':`<p class="hint">تعديل النقاط يدويًا (ينحفظ في السجل)</p>${[0,1].map(t=>`<div class="adjr">${VIEW.teamChip(t,(P.score||{})[t])}<button class="ib" data-adj="${t},-1">−1</button><button class="ib" data-adj="${t},1">+1</button></div>`).join('')}`}
+  m.innerHTML=`<div class="sheet"><h3>تحكم المضيف</h3>${solo?'':`<p class="hint">تعديل النقاط يدويًا (ينحفظ في السجل)</p>${[0,1].map(t=>`<div class="adjr">${VIEW.teamChip(t,(P.score||{})[t])}<button class="ib" data-adj="${t},-${STEP}">−${STEP}</button><button class="ib" data-adj="${t},${STEP}">+${STEP}</button></div>`).join('')}`}
   ${(REG.set||[]).some(x=>x.k==='goal'&&(x.opts||[]).some(o=>o[0]==='agree'))?`<p class="hint">الهدف (يتغير عند الكل مباشرة)</p><div class="row2">${[['agree','🤝 اتفقوا'],['differ','🙅 اختلفوا']].map(([k,l])=>`<button class="btn ${(P.cfg&&P.cfg.goal||'agree')===k?'p':'s'}" data-setgoal="${k}">${l}</button>`).join('')}</div>`:''}<details><summary>السجل</summary><ol class="log">${(P.log||[]).slice().reverse().map(l=>`<li>${esc(l.t)}</li>`).join('')||'<li>فاضي</li>'}</ol></details>
   <button class="btn s" data-roomqr>📱 باركود الغرفة لدخول لاعب جديد</button><button class="btn s" data-roompl>👥 اللاعبين (استبعاد لاعب)</button><button class="btn no" data-quit>إنهاء اللعبة والرجوع للغرفة</button><button class="btn s" data-menux>إغلاق</button></div>`;m.hidden=false}
 let howTab=null,howMode=null,needHow=false;

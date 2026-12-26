@@ -33,7 +33,7 @@ function buildBoard(E,ctx){
   E.pub.phase='board';E.pub.turn=E.pub.first;E.pub.pick=null}
 function askQ(E,ctx,stealing){
   const c=E.pub.cell,q=E.eng.board[c.ci][c.ri];const t=stealing?1-E.pub.turn:E.pub.turn;
-  const qid='q'+c.ci+'_'+c.ri+(stealing?'s':'');
+  const qid='q'+c.ci+'_'+c.ri+(stealing?'s':'')+'_'+(E.pub.nq||0);
   if(!stealing&&q.t==='mc'){const ord=ctx.shuffle([0,1,2,3]);E.eng.ord=ord;E.eng.curA=ord.indexOf(q.a)}
   const sopts=q.t==='mc'?E.eng.ord.map(k=>q.o[k]):null;
   E.pub.q={qid,t,steal:!!stealing,type:q.t,text:q.q,opts:sopts,hid:stealing?(E.pub.q&&E.pub.q.hid)||[]:[],v:q.v,dbl:!stealing&&!!c.dbl,sub:null};
@@ -62,7 +62,7 @@ function nextTurn(E,ctx){E.pub.cell=null;E.pub.q=null;E.pub.rev=null;ctx.clearSu
 /* سؤال الحسم: خيارات، الفريقين مع بعض، الأسرع الصح يفوز */
 function startTb(E,ctx){const used=new Set(E.eng.usedIds||[]);let pool=D().q.filter(q=>q.t==='mc'&&q.v===600&&!used.has(q.id));if(!pool.length)pool=D().q.filter(q=>q.t==='mc');
   const q=ctx.pick(pool,1,'tahadi')[0];if(!q)return ctx.end({w:-1});E.eng.cur=q;E.pub.tbq=true;const ord=ctx.shuffle([0,1,2,3]);E.eng.ord=ord;E.eng.curA=ord.indexOf(q.a);
-  E.pub.q={qid:'tb',t:-1,both:true,type:'mc',text:q.q,opts:ord.map(k=>q.o[k]),hid:[],v:0,subs:{}};E.eng.tbs={};E.pub.phase='q';ctx.setTimer(+E.pub.cfg.time||30,'tb')}
+  E.pub.q={qid:'tb'+((E.eng.tbQ=(E.eng.tbQ||0)+1)),t:-1,both:true,type:'mc',text:q.q,opts:ord.map(k=>q.o[k]),hid:[],v:0,subs:{}};E.eng.tbs={};E.pub.phase='q';ctx.setTimer(+E.pub.cfg.time||30,'tb')}
 function tbResult(E,ctx){const q=E.eng.cur,S=E.eng.tbs||{};const ok=[0,1].filter(t=>S[t]&&+S[t].v===E.eng.curA).sort((a,b)=>S[a].ts-S[b].ts);
   E.pub.rev={ok:ok.length?ok[0]:-1,pts:0,ans:display(q),tb:true};E.pub.phase='rev';E.pub.tbDone=true}
 TG.register({
@@ -70,8 +70,11 @@ TG.register({
   init(E,cfg,ctx){const per=cfg.board==='short'?2:3;E.pub.first=Math.random()<.5?0:1;E.pub.helps={0:{dbl:1,del:1,call:1},1:{dbl:1,del:1,call:1}};
     E.pub.pick={turn:E.pub.first,chosen:[],per,avail:catAvail(E,ctx).map(c=>({id:c.id,n:c.n,ic:c.ic||''}))};E.pub.phase='pick'},
   ctl(E,c,a,ctx){
+    /* المضيف يغيّر السؤال: نفس الفئة ونفس القيمة */
+    if(c==='newq'&&E.pub.phase==='q'&&E.pub.q&&!E.pub.q.sub&&!E.pub.judge){const Q=E.pub.q;if(Q.both){ctx.clearTimer();return startTb(E,ctx)}if(Q.steal)return;const c0=E.pub.cell,old=E.eng.board[c0.ci][c0.ri];const it=ctx.pick(D().q.filter(q=>q.c===old.c&&q.v===old.v),1,'tahadi')[0];if(!it){ctx.log('ما بقى سؤال بديل بهالفئة');return}
+      E.eng.board[c0.ci][c0.ri]=it;if((Q.hid||[]).length)E.pub.helps[Q.t].del=1;ctx.clearSug();E.pub.nq=(E.pub.nq||0)+1;ctx.log('المضيف غيّر السؤال');askQ(E,ctx,false);return}
     if(c==='randcat'&&E.pub.phase==='pick'){const P=E.pub.pick;const free=P.avail.filter(x=>!P.chosen.some(y=>y.id===x.id));const f=ctx.shuffle(free)[0];if(f)this.act(E,E.pub.cap[P.turn],{k:'cat',id:f.id},ctx)}
-    else if(c==='next'&&E.pub.phase==='rev'){if(E.pub.tbDone){const r=E.pub.rev;if(r.ok>=0){E.pub.score[r.ok]+=1;return ctx.end({w:r.ok})}E.eng.tbN=(E.eng.tbN||0)+1;if(E.eng.tbN<10){E.pub.tbDone=false;return startTb(E,ctx)}return ctx.end({w:-1})}nextTurn(E,ctx)}
+    else if(c==='next'&&E.pub.phase==='rev'){if(E.pub.tbDone){const r=E.pub.rev;if(r.ok>=0){E.pub.score[r.ok]+=1;return ctx.end({w:r.ok})}E.eng.tbN=(E.eng.tbN||0)+1;if(E.eng.tbN<999){E.pub.tbDone=false;return startTb(E,ctx)}return ctx.end({w:-1})}nextTurn(E,ctx)}
     else if(c==='reveal'&&E.pub.phase==='pre'){askQ(E,ctx,false)}
     /* المضيف يصحح: إجابة الفريق الأول (وقت السرقة) أو إجابة السارق (بعد الكشف) كانت صحيحة */
     else if(c==='tok'&&E.pub.phase==='q'&&E.pub.q&&E.pub.q.steal&&!E.pub.q.sub&&E.pub.lastWrong&&!E.pub.tbq){const Q=E.pub.q;ctx.snap('تصحيح المضيف');Q.t=1-Q.t;Q.steal=false;Q.dbl=!!(E.pub.cell&&E.pub.cell.dbl);Q.sub={v:E.pub.lastWrong,by:null};E.pub.lastWrong=null;ctx.log('المضيف قبل إجابة '+ctx.teams()[Q.t].n);result(E,ctx,true)}
@@ -109,7 +112,7 @@ TG.register({
     if(P.phase==='pick')return [{c:'randcat',l:'🎲 فئة عشوائية'}];
     if(P.phase==='pre')return [{c:'reveal',l:'اكشف السؤال'}];
     if(P.phase==='rev')return [{c:'next',l:P.tbDone?(P.rev&&P.rev.ok>=0?'🏁 النتيجة':'⚔️ سؤال حسم ثاني'):'التالي ◀'}];
-    if(P.phase==='q'&&!P.q.both)return [{c:'skipq',l:'اعتبرها غلط',cls:''}];return []},
+    if(P.phase==='q'){const nq={c:'newq',l:'⏭ سؤال ثاني',cls:''};return P.q.both?[nq]:P.q.steal?[{c:'skipq',l:'اعتبرها غلط',cls:''}]:[{c:'skipq',l:'اعتبرها غلط',cls:''},nq]}return []},
   view(V){const P=V.pub,esc=V.esc,T=V.teams;const role=V.role;const st=`--c0:${T[0].c};--c1:${T[1].c}`;
     if(P.phase==='end')return TG_winTeams(V);
     if(P.phase==='pick'){const pk=P.pick;const myTurn=V.isCap&&V.myT===pk.turn;

@@ -43,10 +43,10 @@ function endTurn(E,ctx,why){const T=E.pub.turn;ctx.clearTimer();
   else if(E.eng.cur){T.words.push({w:E.eng.cur.w,s:'s'})}
   E.eng.skipped.forEach(c=>T.words.push({w:c.w,s:'s'}));
   E.eng.cur=null;E.eng.skipped=[];E.team={0:{},1:{}};Object.keys(E.priv).forEach(u=>{if(E.priv[u])delete E.priv[u].card});
-  E.pub.phase='turnEnd';E.pub.why=why||'';E.pub.burnObj=null}
+  E.pub.phase='turnEnd';E.pub.why=why||'';if(E.pub.burnObj&&ctx.now()>E.pub.burnObj.until)E.pub.burnObj=null}
 function nextTurn(E,ctx){
   if(E.pub.k>=E.eng.seq.length){const s=E.pub.score;
-    if(s[0]===s[1]&&(E.eng.tbN||0)<10){E.eng.tbN=(E.eng.tbN||0)+1;E.pub.tb=true;E.eng.seq=E.eng.seq.concat([E.eng.seq.length%2?1:0,E.eng.seq.length%2?0:1]);}
+    if(s[0]===s[1]&&(E.eng.tbN||0)<999){E.eng.tbN=(E.eng.tbN||0)+1;E.pub.tb=true;E.eng.seq=E.eng.seq.concat([E.eng.seq.length%2?1:0,E.eng.seq.length%2?0:1]);}
     else{ctx.end({w:s[0]===s[1]?-1:(s[0]>s[1]?0:1)});return}}
   startTurn(E,ctx)}
 TG.register({
@@ -56,10 +56,11 @@ TG.register({
   ctl(E,c,a,ctx){
     if(c==='go'&&E.pub.phase==='ready'){E.pub.phase='play';ctx.setTimer(+E.pub.cfg.time||60,'turn');advance(E,ctx)}
     else if(c==='next'&&E.pub.phase==='turnEnd'){E.pub.k++;nextTurn(E,ctx)}
-    else if(c==='skipExp'&&E.pub.phase==='ready'){const T=E.pub.turn;const mem=ctx.active(T.t);if(mem.length>1){T.exp=ctx.rot(T.t,mem.filter(p=>p.uid!==T.exp),0)||T.exp}}
+    else if(c==='skipExp'&&E.pub.phase==='ready'){const T=E.pub.turn;const mem=ctx.active(T.t);const u=ctx.rotSwap(T.t,mem,T.exp,0);if(u){T.exp=u;ctx.log('تغيّر الشارح: '+ctx.name(u))}else ctx.log('ما فيه لاعب ثاني متصل بالفريق')}
   },
   act(E,u,a,ctx){const T=E.pub.turn;if(!T)return;
     if(a.k==='go'&&E.pub.phase==='ready'&&u===T.exp){this.ctl(E,'go',a,ctx);return}
+    if(a.k==='tobj'&&E.pub.burnObj&&!E.pub.judge&&['play','turnEnd'].includes(E.pub.phase)&&ctx.teamOf(u)===T.t&&a.id===E.pub.burnObj.id&&ctx.now()<=E.pub.burnObj.until){const bo=E.pub.burnObj;E.pub.burnObj=null;ctx.voteStart(bo.id,T.t,`"${bo.w}" ما احترقت`,bo.by);return}
     if(E.pub.phase!=='play'||!E.eng.cur||E.pub.judge)return;
     const cur=E.eng.cur;
     if(a.k==='ok'&&u===T.exp){ctx.snap('صح: '+cur.w);T.correct++;E.pub.score[T.t]++;T.words.push({w:cur.w,s:'k'});E.pub.ev={k:'ok',w:cur.w,at:ctx.now()};advance(E,ctx)}
@@ -76,30 +77,30 @@ TG.register({
       if(T.limitHit&&T.cycling){E.eng.cur=null}
       advance(E,ctx);
       if(E.pub.phase==='play'&&T.limitHit&&T.burned>=(+E.pub.cfg.loss||3)&&!E.eng.skipped.length){endTurn(E,ctx,'كل الخسائر محروقة')}}
-    else if(a.k==='tobj'&&E.pub.burnObj&&ctx.teamOf(u)===T.t&&a.id===E.pub.burnObj.id&&ctx.now()<=E.pub.burnObj.until){
-      const bo=E.pub.burnObj;E.pub.burnObj=null;ctx.voteStart(bo.id,T.t,`"${bo.w}" ما احترقت`,bo.by)}
   },
   judged(E,id,ok,ctx){/* ok = قبلوا الاعتراض: نلغي الحرق */
     if(!ok)return;const T=E.pub.turn;const i=T.words.map(x=>x.s).lastIndexOf('x');if(i<0)return;
-    T.words[i].s='k';T.burned--;E.pub.score[1-T.t]--;T.correct++;E.pub.score[T.t]++;ctx.log('الاعتراض مقبول: الحرق انلغى والكلمة انحسبت صح')},
+    T.words[i].s='k';T.burned--;E.pub.score[1-T.t]--;T.correct++;E.pub.score[T.t]++;
+    /* نقصت الخسائر عن الحد: يرجع ياخذ كلمات جديدة */const lim=+E.pub.cfg.loss||3;if(E.pub.phase==='play'&&T.limitHit&&losses(E)<lim){if(T.cycling&&E.eng.cur)E.eng.skipped.unshift(E.eng.cur);T.cycling=false;T.limitHit=false;E.eng.cur=null;advance(E,ctx)}
+    ctx.log('الاعتراض مقبول: الحرق انلغى والكلمة انحسبت صح')},
   /* الشارح طلع: قبل البداية يتغير للي بعده في فريقه، وأثناء الشرح ينتهي دوره */
   onDrop(E,ctx){const T=E.pub.turn;if(!T||ctx.players().some(p=>p.uid===T.exp&&p.on))return false;
     if(E.pub.phase==='ready'){const mem=ctx.active(T.t);if(!mem.length)return false;ctx.log(ctx.name(T.exp)+' طلع، الشرح للي بعده');T.exp=ctx.rot(T.t,mem,0)||mem[0].uid;return true}
     if(E.pub.phase==='play'){endTurn(E,ctx,'الشارح طلع من الغرفة');return true}return false},
   timeout(E,k,ctx){if(k==='turn'&&E.pub.phase==='play')endTurn(E,ctx,'خلص الوقت')},
-  bar(V){const P=V.pub;if(P.phase==='ready')return [{c:'go',l:'▶ ابدأ الدور'},{c:'skipExp',l:'غيّر الشارح',cls:''}];if(P.phase==='turnEnd')return [{c:'next',l:'الدور اللي بعده ◀'}];return []},
+  bar(V){const P=V.pub;if(P.phase==='ready')return [{c:'go',l:'▶ ابدأ الدور'},{c:'skipExp',l:'🔄 تغيير لاعب',cls:''}];if(P.phase==='turnEnd')return [{c:'next',l:'الدور اللي بعده ◀'}];return []},
   view(V){const P=V.pub,esc=V.esc,T=P.turn;if(P.phase==='end')return TG_winTeams(V);if(!T)return V.wait('لحظات…');
     const TT=V.teams[T.t],OT=V.teams[1-T.t];const lim=+P.cfg.loss||3;const role=V.role;
     const head=`<div class="card" style="--gc:${TT.c}"><span class="tag" style="background:${TT.c}">${P.tb?'دور الحسم':`الدور ${T.no} من ${P.total}`} • ${esc(TT.n)}</span><p class="qt">الشارح: ${esc(V.name(T.exp))}</p></div>`;
     const stat=`<div class="tstat"><span>✓ ${T.correct}</span><span class="ls">خسائر: ${T.burned+T.skippedN}/${lim}</span><span>🔥 ${T.burned}</span><span>⏭ ${T.skippedN}</span></div>`;
     const ev=P.ev&&V.now()-P.ev.at<6000?(P.ev.k==='burn'?`<div class="ev">🔥 ${esc(V.name(P.ev.by))} ضغط احترقت — ${esc(P.ev.why)}${V.myT===T.t?'':''}</div>`:P.ev.k==='ok'?`<div class="ev" style="background:#e6fcf5;border-color:#63e6be">✓ صح!</div>`:''):'';
-    const obj=P.burnObj&&V.myT===T.t&&role==='player'&&V.me!==T.exp?`<button class="btn y" data-obj="${P.burnObj.id}">نعترض على الحرق ✋</button>`:'';
+    const obj=P.burnObj&&V.now()<=P.burnObj.until&&V.myT===T.t&&role==='player'&&V.me!==T.exp?`<button class="btn y" data-obj="${P.burnObj.id}">نعترض على الحرق ✋</button>`:'';
     if(P.phase==='ready'){
       if(V.me===T.exp)return head+`<div class="card"><p class="big">🎤 أنت الشارح!</p><p class="hint">لا تقول الكلمة أو جزء منها، ولا الكلمات الممنوعة، ولا تأشّر</p><button class="btn p" data-go style="--gc:${TT.c}">جاهز، ابدأ</button></div>`;
       return head+V.wait(`ننتظر ${esc(V.name(T.exp))} يبدأ`,V.myT===T.t?'استعدوا تخمّنون!':V.myT===1-T.t?'استعدوا تراقبون الممنوعات 👀':'');
     }
     if(P.phase==='turnEnd'){const w=T.words||[];
-      return head+`<div class="card"><p class="big" style="font-size:30px">انتهى الدور</p><p class="hint">${esc(P.why||'')}</p>${stat}<div class="wl">${w.map(x=>`<span class="${x.s}">${esc(x.w)}</span>`).join('')||'<span class="s">ما فيه كلمات</span>'}</div>${V.isHost?'':'<p class="hint">ننتظر المضيف…</p>'}</div>`}
+      return head+`<div class="card"><p class="big" style="font-size:30px">انتهى الدور</p><p class="hint">${esc(P.why||'')}</p>${stat}${obj}<div class="wl">${w.map(x=>`<span class="${x.s}">${esc(x.w)}</span>`).join('')||'<span class="s">ما فيه كلمات</span>'}</div>${V.isHost?'':'<p class="hint">ننتظر المضيف…</p>'}</div>`}
     /* play */
     const card=(c,extra)=>c?`<div class="tcard"><div class="tw">${esc(c.w)}</div>${c.b&&c.b.length?`<ul>${c.b.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p class="hint" style="margin:8px 0 0">⭐ من فئتكم الخاصة: بدون ممنوعات، بس لا تقول الكلمة نفسها</p>'}</div>${extra||''}`:V.wait('…');
     if(V.me===T.exp){const c=V.priv.card;return stat+ev+(T.cycling?'<p class="hint">🔁 وصلتوا حد الخسائر: تدور على المتخطاة بس</p>':'')+card(c)+`<div class="row2"><button class="btn ok" data-tb="ok">صح ✔</button><button class="btn s" data-tb="skip">تخطّي ⏭</button></div>`}

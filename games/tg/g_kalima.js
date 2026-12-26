@@ -13,6 +13,8 @@ function startTurn(E,ctx){E.pub.k++;if(E.pub.k>=E.pub.n)return finish(E,ctx);
   let g=null;if(coop(E)){const pl=ctx.players().filter(p=>p.on);const pp=E.pub.tb?0:(E.eng.pp||0);g=ctx.rot('a',pl,pp);if(g&&pp)E.pub.n=E.pub.k+1+ctx.rotLeft('a',pl,pp)}
   else{g=ctx.rot(t,ctx.active(t),0);if(!g&&ctx.active(1-t).length){t=1-t;g=ctx.rot(t,ctx.active(t),0)}}
   if(!g)return finish(E,ctx);
+  begin(E,ctx,t,g)}
+function begin(E,ctx,t,g){
   const w=ctx.pick(Dt().q,1)[0];if(!w)return finish(E,ctx);E.eng.word=w;
   E.pub.turn={t,g,no:E.pub.k+1,wc:String(w.w).trim().split(/\s+/).length};E.pub.phase='clue';E.pub.done={};E.eng.clues={};E.pub.clues=null;E.pub.rev=null;
   writers(E,ctx).forEach(p=>E.priv[p.uid]={...(E.priv[p.uid]||{}),word:w.w});if(E.priv[E.pub.turn.g])delete E.priv[E.pub.turn.g].word;
@@ -25,21 +27,25 @@ function reveal(E,ctx,guess){ctx.clearTimer();const r=guess==null?'no':ctx.AR.ch
   if(ok){if(coop(E))E.pub.coop=(E.pub.coop||0)+1;else E.pub.score[E.pub.turn.t]++}
   E.pub.rev={ok,guess:guess==null?'':String(guess),w:E.eng.word.w,near:r==='near'};E.pub.phase='rev'}
 function finish(E,ctx){if(coop(E))return ctx.end({w:-1,coop:E.pub.coop||0,of:E.pub.n});const s=E.pub.score;
-  if(s[0]===s[1]&&(E.eng.tbN||0)<10&&E.pub.n){E.eng.tbN=(E.eng.tbN||0)+1;E.pub.tb=true;E.pub.n+=2;E.pub.phase='tbready';return}ctx.end({w:s[0]===s[1]?-1:(s[0]>s[1]?0:1)})}
+  if(s[0]===s[1]&&(E.eng.tbN||0)<999&&E.pub.n){E.eng.tbN=(E.eng.tbN||0)+1;E.pub.tb=true;E.pub.k=E.pub.n-1;E.pub.n+=2;E.pub.phase='tbready';return}ctx.end({w:s[0]===s[1]?-1:(s[0]>s[1]?0:1)})}
 TG.register({data:true,
   init(E,cfg,ctx){const R=ctx.rnd(cfg.rounds||'p1');E.eng.pp=coop(E)?(R.pp||0):0;const r=R.pp?(coop(E)?ctx.players().filter(p=>p.on).length:Math.max(ctx.active(0).length,ctx.active(1).length))*R.pp:R.n;E.pub.n=coop(E)?r:r*2;E.pub.k=-1;E.eng.first=Math.random()<.5?0:1;E.pub.phase='ready'},
   ctl(E,c,a,ctx){const P=E.pub;
+    if((c==='newq'||c==='chp')&&['clue','guess'].includes(P.phase)){const T=P.turn;let g=T.g;if(c==='chp'){const pool=coop(E)?ctx.players().filter(p=>p.on):ctx.active(T.t);const pp=coop(E)&&!P.tb?(E.eng.pp||0):0;g=ctx.rotSwap(coop(E)?'a':T.t,pool,T.g,pp);if(!g){ctx.log('ما فيه لاعب ثاني متصل');return}if(pp)P.n=P.k+1+ctx.rotLeft('a',pool,pp);ctx.log('تغيّر المخمّن: '+ctx.name(g))}else ctx.log('المضيف غيّر الكلمة');
+      ctx.clearTimer();begin(E,ctx,T.t,g);return}
     if(c==='kovr'&&P.phase==='rev'&&P.rev&&P.rev.guess){const ok=!P.rev.ok;ctx.snap('تصحيح المضيف');if(coop(E))E.pub.coop=(E.pub.coop||0)+(ok?1:-1);else E.pub.score[P.turn.t]+=(ok?1:-1);P.rev={...P.rev,ok,ovr:1};ctx.log(ok?'المضيف قبل الإجابة':'المضيف رفض الإجابة');return}
     if(c==='next'){if(P.phase==='ready'||P.phase==='rev'||P.phase==='tbready')startTurn(E,ctx);else if(P.phase==='clue')closeClues(E,ctx);else if(P.phase==='guess')reveal(E,ctx,null)}},
   act(E,u,a,ctx){const P=E.pub;
     if(P.phase==='clue'&&a.k==='clue'&&u!==P.turn.g&&writers(E,ctx).some(p=>p.uid===u)&&E.eng.clues[u]==null){let c=String(a.v||'').trim().slice(0,24);if(!c||badClue(c))return;E.eng.clues[u]=c;P.done[u]=1;if(writers(E,ctx).every(p=>E.eng.clues[p.uid]!=null))closeClues(E,ctx)}
     else if(P.phase==='guess'&&a.k==='guess'&&u===P.turn.g)reveal(E,ctx,String(a.v||'').slice(0,40))},
   /* المخمّن طلع: الدور ينتقل للي بعده بدون ما تنحسب جولة */
+  /* لاعب دخل وقت كتابة التلميحات: يشوف الكلمة ويكتب معهم */
+  onPlayers(E,ctx){if(E.pub.phase!=='clue'||!E.eng.word)return;writers(E,ctx).forEach(p=>{if(!(E.priv[p.uid]&&E.priv[p.uid].word))E.priv[p.uid]={...(E.priv[p.uid]||{}),word:E.eng.word.w}})},
   onDrop(E,ctx){const P=E.pub;if(!P.turn||!['clue','guess'].includes(P.phase))return false;
     if(!ctx.players().some(p=>p.uid===P.turn.g&&p.on)){ctx.log(ctx.name(P.turn.g)+' طلع، الدور للي بعده');ctx.clearTimer();P.k--;startTurn(E,ctx);return true}
     if(P.phase==='clue'){const w=writers(E,ctx);if(w.length&&w.every(p=>E.eng.clues[p.uid]!=null)){closeClues(E,ctx);return true}}return false},
   timeout(E,k,ctx){if(k==='clue'&&E.pub.phase==='clue')closeClues(E,ctx);else if(k==='guess'&&E.pub.phase==='guess')reveal(E,ctx,null)},
-  bar(V){const P=V.pub;if(['ready','rev','tbready'].includes(P.phase))return [{c:'next',l:P.phase==='rev'&&P.k+1>=P.n?'🏁 النتيجة':'▶ الدور التالي'}];if(P.phase==='clue')return [{c:'next',l:'أغلق التلميحات'}];if(P.phase==='guess')return [{c:'next',l:'انتهى وقته'}];return []},
+  bar(V){const P=V.pub;if(['ready','rev','tbready'].includes(P.phase))return [{c:'next',l:P.phase==='rev'&&P.k+1>=P.n?'🏁 النتيجة':P.phase==='ready'?'▶ ابدأ':'▶ الدور التالي'}];if(P.phase==='clue')return [{c:'next',l:'أغلق التلميحات'},{c:'newq',l:'⏭ كلمة ثانية',cls:''},{c:'chp',l:'🔄 تغيير لاعب',cls:''}];if(P.phase==='guess')return [{c:'next',l:'انتهى وقته'},{c:'newq',l:'⏭ كلمة ثانية',cls:''}];return []},
   view(V){const P=V.pub,T=P.turn;
     if(P.phase==='end'){const r=P.end;if(r.coop!=null)return `<div class="win"><div class="cup">🤝</div><p class="big">${r.coop} من ${r.of}</p><p class="hint">${r.coop===r.of?'كاملة! فريق خرافي':'عدد الكلمات اللي خمنتوها مع بعض'}</p></div>`;return TG_winTeams(V)}
     if(P.phase==='ready'||P.phase==='tbready')return `<div class="card" style="text-align:center"><div class="hic">${P.phase==='tbready'?'⚔️':'☝️'}</div><p class="big" style="font-size:30px">${P.phase==='tbready'?'تعادل! دور حسم لكل فريق':'جاهزين؟'}</p><p class="hint">${V.isHost?'اضغط من الشريط تحت':'ننتظر المضيف'}</p></div>`;

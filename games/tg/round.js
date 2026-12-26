@@ -16,6 +16,13 @@ window.TGROUND=function(D){
     if(tb){const r=ctx.pick(D.pool(ctx,E),1);item=r[0];E.pub.tb=true}
     else{E.pub.i++;if(E.pub.i>=E.pub.n)return finish(E,ctx);item=E.eng.list[E.pub.i]}
     if(!item)return finish(E,ctx,true);
+    begin(E,ctx,item,tb)}
+  /* المضيف يغيّر السؤال: نفس الجولة بسؤال ثاني */
+  function skipQ(E,ctx){const P=E.pub;if(!['cd','mem','subj','q'].includes(P.phase))return;const it=ctx.pick(D.pool(ctx,E),1)[0];if(!it){ctx.log('ما بقى سؤال بديل');return}
+    ctx.clearTimer();ctx.log('المضيف غيّر السؤال');if(D.subject&&P.phase!=='cd')E.eng.keepS=P.subj;begin(E,ctx,it,!!P.tb)}
+  /* المضيف يغيّر صاحب الدور */
+  function chPlayer(E,ctx){const P=E.pub;if(P.phase!=='subj'||!D.swapSubj)return;const u=D.swapSubj(E,ctx,P.subj);if(!u){ctx.log('ما فيه لاعب ثاني متصل');return}ctx.log('تغيّر اللاعب: '+ctx.name(u));P.subj=u}
+  function begin(E,ctx,item,tb){
     const P=D.prep(E,item,ctx);E.eng.sec=P.secret;E.eng.item=item;
     E.pub.q={qid:'q'+(tb?'tb':E.pub.i)+'_'+ctx.now()%100000,...P.pub};if(!tb&&E.eng.gold===E.pub.i)E.pub.q.gold=1;
     E.eng.subs={};E.pub.done={};E.pub.wrong={};E.pub.lock={};E.pub.lastWrong=null;E.pub.rev=null;ctx.clearSug();
@@ -24,7 +31,7 @@ window.TGROUND=function(D){
     afterCd(E,ctx)}
   function afterCd(E,ctx){E.pub.q.cdDone=1;
     if(D.mem){E.pub.phase='mem';E.pub.q.memEnd=ctx.now()+D.mem(E)*1000;ctx.setTimer(D.mem(E),'mem');return}
-    if(D.subject){const su=D.subject(E,ctx);if(su==null){if(E.pub.tb)return finish(E,ctx,true);E.pub.n=E.pub.i;return finish(E,ctx)}E.pub.phase='subj';E.pub.subj=su;ctx.setTimer(+E.pub.cfg.time?Math.max(20,+E.pub.cfg.time):0,'subj');return}
+    if(D.subject){let su=E.eng.keepS;delete E.eng.keepS;if(!su||!ctx.players().some(p=>p.uid===su&&p.on))su=D.subject(E,ctx);if(su==null){if(E.pub.tb)return finish(E,ctx,true);E.pub.n=E.pub.i;return finish(E,ctx)}E.pub.phase='subj';E.pub.subj=su;ctx.setTimer(+E.pub.cfg.time?Math.max(20,+E.pub.cfg.time):0,'subj');return}
     openQ(E,ctx)}
   function openQ(E,ctx){E.pub.phase='q';E.pub.q.start=ctx.now();if(D.onOpen)D.onOpen(E,ctx);const t=D.qtime?D.qtime(E):(+E.pub.cfg.time||0);if(t)ctx.setTimer(t,'q');else ctx.clearTimer()}
   function allIn(E,ctx){if(D.isDone)return D.isDone(E,ctx,who(E,ctx));const w=who(E,ctx);return w.length&&w.every(k=>E.eng.subs[k]!=null)}
@@ -80,9 +87,9 @@ window.TGROUND=function(D){
     const fn=E.eng.funny||[];if(fn.length){const x=fn[Math.floor(Math.random()*fn.length)];out.push(['😂','إجابة ما تنسى',nm(x.k),'"'+x.v+'"'])}
     return out.length?out:null}
   function finish(E,ctx,afterTb){
-    const tbN=E.eng.tbN||0;const canTb=!afterTb&&!D.noTb&&tbN<10;
-    if(solo(E)){const arr=Object.entries(E.pub.ps||{}).sort((a,b)=>b[1]-a[1]);
-      if(canTb&&arr.length>1&&arr[0][1]===arr[1][1]&&arr[0][1]>0){E.eng.tbN=tbN+1;E.pub.tbP=null;E.pub.tbT=arr.filter(x=>x[1]===arr[0][1]).map(x=>x[0]);E.pub.tbN=tbN+1;E.pub.phase='tbready';return}
+    const tbN=E.eng.tbN||0;const canTb=!afterTb&&!D.noTb&&tbN<999;
+    if(solo(E)){const arr=ctx.rankAll(E.pub.ps);
+      if(canTb&&arr.length>1&&arr[0][1]===arr[1][1]){E.eng.tbN=tbN+1;E.pub.tbP=null;E.pub.tbT=arr.filter(x=>x[1]===arr[0][1]).map(x=>x[0]);E.pub.tbN=tbN+1;E.pub.phase='tbready';return}
       E.pub.stats=mkStats(E,ctx);
       ctx.end({w:-1,soloWinner:arr[0]&&arr[0][1]>0?ctx.name(arr[0][0]):null,rank:arr.slice(0,20),tie:arr.length>1&&arr[0][1]===arr[1][1]})}
     else{const s=E.pub.score;if(s[0]===s[1]&&canTb){E.eng.tbN=tbN+1;E.pub.tbN=tbN+1;E.pub.phase='tbready';return}E.pub.stats=mkStats(E,ctx);ctx.end({w:s[0]===s[1]?-1:(s[0]>s[1]?0:1)})}}
@@ -98,7 +105,8 @@ window.TGROUND=function(D){
       if(c==='veto'&&a&&a.u){veto(E,ctx,a.u);return}
       if((c==='msel'||c==='merge'||c==='unmerge')&&a&&a.u){merge(E,ctx,c,a.u);return}
       if(c==='ovr'&&a&&a.kk!=null){override(E,ctx,String(a.kk),!!a.ok);return}
-      if(c==='next'){if(P.phase==='cd'){ctx.clearTimer();afterCd(E,ctx);return}if(P.phase==='rev'&&P.tb)finish(E,ctx,false);else if(P.phase==='ready'||P.phase==='rev')start(E,ctx);else if(P.phase==='tbready')start(E,ctx,true);else if(P.phase==='q')reveal(E,ctx);else if(P.phase==='mem'){ctx.clearTimer();openQ(E,ctx)}else if(P.phase==='subj'){/* تخطي صاحب الدور */P.subjSkip=1;start(E,ctx)}}},
+      if(c==='newq'){skipQ(E,ctx);return}if(c==='chp'){chPlayer(E,ctx);return}
+      if(c==='next'){if(P.phase==='cd'){ctx.clearTimer();afterCd(E,ctx);return}if(P.phase==='rev'&&P.tb)finish(E,ctx,false);else if(P.phase==='ready'||P.phase==='rev')start(E,ctx);else if(P.phase==='tbready')start(E,ctx,true);else if(P.phase==='q')reveal(E,ctx);else if(P.phase==='mem'){ctx.clearTimer();openQ(E,ctx)}else if(P.phase==='subj'){/* تخطي صاحب الدور */start(E,ctx)}}},
     act(E,u,a,ctx){const P=E.pub;
       if(P.phase==='subj'&&a.k==='subj'&&u===P.subj&&a.qid===P.q.qid){E.eng.sec=D.subjAns?D.subjAns(E,a.v):a.v;openQ(E,ctx);return}
       if(P.phase!=='q'||a.k!=='submit'||a.qid!==P.q.qid)return;if(u===P.subj)return;
@@ -111,11 +119,11 @@ window.TGROUND=function(D){
       E.eng.subs[key]={v,ts,by:u};P.done[key]=1;if(D.lockWrong&&!solo(E)){P.lock[lk]=1;P.done[lk]=1}if(allIn(E,ctx))reveal(E,ctx)},
     timeout(E,k,ctx){if(k==='cd'&&E.pub.phase==='cd'){afterCd(E,ctx);return}if(k==='mem'&&E.pub.phase==='mem'){openQ(E,ctx);return}if(k==='q')reveal(E,ctx);else if(k==='subj'&&E.pub.phase==='subj'){ctx.log('صاحب الدور ما جاوب، نكمل');start(E,ctx)}},
     onPlayers(E,ctx){if(E.pub.phase==='q'&&allIn(E,ctx))reveal(E,ctx)},
-    bar(V){const P=V.pub;if(P.phase==='ready')return P.n?[{c:'next',l:'▶ ابدأ'}]:[];if(P.phase==='rev')return [{c:'next',l:P.tb||P.i+1>=P.n?'🏁 النتيجة':'التالي ◀'}];if(P.phase==='q'||P.phase==='mem')return [{c:'next',l:P.phase==='mem'?'خلص الحفظ':'اكشف الآن'}];if(P.phase==='tbready')return [{c:'next',l:'⚔️ جولة الحسم'}];if(P.phase==='subj')return [{c:'next',l:'تخطَّ الدور'}];return []},
+    bar(V){const P=V.pub;if(P.phase==='ready')return P.n?[{c:'next',l:'▶ ابدأ'}]:[];if(P.phase==='rev')return [{c:'next',l:P.tb||P.i+1>=P.n?'🏁 النتيجة':'التالي ◀'}];if(P.phase==='q'||P.phase==='mem')return [{c:'next',l:P.phase==='mem'?'خلص الحفظ':'اكشف الآن'},{c:'newq',l:'⏭ سؤال ثاني',cls:''}];if(P.phase==='tbready')return [{c:'next',l:'⚔️ جولة الحسم'}];if(P.phase==='subj')return [{c:'chp',l:'🔄 تغيير لاعب',cls:''},{c:'newq',l:'⏭ سؤال ثاني',cls:''}];return []},
     view(V){const P=V.pub;if(P.phase==='end')return endView(V);
       if(P.phase==='ready'&&!P.n)return `<div class="card" style="text-align:center"><div class="hic">🤷</div><p class="big" style="font-size:24px">ما فيه محتوى يناسب اختياركم</p><p class="hint">${V.isHost?'ارجع للغرفة وغيّر الفئات أو الصعوبة':'ننتظر المضيف يغيّر الإعدادات'}</p></div>`;
       if(P.phase==='ready')return `<div class="card" style="text-align:center"><div class="hic">${window.TG_ART?`<div class="hart">${window.TG_ART}</div>`:(D.icon||'🎯')}</div><p class="big" style="font-size:32px">${P.n===1?'جولة وحدة':P.n===2?'جولتين':P.n+' '+(P.n>10?'جولة':'جولات')}</p><p class="hint">${V.isHost?'اضغط ابدأ من الشريط تحت':'ننتظر المضيف يبدأ'}</p></div>`;
-      if(P.phase==='tbready'){const nms=(P.tbT||[]).map(u=>esc(V.name(u)));return `<div class="card" style="text-align:center"><div class="hic">⚔️</div><p class="big" style="font-size:30px">تعادل!</p><p class="hint">${nms.length?'تعادل بين '+(nms.length>2?nms.slice(0,-1).join('، ')+' و'+nms[nms.length-1]:nms.join(' و'))+'. جولة زيادة والكل يلعب':'جولة حسم بين الفريقين'}${(P.tbN||1)>1?' (مرة '+P.tbN+')':''}، ونكمل لين يطلع فايز</p></div>`}
+      if(P.phase==='tbready'){const nms=(P.tbT||[]).map(u=>esc(V.name(u)));return `<div class="card" style="text-align:center"><div class="hic">⚔️</div><p class="big" style="font-size:30px">تعادل!</p><p class="hint">${nms.length?(P.ps&&!Object.values(P.ps).some(x=>x)?'ما أحد سجّل نقاط للحين. تعادل بين ':'تعادل بين ')+(nms.length>2?nms.slice(0,-1).join('، ')+' و'+nms[nms.length-1]:nms.join(' و'))+'. جولة زيادة والكل يلعب':'جولة حسم بين الفريقين'}${(P.tbN||1)>1?' (مرة '+P.tbN+')':''}، ونكمل لين يطلع فايز</p></div>`}
       const q=P.q;if(!q)return V.wait('لحظات…');
       if(P.phase==='cd')return cdView(V,q);
       const head=`<div class="card"><span class="tag">${P.tb?'جولة الحسم':`جولة ${P.i+1} من ${P.n}`}</span>${q.gold?'<span class="tag gold">⭐ سؤال الذهب: النقاط دبل</span>':''}${D.qView(V,q)}</div>`;

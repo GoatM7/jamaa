@@ -1,6 +1,6 @@
 /* قدّرها — الأقرب للرقم الصحيح */
 (function(){
-const fmt=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
+const fmt=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:2,useGrouping:Math.abs(n)>=10000});
 const Dt=()=>window.TG_DATA_qadir||{q:[]};
 const isYear=(a,u,q)=>Number.isInteger(a)&&a>0&&a<=2100&&(/^(سنة|عام|السنة|هجرية|هـ)$/.test(String(u||'').trim())||/^في أي (عام|سنة)/.test(String(q||'').trim()));
 const YT=[[0,5],[2,4],[5,3],[10,2],[25,1]],PT=[[0,5],[5,4],[15,3],[30,2],[50,1]],MT=[[0,5],[1,4],[3,3],[7,2],[15,1]];
