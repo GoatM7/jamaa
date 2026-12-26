@@ -1,7 +1,7 @@
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {getAuth,signInAnonymously,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import {getDatabase,ref,get,set,update,remove,onValue,onDisconnect,serverTimestamp,runTransaction} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
-import {firebaseConfig} from './firebase-config.js?v=1798219949';
+import {firebaseConfig} from './firebase-config.js?v=1798254640';
 
 const AS=(new URLSearchParams(location.search).get('as')||'').replace(/\W/g,'').slice(0,8);
 const app=AS?initializeApp(firebaseConfig,'t_'+AS):initializeApp(firebaseConfig),auth=getAuth(app),db=getDatabase(app);
@@ -35,6 +35,7 @@ function playerList(){
 }
 window.__room={
   showQR:()=>showQR(),
+  showPlayers:()=>showPlayers(),
   get me(){return uid},
   ns:AS,
   _dbg:()=>({pubV,privV,meta,uid,code,curGame,gs:gameSubs.size}),
@@ -212,7 +213,7 @@ function openGame(id,gs){
   curGame=id;curGs=gs;curMode=isHost()?'host':'player';
   if(!tg&&isScreen()){/* الشاشة ما تشارك في الألعاب الفردية القديمة */$('#scrnote').hidden=false;$('#scrnote').querySelector('b').textContent=GAMES.find(x=>x.id===id).name;return}
   $('#scrnote').hidden=true;
-  frame.src=g.file+(tg?'?g='+id+'&':'?')+'net='+curMode+'&gs='+gs+(AS?'&as='+AS:'')+'&v=1798219949';stage.style.background=g.bg;stage.classList.add('on');hub.classList.add('off');
+  frame.src=g.file+(tg?'?g='+id+'&':'?')+'net='+curMode+'&gs='+gs+(AS?'&as='+AS:'')+'&v=1798254640';stage.style.background=g.bg;stage.classList.add('on');hub.classList.add('off');
 }
 /* تحديث تلقائي: إذا نزل تحديث جديد يتطبق بنفسه في لحظة آمنة (بين الجولات أو في الغرفة) بدون ما تطلعون */
 const JV=window.__JV||'';let upPend=null,upBusy=false;
@@ -419,13 +420,18 @@ function again(){const l=meta&&meta.last;if(!l)return;const g=TGR().find(x=>x.id
 /* جدول السهرة */
 /* بطل الجمعة: كل فوز (لحاله أو مع فريقه) ينحسب للاعب */
 function champ(s){const c={};s.forEach(x=>(x.wn||[]).forEach(n=>c[n]=(c[n]||0)+1));const a=Object.entries(c).sort((x,y)=>y[1]-x[1]);if(!a.length)return '';const top=a[0][1];const kings=a.filter(x=>x[1]===top).map(x=>x[0]);
-  return `<div class="champ"><span>👑</span><div><small>${kings.length>1?'أبطال الجمعة للحين':'بطل الجمعة للحين'}</small><b>${kings.map(esc).join(' و')}</b></div><em>${top} ${top===1?'فوز':top===2?'فوزين':'فوز'}</em></div><div class="chl">${a.slice(0,10).map(([n,k],i)=>`<span>${i<3?['🥇','🥈','🥉'][i]:''} ${esc(n)} <b>${k}</b></span>`).join('')}</div>`}
+  return `<div class="champ"><span>👑</span><div><small>${kings.length>1?'أبطال الجمعة للحين':'بطل الجمعة للحين'}</small><b>${kings.map(esc).join(' و')}</b></div><em>${top===1?'فوز واحد':top===2?'فوزين':top<=10?top+' انتصارات':top+' فوز'}</em></div><div class="chl">${a.slice(0,10).map(([n,k],i)=>`<span>${i<3?['🥇','🥈','🥉'][i]:''} ${esc(n)} <b>${k}</b></span>`).join('')}</div>`}
 function renderSession(){const el=$('#sess');const s=(meta&&meta.session)||[];el.hidden=!s.length;if(!s.length)return;
   const w=[0,0];s.forEach(x=>{if(x.w===0||x.w===1)w[x.w]++});
   $('#sessb').innerHTML=`<div class="tcols">${[0,1].map(t=>`<div class="tsc" style="--tc:${tInfo(t).c}"><i>${tInfo(t).sh}</i>${esc(tInfo(t).n)}<b>${w[t]}</b></div>`).join('')}</div>
-  ${champ(s)}<ol class="sl">${s.slice().reverse().slice(0,12).map(x=>`<li><span>${esc(x.name)}</span><b>${x.solo?'🏅 '+esc(x.solo):x.w===0||x.w===1?`<span style="color:${tInfo(x.w).c}">${tInfo(x.w).sh} ${esc(tInfo(x.w).n)}</span>`:'تعادل'}</b></li>`).join('')}</ol>`}
+  ${champ(s)}<ol class="sl">${s.slice().reverse().slice(0,12).map(x=>`<li><span>${esc(x.name)}</span><b>${x.solo?'🏅 '+esc(x.solo):x.w===0||x.w===1?`<span style="color:${tInfo(x.w).c}">${tInfo(x.w).sh} ${esc(tInfo(x.w).n)}</span>`:(x.wn&&x.wn.length?'🏅 '+esc(x.wn.join(' و')):'—')}</b></li>`).join('')}</ol>`}
 
 /* QR */
+/* المضيف يستبعد لاعب من داخل اللعبة (بدون الرجوع للغرفة) */
+function showPlayers(){if(!isHost())return;const o=$('#qr');const draw=()=>{const pl=Object.entries(members||{}).filter(([u,m])=>m&&m.name&&u!==uid&&m.role!=='screen');
+  o.innerHTML=`<div class="box"><h3 style="justify-content:center">👥 اللاعبين</h3><p style="text-align:center;margin:0 0 8px">اللي تستبعده يطلع من اللعبة ومن الغرفة، ويقدر يرجع بالكود</p><div class="kpl">${pl.length?pl.map(([u,m])=>`<div class="kpr"><span class="${m.on===false?'off':''}">${esc(m.name)}${m.on===false?' <small>(منقطع)</small>':''}</span><button type="button" class="b3" data-kx="${u}">🚪 استبعد</button></div>`).join(''):'<p style="text-align:center">ما فيه لاعبين غيرك</p>'}</div><button class="b3" data-no>إغلاق</button></div>`};
+  draw();o.hidden=false;o.onclick=e=>{const k=e.target.closest('[data-kx]');if(k){const u=k.dataset.kx,m=members[u];if(k.dataset.arm){remove(R('members/'+u)).then(()=>{toast('طلع '+(m?m.name:''));setTimeout(draw,300)}).catch(()=>toast('ما ضبط، جرّب مرة ثانية'))}else{k.dataset.arm='1';k.textContent='متأكد؟ اضغط مرة ثانية'}return}
+    if(e.target.closest('[data-no]')||e.target===o)o.hidden=true}}
 function showQR(){const o=$('#qr');let svg='';try{const q=qrcode(0,'M');q.addData(link());q.make();svg=q.createSvgTag({cellSize:6,margin:2,scalable:true})}catch(e){svg='<p>ما قدرنا نسوي الرمز</p>'}
   o.innerHTML=`<div class="box" style="text-align:center"><h3 style="justify-content:center">امسح وادخل الغرفة</h3><div class="qrw">${svg}</div><b class="qcode">${code}</b><button class="b3" data-no>إغلاق</button></div>`;o.hidden=false;o.onclick=e=>{if(e.target.closest('[data-no]')||e.target===o)o.hidden=true}}
 
