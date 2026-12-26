@@ -82,7 +82,7 @@ window.TGROUND=function(D){
   function finish(E,ctx,afterTb){
     const tbN=E.eng.tbN||0;const canTb=!afterTb&&!D.noTb&&tbN<10;
     if(solo(E)){const arr=Object.entries(E.pub.ps||{}).sort((a,b)=>b[1]-a[1]);
-      if(canTb&&arr.length>1&&arr[0][1]===arr[1][1]&&arr[0][1]>0){E.eng.tbN=tbN+1;E.pub.tbP=arr.filter(x=>x[1]===arr[0][1]).map(x=>x[0]);E.pub.tbN=tbN+1;E.pub.phase='tbready';return}
+      if(canTb&&arr.length>1&&arr[0][1]===arr[1][1]&&arr[0][1]>0){E.eng.tbN=tbN+1;E.pub.tbP=null;E.pub.tbT=arr.filter(x=>x[1]===arr[0][1]).map(x=>x[0]);E.pub.tbN=tbN+1;E.pub.phase='tbready';return}
       E.pub.stats=mkStats(E,ctx);
       ctx.end({w:-1,soloWinner:arr[0]&&arr[0][1]>0?ctx.name(arr[0][0]):null,rank:arr.slice(0,20),tie:arr.length>1&&arr[0][1]===arr[1][1]})}
     else{const s=E.pub.score;if(s[0]===s[1]&&canTb){E.eng.tbN=tbN+1;E.pub.tbN=tbN+1;E.pub.phase='tbready';return}E.pub.stats=mkStats(E,ctx);ctx.end({w:s[0]===s[1]?-1:(s[0]>s[1]?0:1)})}}
@@ -115,7 +115,7 @@ window.TGROUND=function(D){
     view(V){const P=V.pub;if(P.phase==='end')return endView(V);
       if(P.phase==='ready'&&!P.n)return `<div class="card" style="text-align:center"><div class="hic">🤷</div><p class="big" style="font-size:24px">ما فيه محتوى يناسب اختياركم</p><p class="hint">${V.isHost?'ارجع للغرفة وغيّر الفئات أو الصعوبة':'ننتظر المضيف يغيّر الإعدادات'}</p></div>`;
       if(P.phase==='ready')return `<div class="card" style="text-align:center"><div class="hic">${window.TG_ART?`<div class="hart">${window.TG_ART}</div>`:(D.icon||'🎯')}</div><p class="big" style="font-size:32px">${P.n===1?'جولة وحدة':P.n===2?'جولتين':P.n+' '+(P.n>10?'جولة':'جولات')}</p><p class="hint">${V.isHost?'اضغط ابدأ من الشريط تحت':'ننتظر المضيف يبدأ'}</p></div>`;
-      if(P.phase==='tbready'){const nms=(P.tbP||[]).map(u=>esc(V.name(u)));return `<div class="card" style="text-align:center"><div class="hic">⚔️</div><p class="big" style="font-size:30px">تعادل!</p><p class="hint">${nms.length?'جولة حسم بين '+(nms.length>2?nms.slice(0,-1).join('، ')+' و'+nms[nms.length-1]:nms.join(' و')):'جولة حسم بين الفريقين'}${(P.tbN||1)>1?' (مرة '+P.tbN+')':''}، ونكمل لين يطلع فايز</p></div>`}
+      if(P.phase==='tbready'){const nms=(P.tbT||[]).map(u=>esc(V.name(u)));return `<div class="card" style="text-align:center"><div class="hic">⚔️</div><p class="big" style="font-size:30px">تعادل!</p><p class="hint">${nms.length?'تعادل بين '+(nms.length>2?nms.slice(0,-1).join('، ')+' و'+nms[nms.length-1]:nms.join(' و'))+'. جولة زيادة والكل يلعب':'جولة حسم بين الفريقين'}${(P.tbN||1)>1?' (مرة '+P.tbN+')':''}، ونكمل لين يطلع فايز</p></div>`}
       const q=P.q;if(!q)return V.wait('لحظات…');
       if(P.phase==='cd')return cdView(V,q);
       const head=`<div class="card"><span class="tag">${P.tb?'جولة الحسم':`جولة ${P.i+1} من ${P.n}`}</span>${q.gold?'<span class="tag gold">⭐ سؤال الذهب: النقاط دبل</span>':''}${D.qView(V,q)}</div>`;

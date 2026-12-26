@@ -91,6 +91,7 @@ html.tg[data-host] .main{padding-bottom:calc(92px + var(--sb))}
 .hostbar{position:fixed;left:10px;right:10px;bottom:calc(10px + var(--sb));z-index:20;display:flex;gap:6px;background:var(--ink);border-radius:16px;padding:6px;box-shadow:5px 5px 0 rgba(20,16,38,.25);overflow-x:auto;max-width:540px;margin:0 auto}
 .hb{flex:1 0 auto;min-height:46px;min-width:46px;border-radius:11px;background:rgba(255,255,255,.12);color:#fff;font:700 15px var(--fd);padding:0 12px;white-space:nowrap}
 .hb.go{background:var(--lime);color:var(--ink)}
+#gocd{position:fixed;inset:0;z-index:90;background:rgba(20,16,38,.82);display:grid;place-items:center}#gocd[hidden]{display:none}#gocd .gocard{text-align:center;color:#fff}#gocd small{display:block;font:700 18px var(--fb);opacity:.85}#gocd b{display:block;font:900 120px/1.1 var(--fd);animation:gopop .9s cubic-bezier(.3,1.6,.5,1) infinite}#gocd b.go{font-size:84px;color:#ffd43b}#gocd span{font:700 18px var(--fb);opacity:.85}@keyframes gopop{0%{transform:scale(.6);opacity:.2}30%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
 #menu,#how{position:fixed;inset:0;z-index:40;background:rgba(20,16,38,.55);display:grid;place-items:end center}
 .sheet{width:min(540px,100%);max-height:88vh;overflow:auto;background:#fff;border:var(--ol);border-bottom:0;border-radius:22px 22px 0 0;padding:20px 16px calc(20px + var(--sb));display:grid;gap:12px;animation:up .3s cubic-bezier(.2,1.2,.3,1)}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
@@ -151,16 +152,16 @@ html.th .tgtop h1{color:var(--ink)}
 <div id="app"></div>
 <div id="menu" hidden></div>
 <div id="how" hidden></div>
-<script src="registry.js?v=1798219949"></script>
-<script src="themes.js?v=1798219949"></script>
-<script src="core.js?v=1798219949"></script>
-<script src="round.js?v=1798219949"></script>
+<script src="registry.js?v=1798254640"></script>
+<script src="themes.js?v=1798254640"></script>
+<script src="core.js?v=1798254640"></script>
+<script src="round.js?v=1798254640"></script>
 <script>
 (function(){const g=new URLSearchParams(location.search).get('g');if(!/^[a-z0-9]+$/.test(g||''))return;
 try{if(parent.__room&&parent.__room.meta().host===parent.__room.me)document.documentElement.setAttribute('data-host','')}catch(e){}
 try{const T=(window.TG_THEME||{})[g];if(T){const v=T.v,d=document.documentElement;d.classList.add('th');const st=d.style;[['--bg',v.bg],['--ink',v.ink],['--mut',v.mut],['--gc',v.acc],['--sun',v.acc2],['--gct',v['acc-t']||'#fff'],['--fd',v.fd],['--bg2',v.bg2]].forEach(([k,x])=>x&&st.setProperty(k,x));window.TG_TC=[v.A,v.B];const l=document.createElement('link');l.rel='stylesheet';l.href=T.font;document.head.appendChild(l);window.TG_ART=T.art;window.TG_PAT=v.pat}}catch(e){}
 try{const R=(window.TG_REG||[]).find(x=>x.id===g);if(R){if(!window.TG_THEME||!window.TG_THEME[g])document.documentElement.style.setProperty('--gc',R.col);document.title=R.name;const w=document.getElementById('world');if(window.TG_PAT){w.innerHTML='<div class="pat"></div>';w.querySelector('.pat').style.backgroundImage=window.TG_PAT}else w.innerHTML=[[8,12],[78,22],[20,62],[70,78],[45,40]].map(([x,y],i)=>`<i style="left:${x}%;top:${y}%;animation-delay:${-i*1.7}s">${R.icon}</i>`).join('')}}catch(e){}
-  const s=document.createElement('script');s.src='g_'+g+'.js?v=1798219949';document.body.appendChild(s)})();
+  const s=document.createElement('script');s.src='g_'+g+'.js?v=1798254640';document.body.appendChild(s)})();
 </script>
 </body>
 </html>

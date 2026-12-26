@@ -58,7 +58,7 @@ function mkStats(E,ctx){const S=E.eng.st||{};const ks=Object.keys(S);if(!ks.leng
 function finish(E,ctx,afterTb){
   const solo=E.pub.cfg.mode==='solo';const tbN=E.eng.tbN||0;const canTb=!afterTb&&tbN<10;
   if(solo){const ps=E.pub.ps||{};const arr=Object.entries(ps).sort((x,y)=>y[1]-x[1]);
-    if(canTb&&arr.length>1&&arr[0][1]===arr[1][1]&&arr[0][1]>0){E.eng.tbN=tbN+1;E.pub.tbN=tbN+1;E.pub.tbP=arr.filter(x=>x[1]===arr[0][1]).map(x=>x[0]);E.pub.phase='tbready';return}
+    if(canTb&&arr.length>1&&arr[0][1]===arr[1][1]&&arr[0][1]>0){E.eng.tbN=tbN+1;E.pub.tbN=tbN+1;E.pub.tbP=null;E.pub.tbT=arr.filter(x=>x[1]===arr[0][1]).map(x=>x[0]);E.pub.phase='tbready';return}
     E.pub.stats=mkStats(E,ctx);
     ctx.end({w:-1,soloWinner:arr[0]?ctx.name(arr[0][0]):null,rank:arr.slice(0,20),tie:arr.length>1&&arr[0][1]===arr[1][1]})}
   else{const s=E.pub.score;if(s[0]===s[1]&&canTb){E.eng.tbN=tbN+1;E.pub.tbN=tbN+1;E.pub.phase='tbready';return}E.pub.stats=mkStats(E,ctx);ctx.end({w:s[0]===s[1]?-1:(s[0]>s[1]?0:1)})}
@@ -82,7 +82,7 @@ TG.register({
     const progress=P.n?`<span class="tag">${P.tb?'سؤال الحسم':`سؤال ${Math.max(1,P.i+1)} من ${P.n}`}</span>${P.q&&P.q.gold?'<span class="tag gold">⭐ سؤال الذهب: النقاط دبل</span>':''}`:'';
     if(P.phase==='end')return endView(V);
     if(P.phase==='ready')return `<div class="card">${progress}<p class="big">⚡ جاهزين؟</p><p class="hint">${solo?'كل واحد يلعب لحاله':'نقاط الفريق = متوسط نقاط أعضائه'} • ${P.n} سؤال • ${P.cfg.time} ثانية</p>${V.isHost?'':'<p class="hint">ننتظر المضيف يبدأ…</p>'}</div>${board(V)}`;
-    if(P.phase==='tbready'){const nms=(P.tbP||[]).map(u=>esc(V.name(u)));return `<div class="card"><p class="big">⚔️ تعادل!</p><p class="hint">${nms.length?'سؤال حسم بين '+nms.join(' و'):'سؤال حسم بين الفريقين'}${(P.tbN||1)>1?' (مرة '+P.tbN+')':''}، ونكمل لين يطلع فايز</p></div>${board(V)}`}
+    if(P.phase==='tbready'){const nms=(P.tbT||[]).map(u=>esc(V.name(u)));return `<div class="card"><p class="big">⚔️ تعادل!</p><p class="hint">${nms.length?'تعادل بين '+nms.join(' و')+'. سؤال زيادة والكل يلعب':'سؤال حسم بين الفريقين'}${(P.tbN||1)>1?' (مرة '+P.tbN+')':''}، ونكمل لين يطلع فايز</p></div>${board(V)}`}
     if(P.phase==='cd'){const left=Math.max(1,Math.ceil(((P.cd&&P.cd.end)||0)-V.now())/1000);return `<div class="cdw ${P.cd&&P.cd.gold?'gold':''}">${P.cd&&P.cd.gold?'<p class="cdg">⭐ سؤال الذهب ⭐<small>النقاط دبل</small></p>':''}<p class="hint">${P.tb?'سؤال الحسم':`سؤال ${P.i+1} من ${P.n}`}</p><div class="cdn" id="cdn">${Math.max(1,Math.ceil((((P.cd&&P.cd.end)||0)-V.now())/1000))}</div><p class="hint">استعدوا… السؤال جاي ⚡</p></div>`}
     const q=P.q;const answered=Object.keys(P.ans||{}).length,tot=V.players().filter(p=>solo||p.t>=0).length;
     const canAns=role==='player'&&(solo||V.myT>=0)&&!(P.tb&&solo&&P.tbP&&!P.tbP.includes(V.me));

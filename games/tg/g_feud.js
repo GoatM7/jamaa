@@ -77,7 +77,7 @@ function solReveal(E,ctx){if(E.pub.phase!=='play')return;ctx.clearTimer();const 
   Object.keys(E.priv).forEach(u=>{if(E.priv[u]){delete E.priv[u].mine;delete E.priv[u].msg}});
   E.pub.rev={all:all(E),src:E.eng.it.src,gain,by,wr,ov:{}};E.pub.phase='rev'}
 function solFinish(E,ctx,noMore){const arr=Object.entries(E.pub.ps).sort((a,b)=>b[1]-a[1]);const tbN=E.eng.tbN||0;
-  if(!noMore&&tbN<10&&arr.length>1&&arr[0][1]===arr[1][1]&&arr[0][1]>0){E.eng.tbN=tbN+1;E.pub.tb=true;E.pub.tbP=arr.filter(x=>x[1]===arr[0][1]).map(x=>x[0]);E.pub.n+=1;E.pub.phase='tbready';return}
+  if(!noMore&&tbN<10&&arr.length>1&&arr[0][1]===arr[1][1]&&arr[0][1]>0){E.eng.tbN=tbN+1;E.pub.tb=true;E.pub.tbP=null;E.pub.tbT=arr.filter(x=>x[1]===arr[0][1]).map(x=>x[0]);E.pub.n+=1;E.pub.phase='tbready';return}
   ctx.end({w:-1,soloWinner:arr[0]&&arr[0][1]>0?ctx.name(arr[0][0]):null,rank:arr.slice(0,20),tie:arr.length>1&&arr[0][1]===arr[1][1]})}
 
 TG.register({data:true,
@@ -119,7 +119,7 @@ function errs(V,L,t){const e=L.err?L.err['t'+t]:0,m=Math.max(1,+V.pub.cfg.errs||
 function head(V,L){return `<div class="card lhead"><span class="tag">${V.pub.tb?'⚔️ قائمة حسم':`${FEUD?'اللوحة':'القائمة'} ${L.no} من ${V.pub.n}`}${L.cat?' • '+esc(L.cat):''}</span>${L.x2?'<p class="lx2">⭐ دبل: النقاط ×2</p>':''}<p class="lq">${esc(L.q)}</p>${FEUD?'':'<p class="hint">رقم 1 الأسهل بنقطة… ورقم 10 الأصعب بعشر نقاط</p>'}</div>`}
 function view(V){const P=V.pub,L=P.L;
   if(P.phase==='end'){const r=P.end;if(r.w===-1&&r.rank)return `${soloHead(V,r,FEUD?'بطل اللوحات':'بطل القوائم')}<div class="rank">${r.rank.map(([u,s],i,A)=>`<div><span>${rkIcon(A,i)}</span><span>${esc(V.name(u))}</span><b>${s}</b></div>`).join('')}</div></div>`;return TG_winTeams(V)}
-  if(P.phase==='ready'||P.phase==='tbready'){const tb=P.phase==='tbready';return `<div class="card" style="text-align:center"><div class="hic">${tb?'⚔️':(window.TG_ART?`<div class="hart">${window.TG_ART}</div>`:O.icon)}</div><p class="big" style="font-size:30px">${tb?'تعادل!':`${P.n} ${FEUD?'لوحات':'قوائم'}`}</p><p class="hint">${tb?(V.solo&&P.tbP?'قائمة حسم بين '+P.tbP.map(u=>esc(V.name(u))).join(' و'):'قائمة حسم، ونكمل لين يطلع فايز'):(V.isHost?'اضغط ابدأ تحت':'ننتظر المضيف')}</p></div>`}
+  if(P.phase==='ready'||P.phase==='tbready'){const tb=P.phase==='tbready';return `<div class="card" style="text-align:center"><div class="hic">${tb?'⚔️':(window.TG_ART?`<div class="hart">${window.TG_ART}</div>`:O.icon)}</div><p class="big" style="font-size:30px">${tb?'تعادل!':`${P.n} ${FEUD?'لوحات':'قوائم'}`}</p><p class="hint">${tb?(V.solo&&P.tbT?'تعادل بين '+P.tbT.map(u=>esc(V.name(u))).join(' و')+'. جولة زيادة والكل يلعب، ونكمل لين يتقدم واحد':'جولة حسم، ونكمل لين يطلع فايز'):(V.isHost?'اضغط ابدأ تحت':'ننتظر المضيف')}</p></div>`}
   if(!L)return '';
   if(V.solo)return soloView(V,P,L);
   let h=head(V,L);
