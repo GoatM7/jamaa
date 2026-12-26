@@ -21,6 +21,8 @@ window.NET=(function(){
   /* اختيارات سريعة لعدد الجولات (تنضاف جنب العداد في إعدادات الألعاب الأصلية) */
   N.endChips=(opts,cur,pp)=>{if(!document.getElementById('endchcss')){const st=document.createElement('style');st.id='endchcss';st.textContent='.row:has(.endch){flex-wrap:wrap}.endch{flex-basis:100%;order:5;display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.endch button{font:inherit;font-weight:700;font-size:14px;padding:6px 12px;border-radius:999px;border:2px solid #141026;background:#fff;color:#141026;cursor:pointer}.endch button.on{background:#141026;color:#fff}';document.head.appendChild(st)}
     return '<div class="endch">'+(pp?`<button type="button" data-a="endSet" data-v="${pp}" class="${+cur===pp?'on':''}">🔁 دور لكل لاعب (${pp})</button>`:'')+opts.map(v=>`<button type="button" data-a="endSet" data-v="${v}" class="${+cur===v?'on':''}">${v}</button>`).join('')+'</div>'};
+  /* سجل الجمعة في الغرفة: الفايزين (كلهم لو تعادلوا) */
+  N.addSession=o=>{try{if(N.host&&R&&R.addSession)R.addSession(o)}catch(e){}};
   N.toast=t=>{try{R.toast(t)}catch(e){}};
   let ridC=0;N.rid=()=>Date.now().toString(36)+'-'+(ridC++);
 
@@ -117,9 +119,9 @@ window.NET=(function(){
 
   /* باركود الغرفة داخل قائمة اللعبة (للمضيف) */
   if(N.host&&R.showQR){
-    const addQR=()=>{document.querySelectorAll('[data-a="quit"]').forEach(q=>{const box=q.parentElement;if(!box||box.querySelector('[data-nqr]'))return;const b=document.createElement('button');b.type='button';b.setAttribute('data-nqr','');b.className=q.classList.contains('mi')?'mi':'btn s';b.innerHTML=(q.classList.contains('mi')?'<span style="font-size:20px">📱</span>':'📱 ')+'باركود دخول لاعب جديد';box.insertBefore(b,q)})};
+    const addQR=()=>{document.querySelectorAll('[data-a="quit"]').forEach(q=>{const box=q.parentElement;if(!box||box.querySelector('[data-nqr]'))return;const b=document.createElement('button');b.type='button';b.setAttribute('data-nqr','');b.className=q.classList.contains('mi')?'mi':'btn s';b.innerHTML=(q.classList.contains('mi')?'<span style="font-size:20px">📱</span>':'📱 ')+'باركود دخول لاعب جديد';box.insertBefore(b,q);if(R.showPlayers){const k=document.createElement('button');k.type='button';k.setAttribute('data-npl','');k.className=b.className;k.innerHTML=(q.classList.contains('mi')?'<span style="font-size:20px">👥</span>':'👥 ')+'اللاعبين (استبعاد لاعب)';box.insertBefore(k,q)}})};
     new MutationObserver(addQR).observe(document.body,{childList:true,subtree:true});addQR();
-    document.addEventListener('click',e=>{if(e.target.closest('[data-nqr]')){e.stopImmediatePropagation();e.preventDefault();try{R.showQR()}catch(x){}}},true);
+    document.addEventListener('click',e=>{if(e.target.closest('[data-nqr]')){e.stopImmediatePropagation();e.preventDefault();try{R.showQR()}catch(x){}}},true);document.addEventListener('click',e=>{if(e.target.closest('[data-npl]')){e.stopImmediatePropagation();e.preventDefault();try{R.showPlayers()}catch(x){}}},true);
   }
 
   /* لاعب رجع من جوال ثاني: المضيف يبدّل معرّفه في حالة اللعبة (S) عشان تبقى نقاطه */

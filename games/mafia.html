@@ -351,7 +351,7 @@ body.night .stars{opacity:1}
 <div class="sheet" id="sheet" hidden></div>
 <div class="toast" id="toast" role="status"></div>
 <div class="flash" id="flash"></div>
-<script src="net.js?v=1798219949"></script>
+<script src="net.js?v=1798254640"></script>
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -407,7 +407,7 @@ const OPT_ROLES=['doc','det','sni','may','jok','god'];
 function roleDesc(k){const c=S.cfg;return{
 mafia:'كل ليلة تختار مع فريقك ضحية. بالنهار اندمج مع الناس ولا تنكشف. تفوزون إذا صار عددكم يساوي عدد الباقين.',
 god:'رئيس المافيا. تقتل مع فريقك كل ليلة، وإذا سأل عنك المحقق يطلع له إنك "مو مافيا".',
-doc:'كل ليلة تختار شخص تحميه. إذا هاجمته المافيا يعيش.'+(c.docSelf?' تقدر تحمي نفسك.':' ما تقدر تحمي نفسك.'),
+doc:'كل ليلة تختار شخص تحميه. إذا هاجمته المافيا يعيش.'+(c.docSelf?' تقدر تحمي نفسك.':' ما تقدر تحمي نفسك.')+' وما تقدر تحمي نفس الشخص ليلتين ورا بعض.',
 det:'كل ليلة تختار شخص وتعرف هل هو مافيا أو لا. ساعد المدينة بدون ما تكشف نفسك.',
 jok:'أنت لحالك! تفوز إذا طلّعوك بالتصويت. وإذا قتلتك المافيا تخسر.',
 sni:'مع المدينة. إذا متّ بأي طريقة، تاخذ معك شخص بطلقة أخيرة.',
@@ -619,13 +619,18 @@ function vP2(){
   <button class="btn p" data-a="start" ${err?'disabled':''}>وزّع الأدوار</button></section>`}
 
 /* ======== اللعبة ======== */
+/* عدالة القرعة: اللي ما جاه الدور من فترة تزيد فرصته (والقرعة تبقى عشوائية) */
+function fairPick(names,k,key){let C={};try{C=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){}const c=names.map(n=>C[n]||0),mn=Math.min(...c);
+  let idx=names.map((_,i)=>i),out=[];while(out.length<k&&idx.length){const w=idx.map(i=>1/Math.pow(1+c[i]-mn,2));let r=Math.random()*w.reduce((a,b)=>a+b,0),j=0;for(;j<idx.length-1;j++){r-=w[j];if(r<=0)break}out.push(idx[j]);idx.splice(j,1)}
+  out.forEach(i=>{C[names[i]]=(C[names[i]]||0)+1});try{localStorage.setItem(key,JSON.stringify(C))}catch(e){}return out}
 function startGame(){
   if(setupErr())return;
   const c=S.cfg,n=S.players.length;let pool=[];
   for(let i=0;i<c.mafia;i++)pool.push(i===0&&c.roles.god?'god':'mafia');
   ['doc','det','jok','sni','may'].forEach(k=>{if(c.roles[k])pool.push(k)});
   while(pool.length<n)pool.push('cit');
-  pool=shuffle(pool);
+  {/* المافيا بالقرعة العادلة، وباقي الأدوار عشوائي على الباقين */const mk=pool.filter(r=>r==='mafia'||r==='god'),rest=shuffle(pool.filter(r=>r!=='mafia'&&r!=='god'));
+   const mi=fairPick(S.players.map(p=>p.name),mk.length,'jm_fair_mafia');pool=new Array(n);mi.forEach((i,j)=>pool[i]=mk[j]);let q=0;for(let i=0;i<n;i++)if(pool[i]==null)pool[i]=rest[q++]}
   S.g={active:true,cfg:JSON.parse(JSON.stringify(c)),ps:S.players.map((p,i)=>({name:p.name,c:p.c,role:pool[i],alive:true})),day:0,phase:'reveal',
     flow:{kind:'reveal',list:S.players.map((_,i)=>i),i:0,cover:true},log:[],susp:{},checks:[],ev:[],pend:[],winner:null,timer:null};
   S.view='game';audio();save();render();
@@ -655,7 +660,7 @@ function startNight(){
   g.night={kill:null,save:null};SFX.night();save();render();
 }
 function startVote(cand){
-  const g=G();g.timer=null;stopTick();
+  const g=G();g.timer=null;stopTick();g.vEnd=cand&&window.NET?Date.now()+60000:null;
   if(g.cfg.vote==='hand'){g.phase='hand';g.cand=cand||null;g.hsel=null;save();render();return}
   g.phase='vote';g.votes={};g.cand=cand||null;
   g.flow={kind:'vote',list:aliveIdx(),i:0,cover:true,intro:true};SFX.attn();save();render();
@@ -670,7 +675,7 @@ function finishFlow(){
   if(f.kind==='sniper'){g.phase='ann';g.flow=null;save();render();return}
 }
 function resolveNight(){
-  const g=G(),n=g.night;g.ev=[];g.pend=[];g.ann='dawn';g.flow=null;
+  const g=G(),n=g.night;g.ev=[];g.pend=[];g.ann='dawn';g.flow=null;g.lastSave=n.save;
   if(n.kill!=null){
     if(n.save===n.kill){const t=`المافيا هاجمت ${PL(n.kill).name}… والدكتور أنقذ الموقف!`;g.ev.push({k:'save',i:n.kill,t,name:PL(n.kill).name});addLog(t)}
     else kill(n.kill,'night');
@@ -678,13 +683,15 @@ function resolveNight(){
   g.phase='ann';g.annNew=true;save();render();
 }
 function tally(){
-  const g=G(),cnt={};
-  Object.entries(g.votes).forEach(([v,t])=>{if(t<0)return;const w=(PL(+v).role==='may')?2:1;cnt[t]=(cnt[t]||0)+w});
+  const g=G(),cnt={};let skip=0;
+  Object.entries(g.votes).forEach(([v,t])=>{const w=(PL(+v).role==='may')?2:1;if(t<0){skip+=w;return}cnt[t]=(cnt[t]||0)+w});
   const pool=g.cand||aliveIdx();
-  g.tally=pool.map(i=>({i,v:cnt[i]||0})).sort((a,b)=>b.v-a.v);
-  g.flow=null;g.ev=[];g.pend=[];g.ann='vote';
-  const max=g.tally.length?g.tally[0].v:0,top=g.tally.filter(x=>x.v===max&&max>0).map(x=>x.i);
-  if(top.length>1){g.phase='tie';g.tie=top;save();render();return}
+  g.tally=pool.map(i=>({i,v:cnt[i]||0})).sort((a,b)=>b.v-a.v);if(skip)g.tally.push({i:-1,v:skip});
+  g.flow=null;g.ev=[];g.pend=[];g.ann='vote';g.vEnd=null;
+  const pt=g.tally.filter(x=>x.i>=0);const max=pt.length?pt[0].v:0,top=pt.filter(x=>x.v===max&&max>0).map(x=>x.i);
+  /* "ما أبي أصوّت" ينحسب مثل أي صوت: إذا كان الأكثر ما أحد يطلع، وإذا تعادل مع أحد ينعاد التصويت */
+  if(skip>max){const t='أغلب الأصوات "ما أبي أصوّت"… ما أحد طلع';g.ev.push({k:'none',t});addLog(t);g.phase='ann';g.annNew=true;save();render();return}
+  if(top.length>1||(top.length===1&&skip===max)){g.phase='tie';g.tie=top;g.tieSkip=skip===max&&max>0;g.tieAt=Date.now();save();render();return}
   if(top.length===1)kill(top[0],'vote');else{const t='ما أحد طلع بالتصويت';g.ev.push({k:'none',t});addLog(t)}
   g.phase='ann';g.annNew=true;save();render();
 }
@@ -741,13 +748,14 @@ function vNightAct(p,f){
     note=mates.length?(g.night.kill!=null?`<div class="note">زميلك اختار <b>${esc(PL(g.night.kill).name)}</b>. تقدر توافق أو تغيّر، وآخر اختيار هو المعتمد.</div>`:`<div class="note">فريقك: <b>${mates.map(x=>esc(x.q.name)).join('، ')}</b>. أنت أول واحد يختار، وزميلك بيشوف اختيارك.</div>`):'';
   }else if(p.role==='doc'){
     h='مين تحمي الليلة؟';
-    opts=al.filter(i=>i!==me||g.cfg.docSelf).map(i=>({i,tag:i===me?'(أنت)':''}));
+    {const base=al.filter(i=>i!==me||g.cfg.docSelf);const ok=base.filter(i=>i!==g.lastSave);opts=(ok.length?ok:base).map(i=>({i,tag:i===me?'(أنت)':''}));
+    if(g.lastSave!=null&&ok.length&&PL(g.lastSave).alive)note=`<div class="note" style="--k:${R.doc.col}">ما تقدر تحمي <b>${g.lastSave===me?'نفسك':esc(PL(g.lastSave).name)}</b> الليلة، لأنك ${g.lastSave===me?'حميت نفسك':'حميته'} الليلة اللي فاتت.</div>`}
   }else if(p.role==='det'){
     if(f.stage==='res'){const c=g.checks[g.checks.length-1];const m=c.m;
       return `<section class="view">${actHead(p,'نتيجة التحقيق')}<div class="hero res"><div class="rc">${charSVG(m?"mafia":"unk")}</div><div style="font-family:var(--fd);font-weight:700;font-size:26px">${esc(PL(c.t).name)}</div><div class="big" style="color:${m?'#d0213f':'#0f9d8a'}"><span class="stamp2">${m?'مافيا':'مو مافيا'}</span></div></div><button class="btn p" data-a="next">تم، احفظها في بالك</button></section>`}
     h='مين تبي تكشف؟';
     const prev=g.checks;
-    opts=al.filter(i=>i!==me).map(i=>({i}));
+    opts=al.filter(i=>i!==me).map(i=>{const c=[...prev].reverse().find(x=>x.t===i);return {i,tag:c?(c.m?'🔴 مافيا':'✅ مو مافيا'):''}});
     if(prev.length)note=`<div class="note"><b>تحقيقاتك:</b> ${prev.map(c=>`${esc(PL(c.t).name)} ${c.m?'🔴 مافيا':'🟢 مو مافيا'}`).join(' · ')}</div>`;
     conf='اكشف';
   }else{
@@ -760,15 +768,16 @@ function actHead(p,h){const r=R[p.role];return `<div class="act-h" style="--k:${
 function vVoteAct(p,f){
   const g=G(),me=f.list[f.i];
   const pool=(g.cand||aliveIdx()).filter(i=>i!==me);
+  const cd=g.vEnd?`<div class="note" style="--k:#d0213f;text-align:center">⏱ باقي <b class="mcd" data-end="${g.vEnd}">60</b> ثانية على نهاية التصويت</div>`:'';
   const may=p.role==='may'?`<div class="note" style="--k:${R.may.col}"><b>أنت العمدة:</b> صوتك يُحسب بصوتين.</div>`:'';
-  return `<section class="view"><div class="act-h" style="--k:#d0213f"><span class="ricon">${IC.vote}</span><div class="grow"><p class="hint" style="font-size:14px">${esc(p.name)}</p><h2>مين تبي يطلع؟</h2></div></div>${may}
+  return `<section class="view"><div class="act-h" style="--k:#d0213f"><span class="ricon">${IC.vote}</span><div class="grow"><p class="hint" style="font-size:14px">${esc(p.name)}</p><h2>مين تبي يطلع؟</h2></div></div>${cd}${may}
   ${pickGrid(pool.map(i=>({i})),f.sel,'#d0213f',`<button class="op wide" style="--sel:#5b6478" data-a="sel" data-v="-1" aria-pressed="${f.sel===-1}"><span class="nm" style="flex:none">ما أبي أصوّت</span></button>`)}
   <button class="btn p" data-a="confirm" ${f.sel==null?'disabled':''}>صوّت</button></section>`}
 function vSniperAct(p,f){
   const opts=aliveIdx().map(i=>({i}));
   return `<section class="view">${actHead(p,'طلقتك الأخيرة')}<div class="note" style="--k:${R.sni.col}">اختر شخص ياخذ الطلقة. ما فيه دكتور يقدر ينقذه.</div>${pickGrid(opts,f.sel,R.sni.col)}<button class="btn p" data-a="confirm" ${f.sel==null?'disabled':''}>أطلق</button></section>`}
 function evHTML(e,d){const k={dead:['#d0213f',IC.skull],save:['#0f9d8a',IC.shield],none:['#5b6478',IC.vote]}[e.k];return `<div class="ev ${e.k}" style="--k:${k[0]};animation-delay:${d}s"><span class="e-ic">${k[1]}</span><div class="tx">${esc(e.t)}${e.sub?`<small>${esc(e.sub)}</small>`:''}</div></div>`}
-function barsHTML(){const g=G();const mx=Math.max(1,...g.tally.map(x=>x.v));return `<div class="bars">${g.tally.map(x=>`<div class="bar" style="--k:${PC[PL(x.i).c%PC.length]}"><span class="nm">${esc(PL(x.i).name)}</span><span class="tr"><span class="fl" data-w="${x.v/mx*100}"></span></span><span class="v">${x.v}</span></div>`).join('')}</div>`}
+function barsHTML(){const g=G();const mx=Math.max(1,...g.tally.map(x=>x.v));return `<div class="bars">${g.tally.map(x=>`<div class="bar" style="--k:${x.i<0?'#5b6478':PC[PL(x.i).c%PC.length]}"><span class="nm">${x.i<0?'⏭ ما أبي أصوّت':esc(PL(x.i).name)}</span><span class="tr"><span class="fl" data-w="${x.v/mx*100}"></span></span><span class="v">${x.v}</span></div>`).join('')}</div>`}
 function evList(){const g=G();const over=g.phase==='ann'&&annNext().a==='over';return g.ev.map(e=>over&&g.pend.includes(e.i)?{...e,sub:'اللعبة انتهت قبل طلقته'}:e)}
 function vAnn(){
   const g=G(),nx=annNext(),dawn=g.ann==='dawn';
@@ -796,8 +805,8 @@ function vHand(){
 function vTie(){
   const g=G();
   return `<section class="view">${gTop('تعادل!')}${g.tally?barsHTML():''}
-  <div class="hero" style="gap:10px"><h2>تعادل بين</h2><div class="alive">${g.tie.map(i=>`<span class="chip" style="font-size:17px;padding:6px 14px">${avs(PL(i),26)}${esc(PL(i).name)}</span>`).join('')}</div><p class="hint">تبون تعيدون التصويت بينهم؟</p></div>
-  <button class="btn p" data-a="revote">إعادة التصويت بينهم</button><button class="btn s" data-a="nobody">ما أحد يطلع</button></section>`}
+  <div class="hero" style="gap:10px"><h2>تعادل بين</h2><div class="alive">${g.tie.map(i=>`<span class="chip" style="font-size:17px;padding:6px 14px">${avs(PL(i),26)}${esc(PL(i).name)}</span>`).join('')}${g.tieSkip?'<span class="chip" style="font-size:17px;padding:6px 14px">⏭ ما أبي أصوّت</span>':''}</div><p class="hint">نعيد التصويت بينهم${window.NET?'، وعندكم دقيقة وحدة':''}… يبدأ بعد ثواني</p></div>
+  <button class="btn p" data-a="revote">ابدأ إعادة التصويت الحين</button><button class="btn s" data-a="nobody">ما أحد يطلع</button></section>`}
 function vOver(){
   const g=G(),w=g.winner,T=w==='j'?{n:'الجوكر فاز!',col:R.jok.col,ic:'jok'}:w==='m'?{n:'المافيا فازت!',col:R.mafia.col,ic:'hat'}:{n:'المدينة فازت!',col:'#2463eb',ic:'crown'};
   const sub=w==='j'?'ضحك على الكل وطلّعوه بأيديهم':w==='m'?'سيطرت المافيا على المدينة':'كل المافيا انكشفت';
@@ -838,9 +847,13 @@ function tick(){
 function startTick(){stopTick();tick();tickI=setInterval(tick,250)}
 
 /* ======== الرسم ======== */
+/* عدّاد إعادة التصويت */
+setInterval(()=>{document.querySelectorAll('.mcd[data-end]').forEach(e=>{const now=window.NET&&NET.now?NET.now():Date.now();e.textContent=Math.max(0,Math.ceil((+e.dataset.end-now)/1000))})},500);
 function render(){
   closeSheet();
   const g=G();
+  /* التعادل: إعادة التصويت تبدأ لحالها بعد ثواني */
+  clearTimeout(window.__tieT);if(g&&g.active&&S.view==='game'&&g.phase==='tie'&&!(window.NET&&!NET.host)){const left=Math.max(0,6000-(Date.now()-(g.tieAt||0)));window.__tieT=setTimeout(()=>{const g2=G();if(g2&&g2.active&&g2.phase==='tie')startVote(g2.tie.slice())},left)}
   document.body.classList.toggle('night',!!(g&&g.active&&S.view==='game'&&g.phase==='night'));
   const app=$('#app');let h='';
   if(S.view==='tv'){app.hidden=true;tvBoot();return}
@@ -1037,10 +1050,16 @@ const roleInfo=i=>{const g=G(),p=PL(i),r=R[p.role],t=TEAM[r.team];const mates=is
 const roleHTML=ri=>`<div style="width:130px;margin:0 auto">${charSVG(ri.role)}</div><div class="pmw" style="color:${ri.col}">${N.esc(ri.n)}</div><span style="font-weight:700;color:${ri.tc}">${N.esc(ri.tn)}</span><p style="margin:0;font-size:15px;line-height:1.6;opacity:.85">${N.esc(ri.desc)}</p>${(ri.mates||[]).length?`<p style="margin:0;font-weight:700">فريقك: ${Object.values(ri.mates).map(N.esc).join('، ')}</p>`:''}`;
 
 if(N.host){
+  {const _go=goOver;goOver=function(w){const g=G();const first=g&&g.phase!=='over';const r=_go.apply(this,arguments);try{if(first){const wn=g.ps.filter(p=>w==='j'?p.role==='jok':R[p.role]&&R[p.role].team===w).map(p=>p.name);N.addSession({g:'mafia',name:'المافيا',w:-1,solo:(w==='j'?'الجوكر':TEAM[w]?TEAM[w].n:'')+(wn.length?': '+wn.join(' و'):''),wn})}}catch(e){}return r}}
   const sync=()=>{const g=G();if(g&&g.active&&g.phase!=='over')return;const rp=N.players(),old=S.players;
     S.players=rp.map(p=>({name:p.name,c:p.c,uid:p.uid}));LS.set('mafia1',S)};
   sync();
-  N.onPlayers(()=>{const b=JSON.stringify(S.players.map(p=>p.uid));sync();if(JSON.stringify(S.players.map(p=>p.uid))!==b&&['p1','p2'].includes(S.view))render()});
+  function dropGone(){const g=G();if(!g||!g.active||g.phase==='over'||S.view!=='game')return;const live=new Set(N.players().map(p=>p.uid));let ch=false;
+    g.ps.forEach((p,i)=>{if(!p.alive)return;const u=uidOf(i);if(u&&live.has(u))return;p.alive=false;p.how='kick';p.dd=g.day;ch=true;const t=p.name+' طلع من اللعبة';addLog(t);toast(t);
+      if(g.flow&&g.flow.net&&g.flow.list.includes(i))g.flow.net.done[i]=1;if(g.cand)g.cand=g.cand.filter(j=>j!==i);if(g.tie)g.tie=g.tie.filter(j=>j!==i)});
+    if(!ch)return;const f=g.flow;if(f&&f.net&&f.list.every(j=>f.net.done[j]||!PL(j).alive)){completeFlow();return}
+    if(!f||!f.net){const w=winner();if(w&&['day','ann','tie','hand'].includes(g.phase)){goOver(w);return}}LS.set('mafia1',S);render()}
+  N.onPlayers(()=>{dropGone();const b=JSON.stringify(S.players.map(p=>p.uid));sync();if(JSON.stringify(S.players.map(p=>p.uid))!==b&&['p1','p2'].includes(S.view))render()});
   addPlayer=function(){toast('اللاعبين ينضافون تلقائي لما يدخلون الغرفة')};
   const _vP1=vP1;vP1=function(){sync();return _vP1().replace('<div class="plist grow">','<p class="nnote">اللاعبين هم اللي داخلين الغرفة، والترتيب هو ترتيب دخولهم</p><div class="plist grow">')};
   const _vI=vIntro;vIntro=function(f){return _vI(f).replace('الجوال بيمر على الكل بالدور. كل واحد يسوي اختياره بسرعة ويسلّمه للي بعده.','لما يبدأ الليل، كل واحد يسوي اختياره من جواله بسرعة وبهدوء.').replace('الجوال يمر على الكل، وكل واحد يصوّت بسرية على اللي يبيه يطلع.','كل واحد يصوّت من جواله بسرية على اللي يبيه يطلع.')};
@@ -1061,7 +1080,7 @@ if(N.host){
   /* الأدوار السرية بالتوازي */
   const TT={reveal:['كل واحد يشوف دوره على جواله','اضغط على البطاقة بجوالك، ولا تخلي أحد يشوفها'],night:['المدينة نايمة…','كل واحد يسوي اختياره من جواله بسرعة وبهدوء'],vote:['التصويت السري','كل واحد يصوّت من جواله'],sniper:['طلقة القنّاص','القنّاص يختار طلقته الأخيرة من جواله'],peek:['','']};
   function htmlFor(f,i){const g=G(),p=PL(i);const pf=pfOf(f.kind,i,f.net&&f.net.st&&f.net.st[i]);
-    if(f.kind==='reveal'||f.kind==='peek')return vRole(p,pf);if(f.kind==='night')return vNightAct(p,pf);if(f.kind==='vote')return vVoteAct(p,pf);return vSniperAct(p,pf)}
+    if(f.kind==='reveal'||f.kind==='peek')return vRole(p,pf);if(f.kind==='night')return vNightAct(p,pf);if(f.kind==='vote'){const h=vVoteAct(p,pf);return g.vEnd?h.replace('data-end="'+g.vEnd+'"','data-end="'+N.srvEnd(g.vEnd)+'"'):h}return vSniperAct(p,pf)}
   function sendTo(f,i){const u=uidOf(i);if(!u)return;const m={k:'mf',rid:f.net.rid,kind:f.kind,html:htmlFor(f,i),night:f.kind==='night'};if(f.kind==='reveal')m.ri=roleInfo(i);if(f.net.res&&f.net.res[i]!=null)m.res=f.net.res[i];N.deliver(u,m)}
   function waitBody(f){const g=G(),n=f.list.length,d=f.list.filter(i=>f.net.done[i]).length,t=TT[f.kind];
     const list=f.kind==='night'?[]:f.list.map(i=>({name:PL(i).name,c:PL(i).c,done:!!f.net.done[i],off:!uidOf(i)}));
@@ -1072,6 +1091,8 @@ if(N.host){
     const g=G(),f=g.flow;
     if(f.kind==='peek'){finishFlow();return}
     if(!f.net){f.net={rid:N.rid(),done:{},st:{},res:{}};N.clearPrivs();LS.set('mafia1',S);
+      /* إعادة التصويت لها دقيقة وحدة: إذا خلص الوقت نحسب اللي صوتوا بس */
+      if(f.kind==='vote'&&g.vEnd){const rid=f.net.rid;setTimeout(()=>{const g2=G();if(g2&&g2.flow&&g2.flow.net&&g2.flow.net.rid===rid){toast('خلص وقت التصويت');completeFlow()}},Math.max(0,g.vEnd-Date.now())+400)}
       f.list.filter(i=>uidOf(i)!==N.me).forEach(i=>sendTo(f,i));
       if(f.list.some(i=>uidOf(i)===N.me))f.list.filter(i=>uidOf(i)===N.me).forEach(i=>sendTo(f,i))}
     document.body.classList.toggle('night',f.kind==='night');
@@ -1092,7 +1113,7 @@ if(N.host){
     else if(f.kind==='night'&&o.k==='pick'){
       const v=+o.v;if(!okT(v)||!PL(v).alive)return;
       if(isM(p)){if(isM(PL(v)))return;g.night.kill=v;f.net.done[i]=1;f.list.filter(j=>j!==i&&isM(PL(j))&&!f.net.done[j]).forEach(j=>sendTo(f,j))}
-      else if(p.role==='doc'){if(v===i&&!g.cfg.docSelf)return;g.night.save=v;f.net.done[i]=1}
+      else if(p.role==='doc'){if(v===i&&!g.cfg.docSelf)return;if(v===g.lastSave&&aliveIdx().some(j=>j!==g.lastSave&&(j!==i||g.cfg.docSelf)))return;g.night.save=v;f.net.done[i]=1}
       else if(p.role==='det'){if(v===i)return;const m=PL(v).role==='mafia';g.checks.push({t:v,m,d:g.day});f.net.st[i]={stage:'res'};f.net.res[i]=m?1:0;sendTo(f,i);LS.set('mafia1',S);return}
       else{g.susp[v]=(g.susp[v]||0)+1;f.net.done[i]=1}}
     else if(f.kind==='night'&&o.k==='next'&&p.role==='det'&&f.net.st[i]){f.net.done[i]=1}
