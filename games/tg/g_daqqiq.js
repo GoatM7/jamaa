@@ -29,7 +29,7 @@ const G=TGROUND({kind:'choice',each:true,icon:'🔎',
   mem(E){return +E.pub.cfg.mem||10},
   prep(E,it,ctx){if(String(it.id).startsWith('p:')){const P=(Dt().ph||[]).find(x=>x.i===it.id.slice(2));if(P){const qs=shuf(P.q).slice(0,3).map(([t,o])=>{const so=shuf(o);return {t,o:so,a:so.indexOf(o[0])}});E.eng.qs=qs;return {pub:{ph:P.i,cr:P.s,qs:qs.map(q=>({t:q.t,o:q.o}))},secret:{a:qs.map(q=>q.a)}}}}
     const sc=scene(E.pub.cfg.diff||'mid');const qs=questions(sc);E.eng.qs=qs;return {pub:{sc,qs:qs.map(q=>({t:q.t,o:q.o,sw:q.sw}))},secret:{a:qs.map(q=>q.a)}}},
-  onOpen(E){E.pub.q.hide=1},
+  onOpen(E){E.pub.q.hide=1;E.pub.q.text='3 أسئلة عن الصورة'},
   clean(v){const a=String(v).split(',').map(Number);return a.length===3&&a.every(x=>x>=0&&x<4)?a.join(','):null},
   score(E,subs,ctx){const A=E.eng.sec.a;const pts={},cor={};for(const k in subs){const a=String(subs[k].v).split(',').map(Number);cor[k]=a.map((x,i)=>x===A[i]);pts[k]=cor[k].filter(Boolean).length}
     if(G.util.solo(E))return {pts,cor};
