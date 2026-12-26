@@ -625,17 +625,15 @@ function vP2(){
   <button class="btn p" data-a="start" ${err?'disabled':''}>وزّع الأدوار</button></section>`}
 
 /* ======== اللعبة ======== */
-/* عدالة القرعة: اللي ما جاه الدور من فترة تزيد فرصته (والقرعة تبقى عشوائية) */
-function fairPick(names,k,key){let C={};try{C=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){}const c=names.map(n=>C[n]||0),mn=Math.min(...c);
-  let idx=names.map((_,i)=>i),out=[];while(out.length<k&&idx.length){const w=idx.map(i=>1/Math.pow(1+c[i]-mn,2));let r=Math.random()*w.reduce((a,b)=>a+b,0),j=0;for(;j<idx.length-1;j++){r-=w[j];if(r<=0)break}out.push(idx[j]);idx.splice(j,1)}
-  out.forEach(i=>{C[names[i]]=(C[names[i]]||0)+1});try{localStorage.setItem(key,JSON.stringify(C))}catch(e){}return out}
+
+function fairPick(names,k,key){/* قرعة عشوائية بالكامل: كل لاعب نفس الفرصة في كل جولة، والتكرار وارد */const idx=names.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}return idx.slice(0,k)}
 function startGame(){
   if(setupErr())return;
   const c=S.cfg,n=S.players.length;let pool=[];
   for(let i=0;i<c.mafia;i++)pool.push(i===0&&c.roles.god?'god':'mafia');
   ['doc','det','jok','sni','may'].forEach(k=>{if(c.roles[k])pool.push(k)});
   while(pool.length<n)pool.push('cit');
-  {/* المافيا بالقرعة العادلة، وباقي الأدوار عشوائي على الباقين */const mk=pool.filter(r=>r==='mafia'||r==='god'),rest=shuffle(pool.filter(r=>r!=='mafia'&&r!=='god'));
+  {/* القرعة عشوائية بالكامل لكل الأدوار */const mk=pool.filter(r=>r==='mafia'||r==='god'),rest=shuffle(pool.filter(r=>r!=='mafia'&&r!=='god'));
    const mi=fairPick(S.players.map(p=>p.name),mk.length,'jm_fair_mafia');pool=new Array(n);mi.forEach((i,j)=>pool[i]=mk[j]);let q=0;for(let i=0;i<n;i++)if(pool[i]==null)pool[i]=rest[q++]}
   S.g={active:true,cfg:JSON.parse(JSON.stringify(c)),ps:S.players.map((p,i)=>({name:p.name,c:p.c,role:pool[i],alive:true})),day:0,phase:'reveal',
     flow:{kind:'reveal',list:S.players.map((_,i)=>i),i:0,cover:true},log:[],susp:{},checks:[],ev:[],pend:[],winner:null,timer:null};

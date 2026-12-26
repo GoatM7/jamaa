@@ -445,14 +445,12 @@ function pickWord(){
   const opts=shuffle([w,...shuffle(cat.w.filter(x=>x!==w)).slice(0,4)]);
   return {w,cid:cat.id,cn:cat.n,opts};
 }
-/* عدالة القرعة: اللي ما جاه الدور من فترة تزيد فرصته (والقرعة تبقى عشوائية) */
-function fairPick(names,k,key){let C={};try{C=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){}const c=names.map(n=>C[n]||0),mn=Math.min(...c);
-  let idx=names.map((_,i)=>i),out=[];while(out.length<k&&idx.length){const w=idx.map(i=>1/Math.pow(1+c[i]-mn,2));let r=Math.random()*w.reduce((a,b)=>a+b,0),j=0;for(;j<idx.length-1;j++){r-=w[j];if(r<=0)break}out.push(idx[j]);idx.splice(j,1)}
-  out.forEach(i=>{C[names[i]]=(C[names[i]]||0)+1});try{localStorage.setItem(key,JSON.stringify(C))}catch(e){}return out}
+
+function fairPick(names,k,key){/* قرعة عشوائية بالكامل: كل لاعب نفس الفرصة في كل جولة، والتكرار وارد */const idx=names.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}return idx.slice(0,k)}
 function newRound(){
   const g=S.g,n=S.players.length;if(n<3)return toast('لازم 3 لاعبين على الأقل');
   const k=impsN(),last=Array.isArray(g.last)?g.last:(g.last==null?[]:[g.last]);
-  let cand=S.players.map((_,i)=>i);const fresh=cand.filter(i=>!last.includes(i));if(fresh.length>=k)cand=fresh;
+  let cand=S.players.map((_,i)=>i);
   const imps=fairPick(cand.map(i=>S.players[i].name),k,'jm_fair_bara').map(j=>cand[j]).sort((a,b)=>a-b),imp=imps[0];
   const order=S.players.map((_,i)=>i);
   g.r={...pickWord(),imp,imps,order,hstart:(g.round-1)%n,lap:1,seen:0,qi:0,votes:{},vi:0,guess:null,snap:JSON.stringify({players:S.players,round:g.round,last:g.last})};
