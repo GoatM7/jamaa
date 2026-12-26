@@ -509,11 +509,11 @@ const AR={
     /* بدون مسافات: "ابوظبي" = "ابو ظبي" */
     const xs=x.replace(/ /g,'');for(const a of acc||[]){const ys=AR.norm(a,keepAl).replace(/ /g,'');if(ys&&ys===xs)return 'yes'}
     /* الكلمة المميزة من جواب بكلمتين: "نعناع" لـ"نعناع طائفي" (مو الكلمات العامة مثل كرة أو مدينة) */
-    if(!noSp&&xs.length>=4&&!AR.GEN.has(x)){for(const a of acc||[]){const w=AR.norm(a,keepAl).split(' ').filter(Boolean);if(w.length===2){const L=w.slice().sort((p,q)=>q.length-p.length)[0];if(!AR.GEN.has(L)&&AR.lev(x,L)<=(L.length>=7?1:0))return 'near'}}}
+    if(!noSp&&xs.length>=4&&!AR.GEN.has(x)){for(const a of acc||[]){const w=AR.norm(a,keepAl).split(' ').filter(Boolean);if(w.length===2&&!w.some(z=>AR.Q.has(z))){const L=w.slice().sort((p,q)=>q.length-p.length)[0];if(!AR.GEN.has(L)&&AR.lev(x,L)<=(L.length>=7?1:0))return 'near'}}}
     return 'no';
   }
 };
-AR.GEN=new Set('كره كرة مدينه جزيره جبل نهر بحر برج قصر مسجد شارع سوق جامعه مطار ملعب حديقه متحف بنك شركه فريق نادي دوله مملكه امير ملك رئيس جهاز لعبه فيلم مسلسل سياره طياره قطار شجره زهره فاكهه عصير قهوه شاي كبير صغير جديد قديم ابيض اسود احمر اخضر ازرق اصفر عربي سعودي'.split(' ').map(w=>AR.norm(w)));
+/* كلمات تميّز بين شيئين (كوريا الجنوبية/الشمالية، غينيا/غينيا بيساو): ما نقبل نص الجواب فيها */
 const ART=`<svg viewBox="0 0 240 220"><rect x="40" y="26" width="160" height="176" rx="18" fill="#fff" stroke="#0b2545" stroke-width="6"/><rect x="40" y="26" width="160" height="40" rx="18" fill="#1c7ed6" stroke="#0b2545" stroke-width="6"/><text x="120" y="56" text-anchor="middle" font-family="Arial" font-weight="900" font-size="26" fill="#fff">TOP 10</text><g font-family="Arial" font-weight="900" font-size="20" fill="#0b2545"><text x="178" y="96">1</text><text x="178" y="128">2</text><text x="178" y="160">3</text><text x="178" y="190">…</text></g><g stroke="#0b2545" stroke-width="7" stroke-linecap="round"><path d="M62 90h96"/><path d="M62 122h76" stroke="#ffd43b"/><path d="M62 154h86"/></g><circle cx="58" cy="190" r="22" fill="#ffd43b" stroke="#0b2545" stroke-width="5"/><text x="58" y="198" text-anchor="middle" font-family="Arial" font-weight="900" font-size="22" fill="#0b2545">10</text></svg>`;
 K.init({id:'top10',name:'توب 10',tag:'قائمة حقيقية من عشرة… كل ما كان العنصر أصعب نقاطه أكثر',art:ART,
  bubbles:'<i class="bub bub1"></i><i class="bub bub2"></i>',modes:['teams','solo'],minSolo:2,minTeam:1,max:16,
