@@ -11,7 +11,7 @@ if(document.body)show();else document.addEventListener('DOMContentLoaded',show)}
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>جمعة</title>
-<meta name="claude:search" content="تطبيق 22 لعبة جماعية على جوال واحد للجمعات: مثّلها، برا السالفة، شفرة، المافيا، تحداني، الكلمة الممنوعة، كاهوت، قدّرها، رتّبها، جاوب عنه، انسجام الفريق، التلميحات، الحروف المبعثرة، وش اللي تغيّر، كلمة وحدة، مزاد الكلمات، لمّح باللون، عدّوا للعشرين، زووم، دقّق، توب 10، وفاميلي فيود. واجهة فاتحة ملوّنة، وكل لعبة لها بطاقة بتصميمها الخاص. يشبه ألعاب الحفلات وألعاب الكلمات مثل Charades و Spyfall و Password و Mafia.">
+<meta name="claude:search" content="تطبيق 22 لعبة جماعية على جوال واحد للجمعات: مثّلها، برا السالفة، شفرة، المافيا، تحداني، الكلمة الممنوعة، البرق، قدّرها، رتّبها، جاوب عنه، انسجام الفريق، التلميحات، الحروف المبعثرة، وش اللي تغيّر، كلمة وحدة، مزاد الكلمات، لمّح باللون، عدّوا للعشرين، زووم، دقّق، توب 10، وفاميلي فيود. واجهة فاتحة ملوّنة، وكل لعبة لها بطاقة بتصميمها الخاص. يشبه ألعاب الحفلات وألعاب الكلمات مثل Charades و Spyfall و Password و Mafia.">
 <meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Marhey:wght@600;700&family=Lalezar&family=Lemonada:wght@700&family=Changa:wght@800&family=Readex+Pro:wght@400;500;600&family=El+Messiri:wght@700&family=Lemonada:wght@700&family=Rakkas&family=Kufam:wght@900&family=Baloo+Bhaijaan+2:wght@800&family=Reem+Kufi:wght@700&family=Alexandria:wght@900&family=Playpen+Sans+Arabic:wght@800&family=Aref+Ruqaa:wght@700&family=Handjet:wght@900&family=Cairo:wght@900&family=Katibeh&family=Mada:wght@900&family=Noto+Kufi+Arabic:wght@900&display=swap" rel="stylesheet">
@@ -213,7 +213,7 @@ const GAMES=[
  {id:'jawib',file:'games/jawib.html',t:'jw',name:"جاوب عنه",desc:"كم تعرف ربعك؟ توقّع وش بيختار صاحب الدور",chips:["فردي أو فريقين", "3 لاعبين وأكثر"],bg:'#fff0f6',wc:'#e64980',wt:'#fff'},
  {id:'insijam',file:'games/insijam.html',t:'in',name:"انسجام الفريق",desc:"اتفقوا على نفس الجواب… أو اختلفوا وجيبوا جواب ما أحد فكّر فيه",chips:["فردي أو فريقين", "3 لاعبين وأكثر"],bg:'#f3f0ff',wc:'#7048e8',wt:'#63e6be'},
  {id:'hints',file:'games/hints.html',t:'hn',name:"التلميحات",desc:"تلميح ورا تلميح… اللي يعرفها بدري ياخذ أكثر",chips:["فردي أو فريقين", "2 لاعبين وأكثر"],bg:'#fff8e1',wc:'#f59f00',wt:'#2d1e00'},
- {id:'huruf',file:'games/huruf.html',t:'hr',name:"الحروف المبعثرة",desc:"حروف ملخبطة… أول واحد يرتبها ياخذ النقاط",chips:["فردي أو فريقين", "2 لاعبين وأكثر"],bg:'#fff0f5',wc:'#d6336c',wt:'#ffe066'},
+ {id:'huruf',file:'games/huruf.html',t:'hr',name:"الحروف المبعثرة",desc:"حروف ملخبطة… رتّبها بسرعة وخذ نقاط أكثر",chips:["فردي أو فريقين", "2 لاعبين وأكثر"],bg:'#fff0f5',wc:'#d6336c',wt:'#ffe066'},
  {id:'taghayar',file:'games/taghayar.html',t:'tg',name:"وش اللي تغيّر",desc:"احفظ الشبكة… وبعدها اكتشف الرمز اللي تغيّر",chips:["فردي أو فريقين", "لاعب وأكثر"],bg:'#eaf4ff',wc:'#1c7ed6',wt:'#ffd43b'},
  {id:'kalima',file:'games/kalima.html',t:'kl',name:"كلمة وحدة",desc:"كل واحد يكتب تلميح بكلمة… والمكرر ينشطب!",chips:["كلنا فريق أو فريقين", "3 لاعبين وأكثر"],bg:'#e6fcf5',wc:'#12b886',wt:'#fff'},
  {id:'mazad',file:'games/mazad.html',t:'mz',name:"مزاد الكلمات",desc:"كم تقدر تعدّد؟ زاود… وأثبت كلامك",chips:["فريقين", "2 لاعبين وأكثر"],bg:'#fff4e6',wc:'#e8590c',wt:'#fff'},
