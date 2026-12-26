@@ -50,10 +50,10 @@ body.night .stars{opacity:1}
 .btn svg{width:22px;height:22px;flex:none}
 .p{background:linear-gradient(180deg,#e33a57,#d0213f);color:#fff;box-shadow:0 5px 0 var(--red2),0 16px 26px -14px rgba(208,33,63,.9)}
 .p:active:not(:disabled){box-shadow:0 2px 0 var(--red2),0 10px 18px -12px rgba(208,33,63,.9)}
-.p:disabled{background:#e4dcd3;color:#fff;box-shadow:0 5px 0 #cfc5ba}
+.p:disabled{background:#e4dcd3;color:#7d7164;box-shadow:0 5px 0 #cfc5ba}
 .n{background:linear-gradient(180deg,#4a4cb0,#2e2f73);color:#fff;box-shadow:0 5px 0 #1d1e52,0 16px 26px -14px rgba(46,47,115,.9)}
 .n:active:not(:disabled){box-shadow:0 2px 0 #1d1e52}
-.n:disabled{background:#d9d8ea;box-shadow:0 5px 0 #c3c2da}
+.n:disabled{background:#d9d8ea;color:#6b6a8c;box-shadow:0 5px 0 #c3c2da}
 .g{background:linear-gradient(180deg,#22b6a1,#0f9d8a);color:#fff;box-shadow:0 5px 0 #0a7466,0 16px 26px -14px rgba(15,157,138,.9)}
 .s{background:var(--paper);color:var(--ink);box-shadow:0 0 0 2px var(--line) inset,0 4px 0 var(--line)}
 .s:active{box-shadow:0 0 0 2px var(--line) inset,0 1px 0 var(--line)}
@@ -351,7 +351,7 @@ body.night .stars{opacity:1}
 <div class="sheet" id="sheet" hidden></div>
 <div class="toast" id="toast" role="status"></div>
 <div class="flash" id="flash"></div>
-<script src="net.js?v=1798259022"></script>
+<script src="net.js?v=1798290666"></script>
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -577,7 +577,8 @@ function vHow(){
   <div class="card" style="display:grid;gap:8px"><p>جوال واحد يمر على الكل. كل واحد يشوف دوره لحاله، وبعدين تبدأ الليلة الأولى.</p>
   <p><b>بالليل:</b> الجوال يمر على كل الأحياء، وكل واحد يسوي اختياره بسرعة (حتى المواطن يختار مين يشك فيه، عشان محد ينكشف من وقته).</p>
   <p><b>بالصباح:</b> يطلع الإعلان، تتناقشون بالمؤقت، وبعدين تصوّتون على واحد يطلع.</p>
-  <p><b>الفوز:</b> المدينة تفوز إذا طلّعت كل المافيا. المافيا تفوز إذا صار عددها يساوي الباقين.</p></div>
+  <p><b>الفوز:</b> المدينة تفوز إذا طلّعت كل المافيا. المافيا تفوز إذا صار عددها يساوي الباقين.</p>
+  <p><b>التصويت:</b> "ما أبي أصوّت" ينحسب صوت: إذا كان الأكثر ما أحد يطلع. ولو تعادلت الأصوات ينعاد التصويت بين المتعادلين تلقائيًا${window.NET?'، ولكم دقيقة وحدة':''}.</p></div>
   <div class="card" style="display:grid;gap:12px">${['mafia','cit',...OPT_ROLES].map(rr).join('')}</div>
   <div class="card"><p><b>شاشة التلفزيون:</b> افتح نفس الرابط على التلفزيون أو اللابتوب واضغط "شاشة التلفزيون". تعرض الأشياء العامة بس (الإعلانات، المؤقت، التصويت) وما تعرض أي سر.</p></div>
   <button class="btn p" data-a="back">فهمت</button></section>`}
@@ -661,7 +662,7 @@ function startVote(cand){
   const g=G();g.timer=null;stopTick();g.vEnd=cand&&window.NET?Date.now()+60000:null;
   if(g.cfg.vote==='hand'){g.phase='hand';g.cand=cand||null;g.hsel=null;save();render();return}
   g.phase='vote';g.votes={};g.cand=cand||null;
-  g.flow={kind:'vote',list:aliveIdx(),i:0,cover:true,intro:true};SFX.attn();save();render();
+  g.flow={kind:'vote',list:aliveIdx(),i:0,cover:true,intro:!(cand&&window.NET)};/* أونلاين: إعادة التصويت تبدأ على طول */SFX.attn();save();render();
 }
 function nextInFlow(){const f=G().flow;f.sel=null;f.stage=null;f.flip=false;f.i++;f.cover=true;if(f.i>=f.list.length)finishFlow();else{save();render()}}
 function finishFlow(){
@@ -753,7 +754,7 @@ function vNightAct(p,f){
       return `<section class="view">${actHead(p,'نتيجة التحقيق')}<div class="hero res"><div class="rc">${charSVG(m?"mafia":"unk")}</div><div style="font-family:var(--fd);font-weight:700;font-size:26px">${esc(PL(c.t).name)}</div><div class="big" style="color:${m?'#d0213f':'#0f9d8a'}"><span class="stamp2">${m?'مافيا':'مو مافيا'}</span></div></div><button class="btn p" data-a="next">تم، احفظها في بالك</button></section>`}
     h='مين تبي تكشف؟';
     const prev=g.checks;
-    opts=al.filter(i=>i!==me).map(i=>{const c=[...prev].reverse().find(x=>x.t===i);return {i,tag:c?(c.m?'🔴 مافيا':'✅ مو مافيا'):''}});
+    opts=al.filter(i=>i!==me).map(i=>{const c=[...prev].reverse().find(x=>x.t===i);return {i,tag:c?(c.m?'🔴 مافيا':'🟢 مو مافيا'):''}});
     if(prev.length)note=`<div class="note"><b>تحقيقاتك:</b> ${prev.map(c=>`${esc(PL(c.t).name)} ${c.m?'🔴 مافيا':'🟢 مو مافيا'}`).join(' · ')}</div>`;
     conf='اكشف';
   }else{
@@ -973,7 +974,7 @@ function snapshot(){
   const f=g.flow;
   if(f&&['reveal','night','vote','sniper','peek'].includes(g.phase)){o.holder=f.intro?null:PL(f.list[f.i]).name;o.i=f.i;o.n=f.list.length;o.intro=!!f.intro;o.cand=g.cand?g.cand.map(i=>PL(i).name):null}
   if(g.phase==='ann'||g.phase==='sniper'){const ov=g.phase==='ann'&&annNext().a==='over';o.ev=evList().map(e=>({k:e.k,t:e.t,sub:e.sub||'',name:e.name||'',r:e.r||null,how:e.how||'',over:ov}))}
-  if((g.phase==='ann'&&g.ann==='vote'||g.phase==='tie')&&g.tally)o.tally=g.tally.map(x=>({n:PL(x.i).name,c:PL(x.i).c,v:x.v}));
+  if((g.phase==='ann'&&g.ann==='vote'||g.phase==='tie')&&g.tally)o.tally=g.tally.filter(x=>x.i>=0).map(x=>({n:PL(x.i).name,c:PL(x.i).c,v:x.v}));
   if(g.phase==='tie')o.tie=g.tie.map(i=>PL(i).name);
   if(g.phase==='day'&&g.timer){const t=g.timer;o.t={run:t.run,left:t.run?Math.max(0,(t.end-Date.now())/1000):t.left,dur:t.dur}}
   if(g.phase==='hand')o.cand=g.cand?g.cand.map(i=>PL(i).name):null;
@@ -1061,15 +1062,16 @@ if(N.host){
   addPlayer=function(){toast('اللاعبين ينضافون تلقائي لما يدخلون الغرفة')};
   const _vP1=vP1;vP1=function(){sync();return _vP1().replace('<div class="plist grow">','<p class="nnote">اللاعبين هم اللي داخلين الغرفة، والترتيب هو ترتيب دخولهم</p><div class="plist grow">')};
   const _vI=vIntro;vIntro=function(f){return _vI(f).replace('الجوال بيمر على الكل بالدور. كل واحد يسوي اختياره بسرعة ويسلّمه للي بعده.','لما يبدأ الليل، كل واحد يسوي اختياره من جواله بسرعة وبهدوء.').replace('الجوال يمر على الكل، وكل واحد يصوّت بسرية على اللي يبيه يطلع.','كل واحد يصوّت من جواله بسرية على اللي يبيه يطلع.')};
+  const _vH=vHow;vHow=function(){return _vH().replace('جوال واحد يمر على الكل. كل واحد يشوف دوره لحاله، وبعدين تبدأ الليلة الأولى.','كل واحد يشوف دوره على جواله، وبعدين تبدأ الليلة الأولى.').replace('الجوال يمر على كل الأحياء، وكل واحد يسوي اختياره بسرعة','كل اللي باقين أحياء يسوون اختيارهم من جوالاتهم بسرعة').replace(/<div class="card"><p><b>شاشة التلفزيون[\s\S]*?<\/div>/,'')};
   const uidOf=i=>{const p=PL(i);if(p.uid)return p.uid;const m=N.byName(p.name);return m&&m.uid};
 
   /* النشر للكل */
   pub=function(f){_pub(f);netPub()};
   function netPub(){
-    const g=G();
+    const g=G();if(g&&g.phase==='over')N.setPeek(null);
     if(S.view!=='game'||!g||!g.active){N.pub({v:'_idle'});return}
     const inFlow=FLOWS.includes(g.phase)&&g.flow&&!g.flow.intro;
-    const o={v:'app',html:inFlow?lastWait:(N.privOn?lastWait:$('#app').innerHTML),night:document.body.classList.contains('night'),rv:rvLast};
+    const o={v:'app',html:inFlow?lastWait:(N.privOn?lastWait:$('#app').innerHTML),night:document.body.classList.contains('night'),rv:rvLast,over:g.phase==='over'};
     if(g.phase==='day'&&g.timer){const t=g.timer;o.tm={sel:'#tval',ring:'#tring',circ:326.7,run:t.run,end:N.srvEnd(t.end||Date.now()),left:t.left,dur:t.dur,fmt:'mm:ss'}}
     N.pub(o);
   }
@@ -1156,7 +1158,7 @@ if(N.player){
     if(!p||p.v==='_idle'){N.timer(null);lastH='';document.body.classList.remove('night');N.cover(N.waitHTML({title:'المضيف يجهّز اللعبة',sub:'أول ما تتوزع الأدوار بيطلع دورك هنا'}));return}
     N.cover(null);document.body.classList.toggle('night',!!p.night);
     const app=$('#app');if(p.html!==lastH||app.hasAttribute('data-npriv')){lastH=p.html;app.innerHTML=p.html;app.setAttribute('data-mirror','');app.removeAttribute('data-npriv');app.scrollTop=0;requestAnimationFrame(()=>$$('.fl').forEach(x=>x.style.width=x.dataset.w+'%'))}
-    N.timer(p.tm||null);
+    N.timer(p.tm||null);if(p.over)N.setPeek(null);
     if(p.rv&&p.rv.id!==rvLast&&N.now()-(p.rv.t||0)<30000){rvLast=p.rv.id;showReveal(p.rv.evs,{})}else if(p.rv)rvLast=p.rv.id;
   };
   N.pass.push('rvgo');

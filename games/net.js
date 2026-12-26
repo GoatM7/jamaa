@@ -53,6 +53,9 @@ window.NET=(function(){
   .net-player [data-mirror] [data-a].nkeep{display:revert!important}
   .net-player .hubb{display:none!important}
   .nw{display:grid;gap:14px;align-content:center;justify-items:center;text-align:center;min-height:100%;padding:10px 0}
+  /* الأزرار اللي تحت شاشة الانتظار لازم تبان بدون نزول */
+  .nw:not(:last-child){min-height:calc(100% - 84px)}.nwx{display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:center}
+  .net-player [data-a="skipW"],.net-player [data-mirror] .whoq{display:none!important}
   .nw h2{margin:0;font-size:clamp(24px,4.2vh,32px);line-height:1.3}
   .nw p{margin:0;opacity:.75;font-size:16px;line-height:1.6}
   .nw-list{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:520px}
