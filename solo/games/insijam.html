@@ -420,7 +420,7 @@ K.scoreBar=function(cur){const U=K.units();const b=K.lastBump;K.lastBump=null;
 K.ranking=function(){return K.units().map(u=>({...u,s:K.score[u.i]})).sort((a,b)=>b.s-a.s)};
 
 /* التمرير */
-K.pass=function(name,sub,cb,o){o=o||{};const v=$('#v-pass');v.innerHTML=`<div class="top"><span></span>${exitBtn()}</div>${o.score?K.scoreBar(o.cur):''}<div class="center pass grow" style="display:flex;flex-direction:column"><div class="ring">${o.icon||'📱'}</div><small>${esc(o.pre||'مرّر الجوال لـ')}</small><h2>${esc(name)}</h2>${sub?`<p>${esc(sub)}</p>`:''}<button class="btn" id="pGo">${esc(o.btn||('أنا '+name+' 👋'))}</button></div>`;
+K.pass=function(name,sub,cb,o){o=o||{};const v=$('#v-pass');v.innerHTML=`<div class="top"><span></span>${exitBtn()}</div>${o.score?K.scoreBar(o.cur):''}<div class="center pass grow" style="display:flex;flex-direction:column"><div class="ring">${o.icon||'📱'}</div>${(()=>{const pr=o.pre!=null?o.pre:(/^(صورة|حطوا|جولة|سؤال) /.test(String(name))?'':'مرّر الجوال لـ');return pr?`<small>${esc(pr)}</small>`:''})()}<h2>${esc(name)}</h2>${sub?`<p>${esc(sub)}</p>`:''}<button class="btn" id="pGo">${esc(o.btn||('أنا '+name+' 👋'))}</button></div>`;
   bindExit(v);$('#pGo').onclick=()=>{snd('flip');cb()};K.show('v-pass')};
 function exitBtn(){return `<button class="ic" data-exit aria-label="إنهاء">${SVG.x}</button>`}
 K.exitBtn=exitBtn;
@@ -445,10 +445,11 @@ K.timeLeftMs=()=>T?Math.max(0,T.paused?T.left:T.end-Date.now()):0;
 K.timeLeft=()=>T?Math.ceil(T.left/1000):0;
 
 /* الفوز */
+K.tieMore=function(){const R=K.ranking();if(R.length<2||R[0].s<=0||R[0].s!==R[1].s)return false;const S=K.S;S.tbN=(S.tbN||0)+1;if(S.tbN>10)return false;K.toast('تعادل بين '+R.filter(r=>r.s===R[0].s).map(r=>r.n).join(' و')+'. جولة زيادة والكل يلعب',2600);return true};
 K.win=function(extra){K.stopTimer();K.over=true;const R=K.ranking();if(R.every(r=>r.s===0)&&!K.G.rankLabel){return K.endCustom(`<div class="cup">🙂</div><h1>ما أحد سجّل نقاط</h1><p class="note" style="margin:0">جربوا مرة ثانية!</p>`,true)}const top=R[0];const tops=R.filter(r=>r.s===top.s);const tie=tops.length>1;let rk=0;R.forEach((r,i)=>{if(i===0||r.s!==R[i-1].s)rk=i+1;r.rk=rk});
   const v=$('#v-win');const sub=K.G.winSub?K.G.winSub(R):'';
   v.innerHTML=`<div class="top"><span></span><button class="ic" id="wHome">القائمة</button></div><div class="win center grow" style="display:flex;flex-direction:column;justify-content:flex-start;padding-top:10px">
-   <div class="cup">${tie?'🤝':'🏆'}</div><h1>${tie?'تعادل!':(K.isTeams()?'فاز فريق '+esc(top.n):'الفايز '+esc(top.n))}</h1>${tie&&tops.length<R.length?`<p class="note" style="margin:0">بين ${tops.map(t=>esc(t.n)).join(' و')}</p>`:''}${sub?`<p class="note" style="margin:0">${sub}</p>`:''}
+   <div class="cup">🏆</div><h1>${tie?(K.isTeams()?'فازوا الفريقين':'الفايزين'):(K.isTeams()?'فاز فريق '+esc(top.n):'الفايز '+esc(top.n))}</h1>${tie?`<p class="note" style="margin:0;font-size:20px;font-weight:800">${tops.map(t=>esc(t.n)).join(' و')} (نفس النقاط)</p>`:''}${sub?`<p class="note" style="margin:0">${sub}</p>`:''}
    ${extra||''}
    <div class="rank">${R.map((r,i)=>`<div class="rr" style="animation-delay:${i*.08}s"><span class="n">${r.rk}</span><span>${esc(r.n)}${K.isTeams()?`<small>${esc(K.teams[r.i].m.join('، '))}</small>`:''}</span><b><bdi dir="ltr">${K.G.rankLabel?K.G.rankLabel(r):r.s}</bdi></b></div>`).join('')}</div></div>
    <div class="foot"><button class="btn" id="wAgain">نلعب مرة ثانية</button><button class="btn alt" id="wSetup">غيّر اللاعبين</button></div>`;
@@ -500,8 +501,8 @@ K.init({id:'insijam',name:'انسجام الفريق',title:'انسجام<br>ا�
  start});
 let deck;
 function start(){deck=K.deck('insijam',D.q);K.S.r=0;round()}
-function round(){const S=K.S;if(S.r>=K.cfg.rounds)return K.win();S.q=deck.next();S.a={};S.k=0;S.merge=[];const v=$('#v-p');
-  v.innerHTML=`<div class="top"><span class="pill">جولة ${S.r+1} من ${K.cfg.rounds}</span>${K.exitBtn()}</div>${K.scoreBar()}
+function round(){const S=K.S;if(S.r>=K.cfg.rounds+(S.xr||0)){if(K.tieMore())S.xr=(S.xr||0)+1;else return K.win()}S.q=deck.next();S.a={};S.k=0;S.merge=[];const v=$('#v-p');
+  v.innerHTML=`<div class="top"><span class="pill">جولة ${S.r+1} من ${K.cfg.rounds}${K.S.xr?" + زيادة":""}</span>${K.exitBtn()}</div>${K.scoreBar()}
   <div class="pc"><div class="e">🧠</div><div class="qtext">${esc(S.q.q)}</div></div>
   <p class="note" style="text-align:center">${dif()?'🙅 اختلفوا: اكتب جواب صحيح ما أحد بيكتبه غيرك!':'🤝 اتفقوا: اكتب الجواب اللي تتوقع غيرك بيكتبه!'}<br>بدون كلام ولا إشارات، كل واحد يكتب لما يجيه الجوال.</p>
   <div class="foot"><button class="btn" id="pGo2">نبدأ نكتب</button><button class="btn alt sm" id="pSk">غيّر الطلب</button></div>`;
@@ -521,7 +522,7 @@ function keyOf(n){return K.S.mk[n]||base(K.S.a[n])}
 function calc(names){const g={};names.forEach(n=>{const k=keyOf(n);(g[k]=g[k]||{k,w:K.S.a[n],ns:[]}).ns.push(n)});return Object.values(g).sort((a,b)=>b.ns.length-a.ns.length)}
 function drawRes(){const S=K.S;const v=$('#v-res');const blocks=K.isTeams()&&!dif()?K.teams.map((t,ti)=>({t,ti,g:calc(t.m)})):[{g:calc(K.P)}];
   const pts=points(blocks);
-  v.innerHTML=`<div class="top"><span class="pill">جولة ${S.r+1} من ${K.cfg.rounds}</span>${K.exitBtn()}</div>
+  v.innerHTML=`<div class="top"><span class="pill">جولة ${S.r+1} من ${K.cfg.rounds}${K.S.xr?" + زيادة":""}</span>${K.exitBtn()}</div>
   <div class="pc" style="padding:12px"><div style="font-family:var(--fd);font-weight:800;font-size:20px">${esc(S.q.q)}</div></div>
   <p class="note" style="text-align:center">${S.sel?'اضغط جواب ثاني عشان تدمجه معه، أو اضغطه مرة ثانية تلغي الاختيار':'جوابين بنفس المعنى؟ اضغط الأول وبعدين الثاني تدمجهم'}</p>
   ${dif()?`<p class="note" style="text-align:center">${K.isTeams()?K.teams.map((t,ti)=>`${esc(t.n)} +${pts[ti]||0}`).join(' · '):''}</p>`:''}${blocks.map(b=>`<div class="${b.t?'ti':''}">${b.t?`<h3><i style="background:${K.ucol(b.ti)}"></i>${esc(b.t.n)} <small class="lbl">&lrm;+${pts[b.t?b.ti:0]||0}</small></h3>`:''}<div class="grp">${b.g.map((g,i)=>`<button class="gr ${g.ns.length>1?'m':''} ${S.sel===g.k?'sel':''}" data-k="${esc(g.k)}" style="animation-delay:${i*.05}s"><div class="w">${esc(g.w)}${g.ns.length>1?`<em>${dif()?'تكرر ×'+g.ns.length:g.ns.length+' متطابقين'}</em>`:''}</div><div class="ns">${g.ns.map(n=>`<span class="${S.vt[n]?'vt':''}">${K.avatar(n)}${esc(n)}${dif()?` <b>&lrm;+${S.vt[n]||g.ns.filter(m=>!S.vt[m]).length>1?0:1}</b><i class="vx" data-vt="${esc(n)}">${S.vt[n]?'↺':'✗'}</i>`:K.isTeams()?'':` <b>&lrm;+${g.ns.length-1}</b>`}</span>`).join('')}</div></button>`).join('')}</div></div>`).join('')}

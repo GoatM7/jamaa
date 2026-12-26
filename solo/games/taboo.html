@@ -432,7 +432,7 @@ K.scoreBar=function(cur){const U=K.units();const b=K.lastBump;K.lastBump=null;
 K.ranking=function(){return K.units().map(u=>({...u,s:K.score[u.i]})).sort((a,b)=>b.s-a.s)};
 
 /* التمرير */
-K.pass=function(name,sub,cb,o){o=o||{};const v=$('#v-pass');v.innerHTML=`<div class="top"><span></span>${exitBtn()}</div>${o.score?K.scoreBar(o.cur):''}<div class="center pass grow" style="display:flex;flex-direction:column"><div class="ring">${o.icon||'📱'}</div><small>${esc(o.pre||'مرّر الجوال لـ')}</small><h2>${esc(name)}</h2>${sub?`<p>${esc(sub)}</p>`:''}<button class="btn" id="pGo">${esc(o.btn||('أنا '+name+' 👋'))}</button></div>`;
+K.pass=function(name,sub,cb,o){o=o||{};const v=$('#v-pass');v.innerHTML=`<div class="top"><span></span>${exitBtn()}</div>${o.score?K.scoreBar(o.cur):''}<div class="center pass grow" style="display:flex;flex-direction:column"><div class="ring">${o.icon||'📱'}</div>${(()=>{const pr=o.pre!=null?o.pre:(/^(صورة|حطوا|جولة|سؤال) /.test(String(name))?'':'مرّر الجوال لـ');return pr?`<small>${esc(pr)}</small>`:''})()}<h2>${esc(name)}</h2>${sub?`<p>${esc(sub)}</p>`:''}<button class="btn" id="pGo">${esc(o.btn||('أنا '+name+' 👋'))}</button></div>`;
   bindExit(v);$('#pGo').onclick=()=>{snd('flip');cb()};K.show('v-pass')};
 function exitBtn(){return `<button class="ic" data-exit aria-label="إنهاء">${SVG.x}</button>`}
 K.exitBtn=exitBtn;
@@ -457,10 +457,11 @@ K.timeLeftMs=()=>T?Math.max(0,T.paused?T.left:T.end-Date.now()):0;
 K.timeLeft=()=>T?Math.ceil(T.left/1000):0;
 
 /* الفوز */
+K.tieMore=function(){const R=K.ranking();if(R.length<2||R[0].s<=0||R[0].s!==R[1].s)return false;const S=K.S;S.tbN=(S.tbN||0)+1;if(S.tbN>10)return false;K.toast('تعادل بين '+R.filter(r=>r.s===R[0].s).map(r=>r.n).join(' و')+'. جولة زيادة والكل يلعب',2600);return true};
 K.win=function(extra){K.stopTimer();K.over=true;const R=K.ranking();if(R.every(r=>r.s===0)&&!K.G.rankLabel){return K.endCustom(`<div class="cup">🙂</div><h1>ما أحد سجّل نقاط</h1><p class="note" style="margin:0">جربوا مرة ثانية!</p>`,true)}const top=R[0];const tops=R.filter(r=>r.s===top.s);const tie=tops.length>1;let rk=0;R.forEach((r,i)=>{if(i===0||r.s!==R[i-1].s)rk=i+1;r.rk=rk});
   const v=$('#v-win');const sub=K.G.winSub?K.G.winSub(R):'';
   v.innerHTML=`<div class="top"><span></span><button class="ic" id="wHome">القائمة</button></div><div class="win center grow" style="display:flex;flex-direction:column;justify-content:flex-start;padding-top:10px">
-   <div class="cup">${tie?'🤝':'🏆'}</div><h1>${tie?'تعادل!':(K.isTeams()?'فاز فريق '+esc(top.n):'الفايز '+esc(top.n))}</h1>${tie&&tops.length<R.length?`<p class="note" style="margin:0">بين ${tops.map(t=>esc(t.n)).join(' و')}</p>`:''}${sub?`<p class="note" style="margin:0">${sub}</p>`:''}
+   <div class="cup">🏆</div><h1>${tie?(K.isTeams()?'فازوا الفريقين':'الفايزين'):(K.isTeams()?'فاز فريق '+esc(top.n):'الفايز '+esc(top.n))}</h1>${tie?`<p class="note" style="margin:0;font-size:20px;font-weight:800">${tops.map(t=>esc(t.n)).join(' و')} (نفس النقاط)</p>`:''}${sub?`<p class="note" style="margin:0">${sub}</p>`:''}
    ${extra||''}
    <div class="rank">${R.map((r,i)=>`<div class="rr" style="animation-delay:${i*.08}s"><span class="n">${r.rk}</span><span>${esc(r.n)}${K.isTeams()?`<small>${esc(K.teams[r.i].m.join('، '))}</small>`:''}</span><b><bdi dir="ltr">${K.G.rankLabel?K.G.rankLabel(r):r.s}</bdi></b></div>`).join('')}</div></div>
    <div class="foot"><button class="btn" id="wAgain">نلعب مرة ثانية</button><button class="btn alt" id="wSetup">غيّر اللاعبين</button></div>`;
@@ -517,11 +518,11 @@ K.init({id:'taboo',name:'الكلمة الممنوعة',title:'الكلمة<br>�
 let deck,turn,res;
 function pool(){let a=K.byDiff(K.inCats(D.c));if(a.length<30)a=K.inCats(D.c);if(a.length<30)a=D.c;return a}
 function start(){deck=K.deck('taboo',pool());const S=K.S;S.t=0;S.turn=0;S.exp=[0,0];S.total=K.cfg.rounds*2;nextTurn()}
-function nextTurn(){const S=K.S;if(S.turn>=S.total)return K.win();
+function nextTurn(){const S=K.S;if(S.turn>=S.total){if(K.tieMore())S.total+=2;else return K.win()}
   const ti=S.turn%2,team=K.teams[ti],opp=K.teams[1-ti];const ex=team.m[S.exp[ti]%team.m.length];S.ex=ex;S.ti=ti;
   K.pass(ex,`أنت الشارح لفريق ${team.n}. وخلّ واحد من ${opp.n} يجلس جنبك يراقب البطاقة.`,ready,{icon:'🗣️'})}
 function ready(){const S=K.S,ti=S.ti,team=K.teams[ti],opp=K.teams[1-ti];const v=$('#v-ready');
-  v.innerHTML=`<div class="top"><span class="pill">الدور ${Math.floor(S.turn/2)+1} من ${K.cfg.rounds}</span>${K.exitBtn()}</div>${K.scoreBar(ti)}
+  v.innerHTML=`<div class="top"><span class="pill">الدور ${Math.floor(S.turn/2)+1} من ${K.cfg.rounds}${K.S.xr?" + زيادة":""}</span>${K.exitBtn()}</div>${K.scoreBar(ti)}
   <div class="card center ready" style="display:flex;flex-direction:column;gap:4px"><span class="lbl">الشارح</span><div class="big">${esc(S.ex)}</div>
    <div class="vs"><span class="tbadge" style="background:${K.ucol(ti)}">${esc(team.n)} يخمّن</span><span class="tbadge" style="background:${K.ucol(1-ti)}">${esc(opp.n)} يراقب</span></div>
    <div class="rules"><div>✅ صح = نقطة ${esc(K.li(team.n))}</div><div>🔥 احترقت = ${K.cfg.burn==='opp'?'نقطة '+esc(K.li(opp.n)):K.cfg.burn==='minus'?'نقطة تنخصم من '+esc(team.n):'بدون نقاط'}</div><div>⏭ تخطي = ${K.cfg.skips===0?'ممنوع':K.cfg.skips>=99?'مفتوح':'مسموح '+({1:'مرة وحدة',2:'مرتين'}[K.cfg.skips]||K.cfg.skips+' مرات')}</div><div>⏱ الوقت ${K.cfg.time} ثانية</div></div></div>

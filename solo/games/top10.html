@@ -421,7 +421,7 @@ K.scoreBar=function(cur){const U=K.units();const b=K.lastBump;K.lastBump=null;
 K.ranking=function(){return K.units().map(u=>({...u,s:K.score[u.i]})).sort((a,b)=>b.s-a.s)};
 
 /* التمرير */
-K.pass=function(name,sub,cb,o){o=o||{};const v=$('#v-pass');v.innerHTML=`<div class="top"><span></span>${exitBtn()}</div>${o.score?K.scoreBar(o.cur):''}<div class="center pass grow" style="display:flex;flex-direction:column"><div class="ring">${o.icon||'📱'}</div><small>${esc(o.pre||'مرّر الجوال لـ')}</small><h2>${esc(name)}</h2>${sub?`<p>${esc(sub)}</p>`:''}<button class="btn" id="pGo">${esc(o.btn||('أنا '+name+' 👋'))}</button></div>`;
+K.pass=function(name,sub,cb,o){o=o||{};const v=$('#v-pass');v.innerHTML=`<div class="top"><span></span>${exitBtn()}</div>${o.score?K.scoreBar(o.cur):''}<div class="center pass grow" style="display:flex;flex-direction:column"><div class="ring">${o.icon||'📱'}</div>${(()=>{const pr=o.pre!=null?o.pre:(/^(صورة|حطوا|جولة|سؤال) /.test(String(name))?'':'مرّر الجوال لـ');return pr?`<small>${esc(pr)}</small>`:''})()}<h2>${esc(name)}</h2>${sub?`<p>${esc(sub)}</p>`:''}<button class="btn" id="pGo">${esc(o.btn||('أنا '+name+' 👋'))}</button></div>`;
   bindExit(v);$('#pGo').onclick=()=>{snd('flip');cb()};K.show('v-pass')};
 function exitBtn(){return `<button class="ic" data-exit aria-label="إنهاء">${SVG.x}</button>`}
 K.exitBtn=exitBtn;
@@ -446,10 +446,11 @@ K.timeLeftMs=()=>T?Math.max(0,T.paused?T.left:T.end-Date.now()):0;
 K.timeLeft=()=>T?Math.ceil(T.left/1000):0;
 
 /* الفوز */
+K.tieMore=function(){const R=K.ranking();if(R.length<2||R[0].s<=0||R[0].s!==R[1].s)return false;const S=K.S;S.tbN=(S.tbN||0)+1;if(S.tbN>10)return false;K.toast('تعادل بين '+R.filter(r=>r.s===R[0].s).map(r=>r.n).join(' و')+'. جولة زيادة والكل يلعب',2600);return true};
 K.win=function(extra){K.stopTimer();K.over=true;const R=K.ranking();if(R.every(r=>r.s===0)&&!K.G.rankLabel){return K.endCustom(`<div class="cup">🙂</div><h1>ما أحد سجّل نقاط</h1><p class="note" style="margin:0">جربوا مرة ثانية!</p>`,true)}const top=R[0];const tops=R.filter(r=>r.s===top.s);const tie=tops.length>1;let rk=0;R.forEach((r,i)=>{if(i===0||r.s!==R[i-1].s)rk=i+1;r.rk=rk});
   const v=$('#v-win');const sub=K.G.winSub?K.G.winSub(R):'';
   v.innerHTML=`<div class="top"><span></span><button class="ic" id="wHome">القائمة</button></div><div class="win center grow" style="display:flex;flex-direction:column;justify-content:flex-start;padding-top:10px">
-   <div class="cup">${tie?'🤝':'🏆'}</div><h1>${tie?'تعادل!':(K.isTeams()?'فاز فريق '+esc(top.n):'الفايز '+esc(top.n))}</h1>${tie&&tops.length<R.length?`<p class="note" style="margin:0">بين ${tops.map(t=>esc(t.n)).join(' و')}</p>`:''}${sub?`<p class="note" style="margin:0">${sub}</p>`:''}
+   <div class="cup">🏆</div><h1>${tie?(K.isTeams()?'فازوا الفريقين':'الفايزين'):(K.isTeams()?'فاز فريق '+esc(top.n):'الفايز '+esc(top.n))}</h1>${tie?`<p class="note" style="margin:0;font-size:20px;font-weight:800">${tops.map(t=>esc(t.n)).join(' و')} (نفس النقاط)</p>`:''}${sub?`<p class="note" style="margin:0">${sub}</p>`:''}
    ${extra||''}
    <div class="rank">${R.map((r,i)=>`<div class="rr" style="animation-delay:${i*.08}s"><span class="n">${r.rk}</span><span>${esc(r.n)}${K.isTeams()?`<small>${esc(K.teams[r.i].m.join('، '))}</small>`:''}</span><b><bdi dir="ltr">${K.G.rankLabel?K.G.rankLabel(r):r.s}</bdi></b></div>`).join('')}</div></div>
    <div class="foot"><button class="btn" id="wAgain">نلعب مرة ثانية</button><button class="btn alt" id="wSetup">غيّر اللاعبين</button></div>`;
@@ -514,6 +515,8 @@ const AR={
   }
 };
 /* كلمات تميّز بين شيئين (كوريا الجنوبية/الشمالية، غينيا/غينيا بيساو): ما نقبل نص الجواب فيها */
+AR.Q=new Set('جنوبيه شماليه شرقيه غربيه وسطي وسطى استوائيه بيساو جديده متحده عظمي كبري صغري الصغري الكبري الاولي الثانيه'.split(' ').map(w=>w));
+AR.GEN=new Set('كره كرة مدينه جزيره جبل نهر بحر برج قصر مسجد شارع سوق جامعه مطار ملعب حديقه متحف بنك شركه فريق نادي دوله مملكه امير ملك رئيس جهاز لعبه فيلم مسلسل سياره طياره قطار شجره زهره فاكهه عصير قهوه شاي كبير صغير جديد قديم ابيض اسود احمر اخضر ازرق اصفر عربي سعودي'.split(' ').map(w=>AR.norm(w)));
 const ART=`<svg viewBox="0 0 240 220"><rect x="40" y="26" width="160" height="176" rx="18" fill="#fff" stroke="#0b2545" stroke-width="6"/><rect x="40" y="26" width="160" height="40" rx="18" fill="#1c7ed6" stroke="#0b2545" stroke-width="6"/><text x="120" y="56" text-anchor="middle" font-family="Arial" font-weight="900" font-size="26" fill="#fff">TOP 10</text><g font-family="Arial" font-weight="900" font-size="20" fill="#0b2545"><text x="178" y="96">1</text><text x="178" y="128">2</text><text x="178" y="160">3</text><text x="178" y="190">…</text></g><g stroke="#0b2545" stroke-width="7" stroke-linecap="round"><path d="M62 90h96"/><path d="M62 122h76" stroke="#ffd43b"/><path d="M62 154h86"/></g><circle cx="58" cy="190" r="22" fill="#ffd43b" stroke="#0b2545" stroke-width="5"/><text x="58" y="198" text-anchor="middle" font-family="Arial" font-weight="900" font-size="22" fill="#0b2545">10</text></svg>`;
 K.init({id:'top10',name:'توب 10',tag:'قائمة حقيقية من عشرة… كل ما كان العنصر أصعب نقاطه أكثر',art:ART,
  bubbles:'<i class="bub bub1"></i><i class="bub bub2"></i>',modes:['teams','solo'],minSolo:2,minTeam:1,max:16,
@@ -586,7 +589,7 @@ function soloReveal(){const S=K.S;S.pl.forEach(u=>{if(S.gain[u.i])K.add(u.i,S.ga
   <div class="foot"><button class="btn" id="lN">التالي</button></div>`;K.bindExit(v);$('#lN').onclick=()=>{snd('tap');S.r++;round()};K.show('v-l')}
 /* النهاية والحسم */
 function end(){const S=K.S;const R=K.ranking();const tied=R.filter(r=>r.s===R[0].s);
-  if(tied.length>1&&R[0].s>0&&S.tbN<10){S.tbN++;S.tb=1;S.n++;if(!K.isTeams())S.tbP=tied.map(r=>r.i);K.toast('تعادل! جولة حسم');return round()}
+  if(tied.length>1&&R[0].s>0&&S.tbN<10){S.tbN++;S.tb=1;S.n++;K.toast('تعادل! جولة زيادة والكل يلعب');return round()}
   K.win()}
 })();
 </script>

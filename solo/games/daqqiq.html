@@ -418,7 +418,7 @@ K.scoreBar=function(cur){const U=K.units();const b=K.lastBump;K.lastBump=null;
 K.ranking=function(){return K.units().map(u=>({...u,s:K.score[u.i]})).sort((a,b)=>b.s-a.s)};
 
 /* التمرير */
-K.pass=function(name,sub,cb,o){o=o||{};const v=$('#v-pass');v.innerHTML=`<div class="top"><span></span>${exitBtn()}</div>${o.score?K.scoreBar(o.cur):''}<div class="center pass grow" style="display:flex;flex-direction:column"><div class="ring">${o.icon||'📱'}</div><small>${esc(o.pre||'مرّر الجوال لـ')}</small><h2>${esc(name)}</h2>${sub?`<p>${esc(sub)}</p>`:''}<button class="btn" id="pGo">${esc(o.btn||('أنا '+name+' 👋'))}</button></div>`;
+K.pass=function(name,sub,cb,o){o=o||{};const v=$('#v-pass');v.innerHTML=`<div class="top"><span></span>${exitBtn()}</div>${o.score?K.scoreBar(o.cur):''}<div class="center pass grow" style="display:flex;flex-direction:column"><div class="ring">${o.icon||'📱'}</div>${(()=>{const pr=o.pre!=null?o.pre:(/^(صورة|حطوا|جولة|سؤال) /.test(String(name))?'':'مرّر الجوال لـ');return pr?`<small>${esc(pr)}</small>`:''})()}<h2>${esc(name)}</h2>${sub?`<p>${esc(sub)}</p>`:''}<button class="btn" id="pGo">${esc(o.btn||('أنا '+name+' 👋'))}</button></div>`;
   bindExit(v);$('#pGo').onclick=()=>{snd('flip');cb()};K.show('v-pass')};
 function exitBtn(){return `<button class="ic" data-exit aria-label="إنهاء">${SVG.x}</button>`}
 K.exitBtn=exitBtn;
@@ -443,10 +443,11 @@ K.timeLeftMs=()=>T?Math.max(0,T.paused?T.left:T.end-Date.now()):0;
 K.timeLeft=()=>T?Math.ceil(T.left/1000):0;
 
 /* الفوز */
+K.tieMore=function(){const R=K.ranking();if(R.length<2||R[0].s<=0||R[0].s!==R[1].s)return false;const S=K.S;S.tbN=(S.tbN||0)+1;if(S.tbN>10)return false;K.toast('تعادل بين '+R.filter(r=>r.s===R[0].s).map(r=>r.n).join(' و')+'. جولة زيادة والكل يلعب',2600);return true};
 K.win=function(extra){K.stopTimer();K.over=true;const R=K.ranking();if(R.every(r=>r.s===0)&&!K.G.rankLabel){return K.endCustom(`<div class="cup">🙂</div><h1>ما أحد سجّل نقاط</h1><p class="note" style="margin:0">جربوا مرة ثانية!</p>`,true)}const top=R[0];const tops=R.filter(r=>r.s===top.s);const tie=tops.length>1;let rk=0;R.forEach((r,i)=>{if(i===0||r.s!==R[i-1].s)rk=i+1;r.rk=rk});
   const v=$('#v-win');const sub=K.G.winSub?K.G.winSub(R):'';
   v.innerHTML=`<div class="top"><span></span><button class="ic" id="wHome">القائمة</button></div><div class="win center grow" style="display:flex;flex-direction:column;justify-content:flex-start;padding-top:10px">
-   <div class="cup">${tie?'🤝':'🏆'}</div><h1>${tie?'تعادل!':(K.isTeams()?'فاز فريق '+esc(top.n):'الفايز '+esc(top.n))}</h1>${tie&&tops.length<R.length?`<p class="note" style="margin:0">بين ${tops.map(t=>esc(t.n)).join(' و')}</p>`:''}${sub?`<p class="note" style="margin:0">${sub}</p>`:''}
+   <div class="cup">🏆</div><h1>${tie?(K.isTeams()?'فازوا الفريقين':'الفايزين'):(K.isTeams()?'فاز فريق '+esc(top.n):'الفايز '+esc(top.n))}</h1>${tie?`<p class="note" style="margin:0;font-size:20px;font-weight:800">${tops.map(t=>esc(t.n)).join(' و')} (نفس النقاط)</p>`:''}${sub?`<p class="note" style="margin:0">${sub}</p>`:''}
    ${extra||''}
    <div class="rank">${R.map((r,i)=>`<div class="rr" style="animation-delay:${i*.08}s"><span class="n">${r.rk}</span><span>${esc(r.n)}${K.isTeams()?`<small>${esc(K.teams[r.i].m.join('، '))}</small>`:''}</span><b><bdi dir="ltr">${K.G.rankLabel?K.G.rankLabel(r):r.s}</bdi></b></div>`).join('')}</div></div>
    <div class="foot"><button class="btn" id="wAgain">نلعب مرة ثانية</button><button class="btn alt" id="wSetup">غيّر اللاعبين</button></div>`;
@@ -530,8 +531,8 @@ function questions(sc){const items=sc.cells.filter(Boolean);const by={};items.fo
   return shuf(gens).slice(0,3).map(g=>g())}
 function nu(){return K.units().length}
 function start(){K.S.i=0;next()}
-function next(){const S=K.S;if(S.i>=nu()*K.cfg.rounds)return K.win();S.u=S.i%nu();
-  K.pass(K.isTeams()?'فريق '+K.uname(S.u):K.uname(S.u),`دور ${Math.floor(S.i/nu())+1} من ${K.cfg.rounds} • جهّز عيونك`,mem,{icon:'🔎',btn:K.isTeams()?'جاهزين 🔎':null,score:1,cur:S.u})}
+function next(){const S=K.S;if(S.i>=nu()*(K.cfg.rounds+(S.xr||0))){if(K.tieMore())S.xr=(S.xr||0)+1;else return K.win()}S.u=S.i%nu();
+  K.pass(K.isTeams()?'فريق '+K.uname(S.u):K.uname(S.u),`دور ${Math.floor(S.i/nu())+1} من ${K.cfg.rounds}${K.S.xr?" + زيادة":""} • جهّز عيونك`,mem,{icon:'🔎',btn:K.isTeams()?'جاهزين 🔎':null,score:1,cur:S.u})}
 let phDeck=null;
 function nextPh(){const all=D.ph||[];if(!all.length)return null;let used=[];try{used=JSON.parse(localStorage.getItem('jm_dqph')||'[]')}catch(e){}
   let left=all.filter(p=>!used.includes(p.i));if(!left.length){used=[];left=all}const P=left[rnd(left.length)];used.push(P.i);try{localStorage.setItem('jm_dqph',JSON.stringify(used))}catch(e){}return P}
@@ -542,7 +543,7 @@ function mem(){const S=K.S;const src=K.cfg.src||'mix';const usePh=src==='photo'|
 function pic(g){if(PKM&&window.PK.now('daqqiq',g.ph))return `<div class="dph"><img src="${window.PK.now('daqqiq',g.ph)}" alt=""></div>`;if(PKM){window.PK.url('daqqiq',g.ph).then(u=>{document.querySelectorAll('img[data-pk="'+g.ph+'"]').forEach(i=>{i.src=u})}).catch(()=>{});return `<div class="dph"><img data-pk="${g.ph}" alt="" style="min-height:200px;background:#eee"></div>`}return `<div class="dph"><img src="${IMG}${g.ph}.jpg" alt=""></div>`}
 function view(g){return g.ph?pic(g):board(g.sc)}
 function board(sc,cover){return `<div class="dbd" style="grid-template-columns:repeat(${sc.cols},1fr)">${sc.cells.map(x=>cover?'<div class="cover"></div>':x?`<div class="dc" style="background:${D.colors[x.c][0]}">${x.e}</div>`:'<div class="dc e"></div>').join('')}</div>`}
-function draw(){const S=K.S,g=S.g,v=$('#v-g');const head=`<div class="qtop">${g.phase==='mem'?K.timerHTML(K.timeLeft()||K.cfg.mem,62):''}<div class="grow"><b>${esc(K.uname(S.u))}</b><small class="lbl">دور ${Math.floor(S.i/nu())+1} من ${K.cfg.rounds}</small></div>${K.exitBtn()}</div>`;
+function draw(){const S=K.S,g=S.g,v=$('#v-g');const head=`<div class="qtop">${g.phase==='mem'?K.timerHTML(K.timeLeft()||K.cfg.mem,62):''}<div class="grow"><b>${esc(K.uname(S.u))}</b><small class="lbl">دور ${Math.floor(S.i/nu())+1} من ${K.cfg.rounds}${K.S.xr?" + زيادة":""}</small></div>${K.exitBtn()}</div>`;
   if(g.phase==='mem'){v.innerHTML=head+`<p class="hint" style="text-align:center;font-weight:800;margin:8px 0 0">دقّق زين! احفظ كل شي 🔎</p>${view(g)}<div class="foot"><button class="btn s" id="dDone">حفظتها، اسألني</button></div>`}
   else if(g.phase==='q'){v.innerHTML=head+`<div class="dq">${g.qs.map((x,i)=>`<div class="dqi"><p><b>${i+1}.</b> ${esc(x.t)}</p><div class="dqo">${x.o.map((o,j)=>`<button class="dqb ${g.sel[i]===j?'on':''}" data-q="${i}" data-j="${j}">${x.sw?`<i style="background:${x.sw[j]}"></i>`:''}${esc(o)}</button>`).join('')}</div></div>`).join('')}</div><div class="foot"><button class="btn p" id="dSend" ${g.sel.includes(-1)?'disabled':''}>أرسل الأجوبة ✓</button></div>`}
   else{const n=g.qs.filter((x,i)=>g.sel[i]===x.a).length;
