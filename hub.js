@@ -1,7 +1,7 @@
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {getAuth,signInAnonymously,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import {getDatabase,ref,get,set,update,remove,onValue,onDisconnect,serverTimestamp,runTransaction} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
-import {firebaseConfig} from './firebase-config.js?v=1798259022';
+import {firebaseConfig} from './firebase-config.js?v=1798290666';
 
 const AS=(new URLSearchParams(location.search).get('as')||'').replace(/\W/g,'').slice(0,8);
 const app=AS?initializeApp(firebaseConfig,'t_'+AS):initializeApp(firebaseConfig),auth=getAuth(app),db=getDatabase(app);
@@ -18,6 +18,9 @@ let uid=null,code=null,meta=null,members={},pubV=null,privV=null,offset=0,connec
 let unsubs=[],gameSubs=new Set(),actCbs=new Set(),curGame=null,curGs=null,curMode=null;
 const R=p=>ref(db,'rooms/'+code+(p?'/'+p:''));
 const clean=o=>o==null?null:JSON.parse(JSON.stringify(o));
+
+/* نافذة الباركود واللاعبين لازم تكون برا القائمة، وإلا تطلع ورا اللعبة وما يشوفها المضيف */
+{const q=$('#qr');if(q)document.body.appendChild(q)}
 
 /* واجهة */
 let tT=null;
@@ -213,7 +216,7 @@ function openGame(id,gs){
   curGame=id;curGs=gs;curMode=isHost()?'host':'player';
   if(!tg&&isScreen()){/* الشاشة ما تشارك في الألعاب الفردية القديمة */$('#scrnote').hidden=false;$('#scrnote').querySelector('b').textContent=GAMES.find(x=>x.id===id).name;return}
   $('#scrnote').hidden=true;
-  frame.src=g.file+(tg?'?g='+id+'&':'?')+'net='+curMode+'&gs='+gs+(AS?'&as='+AS:'')+'&v=1798259022';stage.style.background=g.bg;stage.classList.add('on');hub.classList.add('off');
+  frame.src=g.file+(tg?'?g='+id+'&':'?')+'net='+curMode+'&gs='+gs+(AS?'&as='+AS:'')+'&v=1798290666';stage.style.background=g.bg;stage.classList.add('on');hub.classList.add('off');
 }
 /* تحديث تلقائي: إذا نزل تحديث جديد يتطبق بنفسه في لحظة آمنة (بين الجولات أو في الغرفة) بدون ما تطلعون */
 const JV=window.__JV||'';let upPend=null,upBusy=false;
@@ -304,7 +307,7 @@ function renderTeams(){
   ${H?`<div class="trow"><button class="b3 sm" id="tsplit">🎲 قسّم عشوائي</button><button class="sw sm" id="caprot" aria-pressed="${!!meta.caprot}"><span>الكابتن يتغير كل لعبة</span><i></i></button></div><p class="small">اضغط على أي لاعب: تنقله أو تخليه كابتن</p>`:''}`;
 }
 async function setTeam(u,t){const v=t<0?null:String(t);try{await set(R('members/'+u+'/t'),v)}catch(e){toast('ما قدرنا نغيّر الفريق')}}
-async function splitTeams(){const pl=teamPlayers();const a=pl.map(p=>p.uid).sort(()=>Math.random()-.5);const up={};a.forEach((u,i)=>up['members/'+u+'/t']=String(i%2));up['meta/cap']=null;
+async function splitTeams(){const pl=teamPlayers();/* خلط كامل (كل تقسيمة لها نفس الفرصة)، والفريق اللي ياخذ اللاعب الزايد قرعة بعد */const a=pl.map(p=>p.uid);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}const f=Math.random()<.5?0:1;const up={};a.forEach((u,i)=>up['members/'+u+'/t']=String((i+f)%2));up['meta/cap']=null;
   try{await update(R(),up);toast('تقسّمت الفرق 🎲')}catch(e){toast('ما قدرنا نقسّم')}}
 function playerSheet(u){const m=members[u];if(!m)return;const t=mt(m);const c=$('#cf');
   c.innerHTML=`<div class="box"><h3 style="justify-content:center">${esc(m.name)}</h3>
@@ -362,7 +365,7 @@ function catsOf(g){const d=window['TG_CATS_'+g.id]||[];if(g.id==='taboo'&&meta&&
 function cfgSummary(g,c){return (g.set||[]).map(s=>{const v=c[s.k];if(s.only&&(s.only==='teams')!==isTeamsCfg(g,c))return '';
   if(s.t==='time')return v?`⏱ ${v} ث`:'⏱ بدون وقت';
   if(s.t==='diff')return ({mix:'منوّع',easy:'سهل',mid:'متوسط',hard:'صعب'})[v]||'منوّع';
-  if(s.t==='cats')return v&&v.length?`${v.length} فئات`:'كل الفئات';
+  if(s.t==='cats')return v&&v.length?(v.length===1?'فئة وحدة':v.length===2?'فئتين':v.length+(v.length<=10?' فئات':' فئة')):'كل الفئات';
   if(s.t==='pick'){const o=(s.opts||[]).find(o=>String(o[0])===String(v));return o?o[1]:''}
   if(s.t==='num')return `${numLbl(s,c)}: ${/^p\d$/.test(String(v))?(v==='p1'?'دور لكل لاعب':'×'+String(v).slice(1)+' لكل لاعب'):v}`;return ''}).filter(Boolean).join(' • ')}
 /* عدد الجولات: اسمه حسب الوضع، وكم يطلع "دور لكل لاعب"، والأرقام اللي تخرب عدالة الأدوار */
@@ -420,7 +423,7 @@ function again(){const l=meta&&meta.last;if(!l)return;const g=TGR().find(x=>x.id
 /* جدول السهرة */
 /* بطل الجمعة: كل فوز (لحاله أو مع فريقه) ينحسب للاعب */
 function champ(s){const c={};s.forEach(x=>(x.wn||[]).forEach(n=>c[n]=(c[n]||0)+1));const a=Object.entries(c).sort((x,y)=>y[1]-x[1]);if(!a.length)return '';const top=a[0][1];const kings=a.filter(x=>x[1]===top).map(x=>x[0]);
-  return `<div class="champ"><span>👑</span><div><small>${kings.length>1?'أبطال الجمعة للحين':'بطل الجمعة للحين'}</small><b>${kings.map(esc).join(' و')}</b></div><em>${top===1?'فوز واحد':top===2?'فوزين':top<=10?top+' انتصارات':top+' فوز'}</em></div><div class="chl">${a.slice(0,10).map(([n,k],i)=>`<span>${i<3?['🥇','🥈','🥉'][i]:''} ${esc(n)} <b>${k}</b></span>`).join('')}</div>`}
+  return `<div class="champ"><span>👑</span><div><small>${kings.length>1?'أبطال الجمعة للحين':'بطل الجمعة للحين'}</small><b>${kings.map(esc).join(' و')}</b></div><em>${top===1?'فوز واحد':top===2?'فوزين':top<=10?top+' انتصارات':top+' فوز'}</em></div><div class="chl">${a.slice(0,10).map(([n,k])=>`<span>${['🥇','🥈','🥉'][new Set(a.map(x=>x[1]).filter(v=>v>k)).size]||''} ${esc(n)} <b>${k}</b></span>`).join('')}</div>`}
 function renderSession(){const el=$('#sess');const s=(meta&&meta.session)||[];el.hidden=!s.length;if(!s.length)return;
   const w=[0,0];s.forEach(x=>{if(x.w===0||x.w===1)w[x.w]++});
   $('#sessb').innerHTML=`<div class="tcols">${[0,1].map(t=>`<div class="tsc" style="--tc:${tInfo(t).c}"><i>${tInfo(t).sh}</i>${esc(tInfo(t).n)}<b>${w[t]}</b></div>`).join('')}</div>
