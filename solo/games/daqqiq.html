@@ -509,7 +509,7 @@ K.init({id:'daqqiq',name:'دقّق',title:'دقّق',tag:'احفظ الصورة 
  how:[['دورك بالجوال','الجوال يتمرر، وكل لاعب (أو فريق) يجيه دوره بصورة جديدة.'],
   ['دقّق','تطلع صورة لثواني: صورة حقيقية أو مربعات ملونة. احفظ وش فيها، كم عددها، وألوانها.'],
   ['جاوب','تختفي الصورة وتطلع 3 أسئلة، لكل سؤال 4 خيارات.'],
-  ['النقاط','كل جواب صح بنقطة.']],
+  ['النقاط','كل جواب صح بنقطة.'],['صورة ما تناسبكم؟','صاحب الدور يقدر يغيّر صورته قبل الأسئلة بزر "⏭" مرة وحدة كل دور، والوقت يبدأ من جديد.']],
  settings:[{k:'rounds',t:'num',n:'كم دور لكل لاعب أو فريق',d:3,opts:[1,2,3,4,5,6]},
   {k:'src',t:'seg',n:'نوع الصور',d:'mix',opts:[['mix','منوّع'],['photo','صور حقيقية'],['gen','مربعات']]},
   {k:'size',t:'seg',n:'حجم المربعات',d:'mid',opts:[['easy','سهل 3×3'],['mid','متوسط 4×3'],['hard','صعب 4×4']]},
@@ -548,12 +548,12 @@ function pic(g){if(PKM&&window.PK.now('daqqiq',g.ph))return `<div class="dph"><i
 function view(g){return g.ph?pic(g):board(g.sc)}
 function board(sc,cover){return `<div class="dbd" style="grid-template-columns:repeat(${sc.cols},1fr)">${sc.cells.map(x=>cover?'<div class="cover"></div>':x?`<div class="dc" style="background:${D.colors[x.c][0]}">${x.e}</div>`:'<div class="dc e"></div>').join('')}</div>`}
 function draw(){const S=K.S,g=S.g,v=$('#v-g');const head=`<div class="qtop">${g.phase==='mem'?K.timerHTML(K.timeLeft()||K.cfg.mem,62):''}<div class="grow"><b>${esc(K.uname(S.u))}</b><small class="lbl">دور ${Math.floor(S.i/nu())+1} من ${K.cfg.rounds}${K.S.xr?" + زيادة":""}</small></div>${K.exitBtn()}</div>`;
-  if(g.phase==='mem'){v.innerHTML=head+`<p class="hint" style="text-align:center;font-weight:800;margin:8px 0 0">دقّق زين! احفظ كل شي 🔎</p>${view(g)}<div class="foot"><button class="btn s" id="dDone">حفظتها، اسألني</button></div>`}
+  if(g.phase==='mem'){v.innerHTML=head+`<p class="hint" style="text-align:center;font-weight:800;margin:8px 0 0">دقّق زين! احفظ كل شي 🔎</p>${view(g)}<div class="foot"><button class="btn s" id="dDone">حفظتها، اسألني</button>${S.skd!==S.i?`<button class="btn alt sm" id="dSk">⏭ صورة ثانية</button>`:''}</div>`}
   else if(g.phase==='q'){v.innerHTML=head+`<div class="dq">${g.qs.map((x,i)=>`<div class="dqi"><p><b>${i+1}.</b> ${esc(x.t)}</p><div class="dqo">${x.o.map((o,j)=>`<button class="dqb ${g.sel[i]===j?'on':''}" data-q="${i}" data-j="${j}">${x.sw?`<i style="background:${x.sw[j]}"></i>`:''}${esc(o)}</button>`).join('')}</div></div>`).join('')}</div><div class="foot"><button class="btn p" id="dSend" ${g.sel.includes(-1)?'disabled':''}>أرسل الأجوبة ✓</button></div>`}
   else{const n=g.qs.filter((x,i)=>g.sel[i]===x.a).length;
     v.innerHTML=head+K.scoreBar(S.u)+`<div class="res"><b>${n} من 3</b>${n?'&lrm;+'+n+' '+(n===1?'نقطة':n===2?'نقطتين':'نقاط'):'ولا جواب صح'}</div>${view(g)}<div class="dq">${g.qs.map((x,i)=>`<div class="dqi"><p><b>${i+1}.</b> ${esc(x.t)}</p><div class="dqo">${x.o.map((o,j)=>`<button class="dqb ${j===x.a?'ok':g.sel[i]===j?'bad':''}" disabled>${x.sw?`<i style="background:${x.sw[j]}"></i>`:''}${esc(o)}${j===x.a?' ✓':g.sel[i]===j?' ✗':''}</button>`).join('')}</div></div>`).join('')}</div>${g.ph&&g.cr?`<p class="hint" style="text-align:center;font-size:12px;opacity:.7">📷 ${esc(g.cr[1])} • ${esc(g.cr[0])} • ويكيميديا كومنز</p>`:''}<div class="foot"><button class="btn p" id="dN">${S.i+1>=nu()*K.cfg.rounds?'🏁 النتيجة':'الدور الجاي ◀'}</button></div>`}
   K.bindExit(v);
-  $('#dDone')&&($('#dDone').onclick=()=>{K.stopTimer();g.phase='q';snd('whoosh');draw()});
+  $('#dSk')&&($('#dSk').onclick=()=>{S.skd=S.i;K.stopTimer();snd('flip');mem()});$('#dDone')&&($('#dDone').onclick=()=>{K.stopTimer();g.phase='q';snd('whoosh');draw()});
   $$('[data-q]',v).forEach(b=>b.onclick=()=>{g.sel[+b.dataset.q]=+b.dataset.j;snd('tap');draw()});
   $('#dSend')&&($('#dSend').onclick=()=>{if(g.sel.includes(-1))return;g.phase='done';const n=g.qs.filter((x,i)=>g.sel[i]===x.a).length;if(n){K.add(S.u,n);snd('ok');if(n===3)K.confetti(30)}else{snd('bad');K.vib(150)}draw()});
   $('#dN')&&($('#dN').onclick=()=>{snd('tap');S.i++;next()});K.show('v-g')}

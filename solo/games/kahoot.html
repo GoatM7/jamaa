@@ -503,7 +503,7 @@ K.init({id:'kahoot',name:'البرق',tag:'سؤال وأربع خيارات… �
   ['جاوب بسرعة','عندك أربع خيارات وعداد. الجواب الصح يعطيك 500 نقطة، وكل ما كنت أسرع زادت لين 1000.'],
   ['الغلط بدون نقاط','إذا غلطت أو خلص الوقت ما تاخذ شي، ويطلع لك الجواب الصح.'],
   ['الفرق','في وضع الفريقين، الفريق يتشاور ويضغط اللي ماسك الجوال.'],
-  ['الفايز','بعد ما تخلص الجولات، الأعلى نقاط يفوز.']],
+  ['الفايز','بعد ما تخلص الجولات، الأعلى نقاط يفوز.'],['سؤال ما يناسبكم؟','صاحب الدور يقدر يغيّر سؤاله بزر "⏭" مرة وحدة كل دور، والوقت يبدأ من جديد.']],
  settings:[{k:'rounds',t:'num',n:'كم سؤال لكل لاعب أو فريق',d:5,opts:[2,3,4,5,6,8,10,12]},
   {k:'time',t:'seg',n:'وقت السؤال',d:20,opts:[[10,'10 ث'],[15,'15 ث'],[20,'20 ث'],[30,'30 ث'],[45,'45 ث']]},
   {k:'diff',t:'seg',n:'الصعوبة',d:'mix',opts:[['mix','منوّع'],['easy','سهل'],['mid','متوسط'],['hard','صعب']]},
@@ -523,8 +523,8 @@ function draw(){const S=K.S,c=S.q,q=c.q,done=c.pick!==-1||c.done;const cat=D.cat
   <div class="kq"><div class="qtext">${esc(q.q)}</div></div>
   ${done?`<div class="kres ${c.got?'good':'bad'}"><b>${c.got?'صح! &lrm;+'+c.got:c.pick===-1?'خلص الوقت':'غلط'}</b>${c.got?'':`<span>الجواب: ${esc(q.o[q.a])}</span>`}</div>`:''}
   <div class="kopts">${c.ord.map((oi,k)=>`<button class="ko c${k} ${done?(oi===q.a?'right':'dim'):''} ${done&&k===c.pk?'picked':''}" data-o="${oi}" data-k="${k}" ${done?'disabled':''}><span class="L">${'أبجد'[k]}</span><span>${esc(q.o[oi])}</span></button>`).join('')}</div>
-  ${done?`<div class="foot"><button class="btn" id="qN">${S.i+1>=nu()*K.cfg.rounds?'النتيجة':'التالي'}</button></div>`:''}`;
-  K.bindExit(v);
+  ${done?`<div class="foot"><button class="btn" id="qN">${S.i+1>=nu()*K.cfg.rounds?'النتيجة':'التالي'}</button></div>`:S.skd!==S.i?`<div class="foot"><button class="btn alt sm" id="qSk">⏭ سؤال ثاني</button></div>`:''}`;
+  K.bindExit(v);$('#qSk')&&($('#qSk').onclick=()=>{S.skd=S.i;K.stopTimer();snd('flip');ask()});
   $$('.ko:not([disabled])',v).forEach(b=>b.onclick=()=>{c.pk=+b.dataset.k;answer(+b.dataset.o)});
   $('#qN')&&($('#qN').onclick=()=>{snd('tap');S.i++;next()});K.show('v-q')}
 function answer(o){const S=K.S,c=S.q;if(c.done)return;const left=K.timeLeft();K.stopTimer();c.done=true;c.pick=o;

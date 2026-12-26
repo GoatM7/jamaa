@@ -502,7 +502,7 @@ K.init({id:'rattib',name:'رتّبها',tag:'أربع أشياء… رتّبها
  how:[['سؤال لكل واحد بالدور','الجوال يتمرر، وكل لاعب (أو فريق) يجيه سؤاله: أربع عناصر وطلب ترتيب، مثل: من الأقدم للأحدث.'],
   ['اضغط بالترتيب','اضغط العناصر من الأول للأخير. غلطت؟ اضغط على الخانة وترجع لتحت، وكمّل.'],
   ['النقاط','كل عنصر في مكانه الصحيح بنقطة، والترتيب الكامل عليه نقطتين زيادة (يعني 6).'],
-  ['الوقت','إذا خلص الوقت ينحسب اللي رتبته.']],
+  ['الوقت','إذا خلص الوقت ينحسب اللي رتبته.'],['سؤال ما يناسبكم؟','صاحب الدور يقدر يغيّر سؤاله بزر "⏭" مرة وحدة كل دور، والوقت يبدأ من جديد.']],
  settings:[{k:'rounds',t:'num',n:'كم سؤال لكل لاعب أو فريق',d:4,opts:[2,3,4,5,6,8,10]},
   {k:'time',t:'seg',n:'الوقت',d:45,opts:[[20,'20 ث'],[30,'30 ث'],[45,'45 ث'],[60,'60 ث'],[90,'90 ث']]},
   {k:'diff',t:'seg',n:'الصعوبة',d:'mix',opts:[['mix','منوّع'],['easy','سهل'],['mid','متوسط'],['hard','صعب']]},
@@ -525,8 +525,8 @@ function draw(){const S=K.S,c=S.c,q=c.q,cat=D.cats.find(x=>x.id===q.c)||{};const
     const mine=c.done&&c.pick[k]!==undefined?c.items[c.pick[k]]:null;return `<button class="slot ${cls}" data-s="${k}" ${c.done||!it?'disabled':''}><b>${k+1}</b><span>${it?esc(it.t):''}${c.done&&cls==='f no'?`<small class="mine">${mine?'رتّبتها: '+esc(mine.t):'ما انحطّ شي هنا'}</small>`:''}</span>${c.done?`<em>${fmt(it.v)} ${esc(q.vl||'')}</em>`:''}</button>`}).join('')}</div>
   ${c.done?`<div class="res"><b><bdi dir="ltr">&lrm;+${c.got}</bdi></b>${c.got===6?'ترتيب كامل! 🔥':c.got?'عناصر في مكانها: '+c.hit:'ولا عنصر في مكانه'}${c.done&&c.pick.length===4?'':' (ما كمل الترتيب)'}</div>${q.src&&q.src!=='مرجع عام'?`<p class="src">المصدر: ${esc(q.src)}</p>`:''}`:
    `<div class="pool">${c.items.map((it,j)=>`<button class="ri ${c.pick.includes(j)?'used':''}" data-j="${j}">${esc(it.t)}</button>`).join('')}</div>`}
-  <div class="foot">${c.done?`<button class="btn" id="qN">${S.i+1>=nu()*K.cfg.rounds?'النتيجة':'التالي'}</button>`:`<button class="btn" id="qOk" ${c.pick.length===4?'':'disabled'}>اعتمد الترتيب</button>`}</div>`;
-  K.bindExit(v);
+  <div class="foot">${c.done?`<button class="btn" id="qN">${S.i+1>=nu()*K.cfg.rounds?'النتيجة':'التالي'}</button>`:`<div class="row"><button class="btn" id="qOk" ${c.pick.length===4?'':'disabled'}>اعتمد الترتيب</button>${S.skd!==S.i?`<button class="btn alt sm" id="qSk">⏭ سؤال ثاني</button>`:''}</div>`}</div>`;
+  K.bindExit(v);$('#qSk')&&($('#qSk').onclick=()=>{S.skd=S.i;K.stopTimer();snd('flip');ask()});
   $$('.ri:not(.used)',v).forEach(b=>b.onclick=()=>{snd('pick');c.pick.push(+b.dataset.j);draw()});
   $$('.slot.f:not([disabled])',v).forEach(b=>b.onclick=()=>{snd('tap');c.pick.splice(+b.dataset.s,1);draw()});
   $('#qOk')&&($('#qOk').onclick=finish);
