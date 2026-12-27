@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<script>window.__JV="1798378911"</script>
-<meta charset="utf-8">
+<script>window.__JV="1798381895"</script>
+<meta charset="utf-8"><script src="jx.js?v=1798381895"></script><link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>جمعة — العبوا مع بعض</title>
 <meta name="description" content="ألعاب جماعية للجمعات: كل واحد يلعب من جواله في نفس الغرفة.">
@@ -312,13 +312,14 @@ h1{font-size:clamp(32px,6vh,62px)!important}
 .trl{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}.trl li{border:2px solid #cfc9de;border-radius:999px;padding:3px 11px;font-size:13.5px;font-weight:700;background:#fff}.trl li.d{opacity:.55;text-decoration:line-through}.trl li.n{border-color:#1d1630;background:#c6f432}
 .trk{text-align:center;display:grid;gap:4px;padding:6px 0}.trk span{font-size:54px;line-height:1}.trk b{font:800 28px/1.2 "Changa",sans-serif}
 .tpl{display:grid;gap:7px}.tpi{display:grid;grid-template-columns:26px 1fr repeat(4,36px);gap:5px;align-items:center;border:2px solid var(--ink);border-radius:12px;padding:5px 8px;background:#fff}.tpi>i{font:800 16px "Changa",sans-serif;font-style:normal}.tpi b{font-size:15px;line-height:1.3}.tpi small{display:block;color:var(--mut);font-size:11.5px;font-weight:500;line-height:1.4}.tpi button{width:36px;height:38px;border-radius:9px;border:2px solid var(--ink);background:#fff;font-size:14px;color:var(--ink)}.tpi button:disabled{opacity:.25}
+.nmr{display:flex;gap:10px;align-items:center}.nmr .in{flex:1}#avb{flex:none;position:relative;line-height:0}#avb .jxa{width:56px;height:56px}#avb::after{content:"✎";position:absolute;bottom:-3px;inset-inline-end:-3px;width:22px;height:22px;border-radius:50%;background:#1d1630;color:#fff;font:700 13px/22px sans-serif}.pc .jxa{width:30px;height:30px}.trr .jxa{width:26px;height:26px;margin-inline-end:6px}#pl .me{cursor:pointer}
 </style>
 
 <section class="pane" id="s-start" hidden>
   <div class="box">
     <p class="fl" id="joinhint" hidden></p>
     <div id="nmrow" style="display:grid;gap:12px"><p class="fl">اسمك</p>
-    <input class="in" id="nm" maxlength="16" autocomplete="nickname" placeholder="اكتب اسمك" enterkeyhint="done"></div>
+    <div class="nmr"><button type="button" id="avb" aria-label="اختر شخصيتك"></button><input class="in" id="nm" maxlength="16" autocomplete="nickname" placeholder="اكتب اسمك" enterkeyhint="done"></div><p class="small" style="margin:0;text-align:start">اضغط على الصورة تغيّر شخصيتك</p></div>
     <button class="b1" id="mk" type="button" hidden>إنشاء غرفة جديدة</button>
     <button class="b2" id="ownin" type="button" hidden>🔑 دخول المالك بحساب قوقل</button>
     <div class="or" id="orrow" hidden>أو ادخل غرفة موجودة</div>
@@ -350,6 +351,7 @@ h1{font-size:clamp(32px,6vh,62px)!important}
   <div class="box" id="waitbox" hidden><div class="waitg"><div class="dots3"><i></i><i></i><i></i></div><h3 id="waitt">المضيف يختار اللعبة…</h3><p class="small" style="margin:0">خلك هنا، اللعبة بتفتح عندك لحالها</p></div></div>
   <div id="pickbox" hidden><p class="fl" id="picktt" style="margin:4px 4px 10px">اختر اللعبة، وتفتح عند الكل</p><main class="list" id="list"></main></div>
   <div id="tgbox" hidden><div class="tgl" id="tglist"></div></div>
+  <button class="b3 sm" id="repb" type="button" hidden></button>
   <button class="lnk" id="leave" type="button">🚪 الخروج من الغرفة</button>
 </section>
 
@@ -408,10 +410,10 @@ let ac=null;const tap=()=>{try{ac=ac||new (window.AudioContext||window.webkitAud
 window.__GAMES=GAMES;
 }
 </script>
-<script src="qr.js?v=1798378911"></script>
-<script src="games/tg/registry.js?v=1798378911"></script>
-<script src="games/tg/arts.js?v=1798378911"></script>
-<script src="games/tg/data/cats.js?v=1798378911"></script>
-<script type="module" src="hub.js?v=1798378911"></script>
+<script src="qr.js?v=1798381895"></script>
+<script src="games/tg/registry.js?v=1798381895"></script>
+<script src="games/tg/arts.js?v=1798381895"></script>
+<script src="games/tg/data/cats.js?v=1798381895"></script>
+<script type="module" src="hub.js?v=1798381895"></script>
 </body>
 </html>
