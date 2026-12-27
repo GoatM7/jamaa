@@ -82,7 +82,7 @@ window.NET=(function(){
 
   /* شاشة انتظار */
   N.waitHTML=o=>{
-    const list=(o.list||[]).map(p=>`<span class="nw-c ${p.done?'ok':''} ${p.off?'off':''}"><i style="--k:${PCOL[(p.c||0)%PCOL.length]}">${esc((p.name||'?').trim().charAt(0))}</i>${esc(p.name)}</span>`).join('');
+    const list=(o.list||[]).map(p=>`<span class="nw-c ${p.done?'ok':''} ${p.off?'off':''}">${window.JX?JX.av(p.name,'jxi'):''}${esc(p.name)}</span>`).join('');
     return `<div class="nw">${o.spin===false?'':'<div class="nw-spin"></div>'}<h2>${o.title||'ننتظر الباقين…'}</h2>${o.sub?`<p>${o.sub}</p>`:''}${list?`<div class="nw-list">${list}</div>`:''}${o.extra||''}${o.force?`<button class="nw-force" data-a="netForce">${o.forceT||'كمّل بدون اللي ما خلصوا'}</button>`:''}</div>`};
 
   /* غطاء انتظار للاعبين */

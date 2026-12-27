@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><script src="../jx.js?v=1798381895"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>المافيا</title>
 <meta name="claude:search" content="لعبة المافيا الجماعية على جوال واحد يمر على الكل: كل لاعب يشوف دوره بسرية، وبالليل تختار المافيا ضحية والدكتور يحمي والمحقق يكشف، وبالنهار نقاش بمؤقت وتصويت. أدوار اختيارية مثل الجوكر والقنّاص والعرّاب والعمدة، وشاشة عامة للتلفزيون. تصميم فاتح بشخصية رجل مافيا كرتوني. تشبه Werewolf و Mafia.">
@@ -351,7 +351,7 @@ body.night .stars{opacity:1}
 <div class="sheet" id="sheet" hidden></div>
 <div class="toast" id="toast" role="status"></div>
 <div class="flash" id="flash"></div>
-<script src="net.js?v=1798378911"></script>
+<script src="net.js?v=1798381895"></script>
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -476,8 +476,8 @@ const save=()=>{LS.set('mafia1',S);pub()};
 const G=()=>S.g;
 const aliveIdx=()=>S.g.ps.map((p,i)=>p.alive?i:-1).filter(i=>i>=0);
 const PL=i=>S.g.ps[i];
-const av=(p,cls)=>`<span class="av ${cls||''}" style="--k:${PC[p.c%PC.length]}">${esc((p.name||'?').trim().charAt(0))}</span>`;
-const avs=(p,z)=>`<span class="av" style="--k:${PC[p.c%PC.length]};width:${z}px;height:${z}px;font-size:${Math.round(z*.5)}px;border-radius:${Math.round(z*.32)}px">${esc((p.name||'?').trim().charAt(0))}</span>`;
+const av=(p,cls)=>window.JX?JX.av(p.name,'av '+(cls||'')):`<span class="av ${cls||''}" style="--k:${PC[p.c%PC.length]}">${esc((p.name||'?').trim().charAt(0))}</span>`;
+const avs=(p,z)=>window.JX?JX.av(p.name,'av',`width:${z}px;height:${z}px;border-radius:${Math.round(z*.32)}px`):`<span class="av" style="--k:${PC[p.c%PC.length]};width:${z}px;height:${z}px;font-size:${Math.round(z*.5)}px;border-radius:${Math.round(z*.32)}px">${esc((p.name||'?').trim().charAt(0))}</span>`;
 const inHub=(()=>{try{return window.parent!==window&&!!parent.__hub}catch(e){return false}})();
 
 /* صوت */
