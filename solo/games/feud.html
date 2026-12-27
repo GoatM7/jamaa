@@ -328,6 +328,7 @@ K.openSettings=function(){const S=K.G.settings||[];
     if(o.t==='seg')return `<div class="it"><h4>${esc(o.n)}</h4><div class="seg">${o.opts.map(x=>`<button data-k="${o.k}" data-v='${JSON.stringify(x[0])}' class="${x[0]===v?'on':''}">${esc(x[1])}</button>`).join('')}</div>${o.note?`<p class="note">${esc(o.note)}</p>`:''}</div>`;
     if(o.t==='num')return `<div class="it"><h4>${esc(o.n)}</h4>${o.opts?`<div class="seg" style="margin-bottom:8px">${o.opts.map(x=>`<button data-k="${o.k}" data-v='${x}' class="${x===v?'on':''}">${x}</button>`).join('')}</div>`:''}<div class="stp"><button data-k="${o.k}" data-d="-1">−</button><b>${v}${o.u?' '+esc(o.u):''}</b><button data-k="${o.k}" data-d="1">+</button></div>${o.note?`<p class="note">${esc(o.note)}</p>`:''}</div>`;
     if(o.t==='tgl')return `<div class="it"><button class="tgl ${v?'on':''}" data-k="${o.k}" data-t="1" style="width:100%;text-align:start"><span><b style="display:block">${esc(o.n)}</b>${o.note?`<small style="color:var(--mut)">${esc(o.note)}</small>`:''}</span><i></i></button></div>`;
+    if(o.t==='multi')return `<div class="it"><h4>${esc(o.n)}</h4><div class="cats">${o.opts.map(x=>`<button data-k="${o.k}" data-mu="${x[0]}" class="${v.includes(x[0])?'on':''}">${esc(x[1])}</button>`).join('')}</div></div>`;
     if(o.t==='cats'){const all=!v.length;return `<div class="it"><h4>${esc(o.n||'الفئات')}</h4><div class="cats"><button data-k="${o.k}" data-c="*" class="${all?'on':''}">الكل</button>${o.list().map(c=>`<button data-k="${o.k}" data-c="${c.id}" class="${!all&&v.includes(c.id)?'on':''}">${c.ic||''} ${esc(c.n)}</button>`).join('')}</div></div>`}
     return ''}).join('')}</div><div class="foot"><button class="btn alt sm" data-reset>رجّع الافتراضي</button><button class="btn" data-close>تم</button></div>`;
   const s=K.sheet('الإعدادات',body());const pan=$('.pan',s);
@@ -335,7 +336,8 @@ K.openSettings=function(){const S=K.G.settings||[];
   pan.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
     if(b.hasAttribute('data-reset')){K.cfg=cfgDefaults();redraw();snd('tap');return}
     const k=b.dataset.k;if(!k)return;const o=S.find(x=>x.k===k);snd('tap');
-    if(b.dataset.v!==undefined)K.cfg[k]=JSON.parse(b.dataset.v);
+    if(b.dataset.mu){let a=K.cfg[k].slice();if(a.includes(b.dataset.mu)){if(a.length<3){K.toast('أقل شي خانتين');return}a=a.filter(x=>x!==b.dataset.mu)}else a.push(b.dataset.mu);K.cfg[k]=o.opts.map(x=>x[0]).filter(x=>a.includes(x))}
+    else if(b.dataset.v!==undefined)K.cfg[k]=JSON.parse(b.dataset.v);
     else if(b.dataset.d){/* عداد حر جنب الاختيارات السريعة */K.cfg[k]=Math.max(o.min??1,Math.min(o.max??(o.opts?Math.max(10,o.opts[o.opts.length-1]*3):99),(+K.cfg[k]||0)+(+b.dataset.d)*(o.step||1)))}
     else if(b.dataset.t)K.cfg[k]=!K.cfg[k];
     else if(b.dataset.c){if(b.dataset.c==='*')K.cfg[k]=[];else{let a=K.cfg[k].slice();a=a.includes(b.dataset.c)?a.filter(x=>x!==b.dataset.c):a.concat(b.dataset.c);if(a.length===o.list().length)a=[];K.cfg[k]=a}}
