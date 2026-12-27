@@ -238,7 +238,7 @@ function handleAct(u,a){const E=ENG.E;if(!E)return;const host=meta().host;
     setTimeout(()=>{const vt=ENG.E.pub.vote;if(!vt||vt.id!==j.id)return;const y=Object.keys(vt.y).length,n=Object.keys(vt.n).length;judgeDone(y>=n);flush()},10200);return}
   if(a.k==='vote'){const vt=E.pub.vote,j=E.pub.judge;if(!vt||vt.id!==a.id||!j)return;if(u===j.by)return;delete vt.y[u];delete vt.n[u];(a.v?vt.y:vt.n)[u]=1;flush();return}
   G.act(E,u,a,ctx);flush()}
-function loadData(){return new Promise(ok=>{if(window['TG_DATA_'+GID]||!G.data){ok();return}const s=document.createElement('script');s.src='data/'+GID+'.js?v=1798376460';s.onload=ok;s.onerror=()=>{console.error('data');ok()};document.head.appendChild(s)})}
+function loadData(){return new Promise(ok=>{if(window['TG_DATA_'+GID]||!G.data){ok();return}const s=document.createElement('script');s.src='data/'+GID+'.js?v=1798378911';s.onload=ok;s.onerror=()=>{console.error('data');ok()};document.head.appendChild(s)})}
 
 /* ---- تعديل الجواب بعد الإرسال: P.ed = من يعدّل الحين، P.gr = مهلة الخمس ثواني قبل الكشف ---- */
 const EDX={
@@ -375,6 +375,7 @@ function hostBar(P){
   const role=myRole();if(!isHost()||role==='screen')return '';
   const extra=(G.bar?G.bar(VIEW):[])||[];const paused=P.hpause;
   const btn=(c,l,cls,x)=>`<button class="hb ${cls||''}" data-ctl="${c}" ${x?`data-x='${esc(JSON.stringify(x))}'`:''}>${l}</button>`;
+  if(P.phase==='end'&&meta().tour&&meta().tour.st==='on')return `<nav class="hostbar"><button class="hb go" data-lobby>🏆 ترتيب البطولة</button></nav>`;
   if(P.phase==='end')return `<nav class="hostbar"><button class="hb go" data-again>↻ نعيدها</button><button class="hb" data-lobby>🏠 الغرفة</button></nav>`;
   return `<nav class="hostbar">${extra.map(x=>btn(x.c,x.l,x.cls??'go',x.x)).join('')}${P.tm?btn(paused?'resume':'pause',paused?'▶ كمّل':'⏸'):''}${P.und?btn('undo','↶ تراجع'):''}${btn('menu','⚙')}</nav>`;
 }
