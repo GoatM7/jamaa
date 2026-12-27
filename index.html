@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<script>window.__JV="1798376460"</script>
+<script>window.__JV="1798378911"</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>جمعة — العبوا مع بعض</title>
@@ -297,7 +297,7 @@ h1{font-size:clamp(32px,6vh,62px)!important}
 .sl li{display:flex;justify-content:space-between;gap:8px;font-size:15px;padding:6px 10px;background:#f8f7fb;border-radius:10px}
 .scrb{font:600 15px "Readex Pro",sans-serif;color:var(--mut);min-height:44px}
 .scrb[aria-pressed="true"]{color:var(--ind);font-weight:700}
-#scrnote[hidden],#scrlob[hidden],#teams[hidden],#tgbox[hidden],#sess[hidden],#again[hidden],#nmrow[hidden],#orrow[hidden],#mk[hidden]{display:none!important}
+#tour[hidden],#tourb[hidden],#scrnote[hidden],#scrlob[hidden],#teams[hidden],#tgbox[hidden],#sess[hidden],#again[hidden],#nmrow[hidden],#orrow[hidden],#mk[hidden]{display:none!important}
 .solob{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:center;text-decoration:none;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:18px;box-shadow:4px 4px 0 var(--ink);padding:12px 14px;margin-top:4px}
 .solob span{grid-row:span 2;font-size:30px}.solob b{font:800 17px var(--fd,inherit)}.solob small{color:var(--mut);font-size:13px;line-height:1.5}
 .solob:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
@@ -306,6 +306,12 @@ h1{font-size:clamp(32px,6vh,62px)!important}
 .scanw video{width:100%;height:100%;object-fit:cover}
 .scanw i{position:absolute;inset:14%;border:3px solid #c6f432;border-radius:14px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
 .scanhow{display:grid;gap:8px;text-align:start;margin:0;padding-inline-start:20px;font-size:15px;line-height:1.7}
+.trs{display:grid;grid-template-columns:auto 1fr;gap:0 12px;align-items:center;text-align:start;background:linear-gradient(135deg,#fff3bf,#ffe066);color:#1d1630;border:3px solid #1d1630;border-radius:18px;box-shadow:4px 4px 0 #1d1630;padding:10px 14px}.trs span{grid-row:span 2;font-size:32px}.trs b{font:800 18px "Changa",sans-serif}.trs small{font-size:13px;line-height:1.5}
+.trb{background:linear-gradient(180deg,#fff9db,#fff)!important;color:#1d1630}.trh{display:flex;align-items:center;gap:8px;justify-content:space-between}.trh h3{margin:0}.trh em{font:800 14px "Changa",sans-serif;background:#1d1630;color:#ffe066;border-radius:999px;padding:3px 12px;white-space:nowrap}
+.trr{display:grid;gap:6px}.trr div{display:grid;grid-template-columns:34px 1fr auto auto;gap:8px;align-items:center;background:#fff;border:2px solid #1d1630;border-radius:12px;padding:6px 10px;font-weight:700}.trr div.a{background:#ffe066}.trr i{font-style:normal;text-align:center;font:800 17px "Changa",sans-serif}.trr small{color:#2b8a3e;font-weight:800}.trr b{font:800 20px "Changa",sans-serif}
+.trl{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}.trl li{border:2px solid #cfc9de;border-radius:999px;padding:3px 11px;font-size:13.5px;font-weight:700;background:#fff}.trl li.d{opacity:.55;text-decoration:line-through}.trl li.n{border-color:#1d1630;background:#c6f432}
+.trk{text-align:center;display:grid;gap:4px;padding:6px 0}.trk span{font-size:54px;line-height:1}.trk b{font:800 28px/1.2 "Changa",sans-serif}
+.tpl{display:grid;gap:7px}.tpi{display:grid;grid-template-columns:26px 1fr repeat(4,36px);gap:5px;align-items:center;border:2px solid var(--ink);border-radius:12px;padding:5px 8px;background:#fff}.tpi>i{font:800 16px "Changa",sans-serif;font-style:normal}.tpi b{font-size:15px;line-height:1.3}.tpi small{display:block;color:var(--mut);font-size:11.5px;font-weight:500;line-height:1.4}.tpi button{width:36px;height:38px;border-radius:9px;border:2px solid var(--ink);background:#fff;font-size:14px;color:var(--ink)}.tpi button:disabled{opacity:.25}
 </style>
 
 <section class="pane" id="s-start" hidden>
@@ -337,6 +343,8 @@ h1{font-size:clamp(32px,6vh,62px)!important}
     <button class="sw" id="hp" type="button" aria-pressed="true"><span>أنا ألعب معهم<small>إذا طفّيته تصير مدير اللعبة بس وما ينعطى لك دور</small></span><i></i></button>
   </div>
   <div class="box" id="teams" hidden><h3>الفرق <small style="color:var(--mut);font-weight:500;font-size:13px">لألعاب الفرق</small></h3><div id="tbody" style="display:grid;gap:10px"></div></div>
+  <div class="box trb" id="tour" hidden></div>
+  <button class="trs" id="tourb" type="button" hidden><span>🏆</span><b>سوّ بطولة السهرة</b><small>اختيارية: رتّب ألعاب ورا بعض بنقاط تتجمع، وآخرها بطل واحد</small></button>
   <div class="box" id="sess" hidden><h3>🏆 جدول السهرة</h3><div id="sessb" style="display:grid;gap:10px"></div></div>
   <button class="b2" id="again" type="button" hidden></button>
   <div class="box" id="waitbox" hidden><div class="waitg"><div class="dots3"><i></i><i></i><i></i></div><h3 id="waitt">المضيف يختار اللعبة…</h3><p class="small" style="margin:0">خلك هنا، اللعبة بتفتح عندك لحالها</p></div></div>
@@ -400,10 +408,10 @@ let ac=null;const tap=()=>{try{ac=ac||new (window.AudioContext||window.webkitAud
 window.__GAMES=GAMES;
 }
 </script>
-<script src="qr.js?v=1798376460"></script>
-<script src="games/tg/registry.js?v=1798376460"></script>
-<script src="games/tg/arts.js?v=1798376460"></script>
-<script src="games/tg/data/cats.js?v=1798376460"></script>
-<script type="module" src="hub.js?v=1798376460"></script>
+<script src="qr.js?v=1798378911"></script>
+<script src="games/tg/registry.js?v=1798378911"></script>
+<script src="games/tg/arts.js?v=1798378911"></script>
+<script src="games/tg/data/cats.js?v=1798378911"></script>
+<script type="module" src="hub.js?v=1798378911"></script>
 </body>
 </html>
