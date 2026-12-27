@@ -8,7 +8,7 @@ d.innerHTML='<div style="max-width:340px;width:100%;text-align:center"><div styl
 document.body.appendChild(d);var i=d.querySelector('#jmlk');function go(){var v=(i.value||'').replace(/[٠-٩]/g,function(c){return '٠١٢٣٤٥٦٧٨٩'.indexOf(c)});if(h('jamaa-solo:'+v)===H){try{localStorage.setItem(K,H)}catch(e){}d.remove()}else{d.querySelector('#jmle').textContent='الرمز غلط';i.value='';i.focus()}}
 d.querySelector('#jmlb').onclick=go;i.onkeydown=function(e){if(e.key==='Enter')go()};setTimeout(function(){i.focus()},50)}
 if(document.body)show();else document.addEventListener('DOMContentLoaded',show)})();</script>
-<meta charset="utf-8">
+<meta charset="utf-8"><script src="jx.js?v=1798381895"></script><link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="../icon-180.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>جمعة</title>
 <meta name="claude:search" content="تطبيق 25 لعبة جماعية على جوال واحد للجمعات: مثّلها، برا السالفة، شفرة، المافيا، تحداني، الكلمة الممنوعة، البرق، قدّرها، رتّبها، جاوب عنه، انسجام الفريق، التلميحات، الحروف المبعثرة، وش اللي تغيّر، كلمة وحدة، مزاد الكلمات، لمّح باللون، عدّوا للعشرين، زووم، دقّق، توب 10، فاميلي فيود، إنسان حيوان جماد، كذبة مقنعة، وعلى نفس الموجة. واجهة فاتحة ملوّنة، وكل لعبة لها بطاقة بتصميمها الخاص. يشبه ألعاب الحفلات وألعاب الكلمات مثل Charades و Spyfall و Password و Mafia.">
@@ -266,6 +266,27 @@ $('#list').addEventListener('click',e=>{const c=e.target.closest('.gc');if(!c)re
 addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(!id)home();else if(id!==cur)open(id,innerWidth/2,innerHeight/2,false)});
 const start=location.hash.slice(1);if(GAMES.some(g=>g.id===start))open(start,0,0,false);
 }
+</script>
+<style>.jxof{margin:14px auto 0;max-width:520px;text-align:center;font:500 14px/1.7 "Readex Pro",sans-serif;color:var(--mut)}.jxof button{display:block;margin:8px auto 0}</style>
+<script>
+(function(){const hd=document.querySelector('#hub .head');if(hd){hd.appendChild(JX.themeBtn());JX.apply()}
+const list=document.getElementById('list');const box=document.createElement('div');box.className='jxof';list.after(box);
+box.innerHTML='<div id="ofs"></div><button type="button" class="jxb alt" id="ofi" hidden></button><button type="button" class="jxb alt" id="ofr" hidden></button>';
+const S=box.querySelector('#ofs'),I=box.querySelector('#ofi'),R=box.querySelector('#ofr');
+const rp=()=>{const n=JX.reports().length;R.hidden=!n;R.textContent='🚩 بلاغات الأسئلة ('+n+')'};rp();R.onclick=JX.openReports;addEventListener('jxrep',rp);addEventListener('storage',rp);
+document.addEventListener('visibilitychange',rp);
+if(!('serviceWorker' in navigator)||!('caches' in window)){return}
+const ready=()=>{S.textContent='✓ جاهزة للعب بدون نت';imgs()};
+navigator.serviceWorker.addEventListener('message',e=>{const m=e.data||{};if(m.t==='core'&&!navigator.serviceWorker.controller)S.textContent='📥 نجهزها للعب بدون نت… '+Math.round(m.n/m.of*100)+'%';if(m.t==='ready')ready()});
+navigator.serviceWorker.register('sw.js').then(r=>{if(r.active)ready();else S.textContent='📥 نجهزها للعب بدون نت…'}).catch(()=>{});
+async function imgs(){let d;try{d=await (await fetch('offline.json')).json();JX.ls.set('jm_ofimg',{n:d.img.length,mb:d.mb})}catch(e){d=null}
+  const c=await caches.open('jm-solo-img');const have=new Set((await c.keys()).map(x=>new URL(x.url).pathname));const st=JX.ls.get('jm_ofimg',null);const total=d?d.img.length:st?st.n:0;if(!total)return;
+  if(!d){S.textContent=have.size>=total?'✓ جاهزة للعب بدون نت، مع صور زووم ودقّق':'✓ جاهزة للعب بدون نت (زووم ودقّق يحتاجون تنزيل الصور لما يرجع النت)';return}
+  const miss=d.img.filter(x=>!have.has(new URL(x,location.href).pathname));
+  if(!miss.length){I.hidden=true;S.textContent='✓ جاهزة للعب بدون نت، مع صور زووم ودقّق';return}
+  I.hidden=false;I.textContent='📥 نزّل صور زووم ودقّق للعب بدون نت (حوالي '+Math.max(1,Math.round(d.mb*miss.length/d.img.length))+' ميجا)';
+  I.onclick=async()=>{I.disabled=true;let n=0,bad=0;const q=miss.slice();const go=async()=>{while(q.length){const f=q.shift();try{const r=await fetch(f);if(!r.ok)throw 0;const u=new URL(f,location.href);await c.put(u.origin+u.pathname,r)}catch(e){bad++;if(bad>8)q.length=0}n++;if(n%5===0)I.textContent='📥 '+Math.round(n/miss.length*100)+'%'}};await Promise.all([go(),go(),go(),go()]);I.disabled=false;if(bad){I.textContent='ما كملت، اضغط نكمل الباقي';setTimeout(imgs,2500)}else imgs()}}
+})();
 </script>
 </body>
 </html>
