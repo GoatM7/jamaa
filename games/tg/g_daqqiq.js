@@ -23,7 +23,7 @@ function questions(sc){const D=Dt();const items=sc.cells.filter(Boolean);const b
   gens.push(()=>{const v=items.length;const o=numOpts(v,1);return {t:'كم شي كان في الصورة كلها؟',o:o.map(String),a:o.indexOf(v)}});
   return shuf(gens).slice(0,3).map(g=>g())}
 const sel={};
-const G=TGROUND({kind:'choice',each:true,icon:'🔎',
+const G=TGROUND({myTxt:(q,v)=>String(v).split(',').map((x,i)=>q.qs[i].o[x]).join('، '),kind:'choice',each:true,icon:'🔎',
   pool(ctx){const n=+ctx.cfg().rounds||8;const src=ctx.cfg().src||'mix';/* الصور اللي ما طلعت قبل أول، ونسحب من البنك كله */const all=(Dt().ph||[]).map(p=>({id:'p:'+p.i}));if(src==='photo'&&all.length)return all;const ph=shuf(ctx.unseen(all,n+3).slice(0,Math.max(n+3,ctx.unseen(all,1).length)));const a=[];
     for(let i=0;i<n+3;i++){const usePh=ph.length&&(src==='photo'||(src==='mix'&&i%2===0));a.push(usePh?ph.pop():{id:'d'+i+'_'+Math.random().toString(36).slice(2,7)})}return a},
   mem(E){return +E.pub.cfg.mem||10},
@@ -53,7 +53,7 @@ function photo(q){return `<div class="dph"><img src="../img/daqqiq/${q.ph}.jpg" 
 function board(sc){const C=sc.pal||[];return `<div class="dbd" style="grid-template-columns:repeat(${sc.cols},1fr)">${sc.cells.map(x=>x?`<div class="dc" style="background:${C[x.c]||'#fff'}">${x.e}</div>`:'<div class="dc e"></div>').join('')}</div>`}
 document.addEventListener('click',e=>{const P=TGV.pub;if(!P||!P.q||P.phase!=='q')return;const q=P.q;
   const b=e.target.closest('[data-dq]');if(b){const [i,j]=b.dataset.dq.split(',').map(Number);const s=sel[q.qid]||(sel[q.qid]=[-1,-1,-1]);s[i]=j;TG.SND.tap();TGV.rerender();return}
-  if(e.target.closest('[data-dqsend]')){const s=sel[q.qid];if(!s||s.includes(-1))return;TGV.act({k:'submit',qid:q.qid,v:s.join(',')});TG.SND.ok()}});
+  if(e.target.closest('[data-dqsend]')){const s=sel[q.qid];if(!s||s.includes(-1))return;TGV.act({k:'submit',qid:q.qid,v:s.join(','),...TG.edF()});TG.SND.ok()}});
 document.getElementById('gamecss').textContent+=`.dbd{display:grid;gap:6px;max-width:420px;margin:8px auto 0;width:100%;direction:ltr}
 .dc{aspect-ratio:1;display:grid;place-items:center;border:var(--ol);border-radius:14px;box-shadow:var(--hs3);font-size:clamp(26px,8.5vw,42px);line-height:1}
 .dph{max-width:520px;margin:8px auto 0;border:var(--ol);border-radius:16px;overflow:hidden;box-shadow:var(--hs3);background:#fff}.dph img{display:block;width:100%;height:auto}

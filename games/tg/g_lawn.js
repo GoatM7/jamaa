@@ -19,8 +19,9 @@ function start(E,ctx){E.pub.k++;if(E.pub.k>=E.pub.n)return finish(E,ctx);
   give(E,ctx,g)}
 function give(E,ctx,g){Object.keys(E.priv).forEach(u=>{if(E.priv[u])delete E.priv[u].target});
   const target=pickTarget(E,ctx);E.eng.target=target;
-  E.pub.T={g:g.uid,t:g.t,no:E.pub.k+1,clue:null};E.priv[g.uid]={...(E.priv[g.uid]||{}),target};E.pub.picks={};E.eng.picks={};E.pub.rev=null;E.pub.phase='clue';ctx.setTimer(60,'clue')}
+  E.pub.T={g:g.uid,t:g.t,no:E.pub.k+1,clue:null};E.priv[g.uid]={...(E.priv[g.uid]||{}),target};TG.ED.reset(E);E.pub.picks={};E.eng.picks={};E.pub.rev=null;E.pub.phase='clue';ctx.setTimer(60,'clue')}
 function guessers(E,ctx){return ctx.players().filter(p=>p.on&&p.uid!==E.pub.T.g&&(solo(E)||p.t>=0))}
+function settle(E,ctx){const g=guessers(E,ctx);TG.ED.settle(E,g.length>0&&g.every(p=>E.eng.picks[p.uid]!=null))}
 function reveal(E,ctx){ctx.clearTimer();const tg=E.eng.target,ps={},sc={0:0,1:0};let near=0;
   for(const u in E.eng.picks){const d=dist(+E.eng.picks[u],tg);const p=d===0?3:d===1?2:d===2?1:0;ps[u]=p;if(d<=1)near++;
     if(solo(E)){if(!(E.pub.tb&&E.pub.tbP&&!E.pub.tbP.includes(u)))E.pub.ps[u]=(E.pub.ps[u]||0)+p}else{const t=ctx.teamOf(u);if(t>=0)sc[t]+=p}}
@@ -40,12 +41,14 @@ TG.register({
     if(c==='next'){if(P.phase==='ready'||P.phase==='rev'||P.phase==='tbready')start(E,ctx);else if(P.phase==='pick')reveal(E,ctx);else if(P.phase==='clue'){P.T.clue=P.T.clue||'(بدون تلميح)';P.phase='pick';ctx.setTimer(+P.cfg.time||40,'pick')}}},
   act(E,u,a,ctx){const P=E.pub;
     if(P.phase==='clue'&&a.k==='clue'&&u===P.T.g){const c=String(a.v||'').trim().split(/\s+/).slice(0,2).join(' ').slice(0,24);if(!c)return;P.T.clue=c;P.phase='pick';ctx.setTimer(+P.cfg.time||40,'pick')}
-    else if(P.phase==='pick'&&a.k==='pick'&&u!==P.T.g&&E.eng.picks[u]==null&&guessers(E,ctx).some(p=>p.uid===u)){const c=+a.c;if(!(c>=0&&c<C*Rw))return;E.eng.picks[u]=c;P.picks[u]=1;if(guessers(E,ctx).every(p=>E.eng.picks[p.uid]!=null))reveal(E,ctx)}},
+    else if(P.phase==='pick'&&a.k==='pick'&&u!==P.T.g&&(E.eng.picks[u]==null||a.ed||P.ed[u]===u)&&guessers(E,ctx).some(p=>p.uid===u)){const c=+a.c;if(!(c>=0&&c<C*Rw))return;E.eng.picks[u]=c;P.picks[u]=1;delete P.ed[u];TG.ED.mine(E,[u],'l'+P.T.no,c,u);settle(E,ctx)}
+    else if(P.phase==='pick'&&a.k==='ed'&&E.eng.picks[u]!=null){if(a.on)P.ed[u]=u;else delete P.ed[u];settle(E,ctx)}},
+  onPlayers(E,ctx){if(E.pub.phase==='pick')settle(E,ctx)},
   /* اللي عليه الدور طلع: الدور ينتقل مباشرة للي بعده بدون ما تنحسب جولة */
   onDrop(E,ctx){const P=E.pub;const on=u=>ctx.players().some(p=>p.uid===u&&p.on);
     if(P.phase==='clue'&&P.T&&!on(P.T.g)){ctx.log(ctx.name(P.T.g)+' طلع، الدور للي بعده');if(E.priv[P.T.g])delete E.priv[P.T.g].target;P.k--;start(E,ctx);return true}
-    if(P.phase==='pick'){const g=guessers(E,ctx);if(g.length&&g.every(p=>E.eng.picks[p.uid]!=null)){reveal(E,ctx);return true}}return false},
-  timeout(E,k,ctx){if(k==='clue'&&E.pub.phase==='clue'){E.pub.T.clue='(انتهى وقت التلميح)';E.pub.phase='pick';ctx.setTimer(+E.pub.cfg.time||40,'pick')}else if(k==='pick'&&E.pub.phase==='pick')reveal(E,ctx)},
+    if(P.phase==='pick'){const g=guessers(E,ctx);if(g.length&&g.every(p=>E.eng.picks[p.uid]!=null)){settle(E,ctx);return true}}return false},
+  timeout(E,k,ctx){if(k==='clue'&&E.pub.phase==='clue'){E.pub.T.clue='(انتهى وقت التلميح)';E.pub.phase='pick';ctx.setTimer(+E.pub.cfg.time||40,'pick')}else if((k==='pick'||k==='grace')&&E.pub.phase==='pick')reveal(E,ctx)},
   bar(V){const P=V.pub;if(P.phase==='ready'||P.phase==='rev'||P.phase==='tbready')return [{c:'next',l:P.phase==='rev'&&P.k+1>=P.n?'🏁 النتيجة':P.phase==='ready'?'▶ ابدأ':'▶ التالي'}];if(P.phase==='pick')return [{c:'next',l:'اكشف'}];if(P.phase==='clue')return [{c:'next',l:'بدون تلميح'},{c:'newq',l:'⏭ لون ثاني',cls:''},{c:'chp',l:'🔄 تغيير لاعب',cls:''}];return []},
   view(V){const P=V.pub,T=P.T;
     if(P.phase==='end'){const r=P.end;if(r.w===-1&&r.rank)return `${soloHead(V,r,'أفضل ملمّح بالألوان')}<div class="rank">${r.rank.map(([u,s],i,A)=>`<div><span>${rkIcon(A,i)}</span><span>${esc(V.name(u))}</span><b>${s}</b></div>`).join('')}</div></div>`;return TG_winTeams(V)}
@@ -54,10 +57,12 @@ TG.register({
     const head=`<div class="card" style="text-align:center"><span class="tag">الدور ${T.no} من ${P.n}</span><p class="hint">اللي يلمّح: <b>${esc(V.name(T.g))}</b></p>${T.clue?`<p class="big" style="font-size:38px">"${esc(T.clue)}"</p>`:''}</div>`;
     if(P.phase==='clue'){if(V.me===T.g){const tg=V.priv.target;return head+`<div class="card"><p class="hint">هذا لونك السري، لمّح له بكلمة أو كلمتين (بدون اسم اللون الصريح أحسن)</p><div class="sw" style="background:${tg!=null?col(tg%C,Math.floor(tg/C)):'#ccc'}"></div><div class="sgrow"><input class="tin" data-k="lc" placeholder="تلميحك" autocomplete="off"><button class="btn p" data-lc>أرسل</button></div></div>`+grid(null,tg)}
       return head+V.wait(`${esc(V.name(T.g))} يفكر بتلميح…`,'جهز عيونك 👀')}
-    if(P.phase==='pick'){const n=Object.keys(P.picks||{}).length;if(V.me===T.g)return head+`<div class="sentbox">ينتظرون اختياراتهم (${n})</div>`;
+    if(P.phase==='pick'){let head2='';const n=Object.keys(P.picks||{}).length;if(V.me===T.g)return head+`<div class="sentbox">ننتظر اختياراتهم (${n})</div>`+V.edNote();
       if(V.role!=='player'||(!V.solo&&V.myT<0))return head+`<p class="hint">اختاروا ${n}</p>`+grid(null,null);
-      if(P.picks&&P.picks[V.me])return head+`<div class="sentbox">✓ اخترت</div>`;
-      const sel=window._ls;const big=!!window._lbig;return head+`<p class="hint">اضغط اللون اللي تشوفه مناسب، وبعدها أكّد</p><div class="cgw ${big?'big':''}">${grid('pick',null,null,null,sel)}</div><div class="row2"><button class="btn s" data-lbig>${big?'🔍 صغّر الشبكة':'🔍 كبّر الشبكة'}</button><button class="btn p" data-lok ${sel==null?'disabled':''}>${sel==null?'اختر لون':'أكّد اختياري'}</button></div>${sel!=null?`<div class="lsel"><i style="background:${col(sel%C,Math.floor(sel/C))}"></i>اختيارك</div>`:''}`}
+      const my=V.my('l'+T.no),ed=P.picks&&P.picks[V.me]&&P.ed&&P.ed[V.me];
+      if(P.picks&&P.picks[V.me]&&!ed)return head+(my?`<div class="lsel"><i style="background:${col(my.v%C,Math.floor(my.v/C))}"></i>اختيارك</div>`:'')+V.sentBox(null,{t:'✓ اخترت'})+V.edNote();
+      if(ed&&window._ls==null&&my)window._ls=my.v;if(ed)head2=V.edBar();
+      const sel=window._ls;const big=!!window._lbig;return head+head2+`<p class="hint">اضغط اللون اللي تشوفه مناسب، وبعدها أكّد</p><div class="cgw ${big?'big':''}">${grid('pick',null,null,null,sel)}</div><div class="row2"><button class="btn s" data-lbig>${big?'🔍 صغّر الشبكة':'🔍 كبّر الشبكة'}</button><button class="btn p" data-lok ${sel==null?'disabled':''}>${sel==null?'اختر لون':'أكّد اختياري'}</button></div>${sel!=null?`<div class="lsel"><i style="background:${col(sel%C,Math.floor(sel/C))}"></i>اختيارك</div>`:''}`}
     const r=P.rev;const us=Object.keys(r.picks).sort((a,b)=>dist(r.picks[a],r.tg)-dist(r.picks[b],r.tg));const cmap={};us.forEach((u,i)=>cmap[u]=LCOL[i%LCOL.length]);
     const mk={};us.forEach(u=>{(mk[r.picks[u]]=mk[r.picks[u]]||[]).push(u)});
     const dl=d=>d===0?'🎯 بالضبط':d===1?'جنبه':d===2?'بعد خانتين':'بعيد ('+d+' خانات)';
@@ -79,7 +84,7 @@ function zoom(z){const zx=(z%(C/BW))*BW,zy=Math.floor(z/(C/BW))*BH;let h='';for(
 document.addEventListener('click',e=>{const P=TGV.pub;if(!P)return;
   const p=e.target.closest('[data-lp]');if(p){window._ls=+p.dataset.lp;TG.SND.tap();TGV.rerender();return}
   if(e.target.closest('[data-lbig]')){window._lbig=!window._lbig;TGV.rerender();return}
-  const ok=e.target.closest('[data-lok]');if(ok&&window._ls!=null){TGV.act({k:'pick',c:window._ls});window._ls=null;TG.SND.ok();ok.disabled=true;return}
+  const ok=e.target.closest('[data-lok]');if(ok&&window._ls!=null){TGV.act({k:'pick',c:window._ls,...(TGV.pub.ed&&TGV.pub.ed[TGV.me]?{ed:1}:{})});window._ls=null;TG.SND.ok();ok.disabled=true;return}
   const c=e.target.closest('[data-lc]');if(c){const i=document.querySelector('input[data-k="lc"]');const v=(i.value||'').trim();if(!v)return;TGV.act({k:'clue',v});c.disabled=true;TG.SND.ok()}});
 let lastK=null;setInterval(()=>{const P=TGV.pub;const k=P&&P.T&&P.T.no;if(k!==lastK){lastK=k;window._ls=null}},300);
 document.getElementById('gamecss').textContent=`.lfoc{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;border:var(--ol);border-radius:14px;padding:3px;background:var(--ink);box-shadow:var(--hs);margin:8px 0}

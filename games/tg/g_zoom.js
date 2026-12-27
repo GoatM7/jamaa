@@ -19,25 +19,23 @@ const Dt=()=>window.TG_DATA_zoom||{q:[],cats:[]};
 const IMG='../img/zoom/';
 const ZMAX=7;
 function el(V){const q=V.pub.q;if(!q||!q.start)return 0;return Math.max(0,(V.now()-q.start)/1000)}
-const G=TGROUND({cd:true,showTries:true,ovrPts:(q,o)=>o.s<=(q.dur||20)/2?'نقطتين':'نقطة',kind:'text',each:true,lockWrong:true,icon:'🔍',noTb:false,
+const G=TGROUND({cd:true,showTries:true,ovrPts:(q,o)=>o.s<=(q.dur||20)/2?'نقطتين':'نقطة',kind:'text',any:true,icon:'🔍',noTb:false,
   pool(ctx){const c=ctx.cfg();/* رقم الصورة هو المعرّف: بدونه جولة التعادل ما كانت تلقى صورة، والصور تتكرر */let p=Dt().q.map(x=>({...x,id:x.i}));if(c.cats&&c.cats.length)p=p.filter(x=>c.cats.includes(x.c));return p},
   prep(E,it,ctx){const fx=25+Math.random()*50,fy=25+Math.random()*50;const cat=(Dt().cats.find(c=>c.id===it.c)||{}).n||'';
     return {pub:{img:it.i,fx:+fx.toFixed(1),fy:+fy.toFixed(1),cat,dur:+E.pub.cfg.time||20},secret:{a:it.a,s:it.s,img:it.i}}},
-  retry(E,v,ctx){return ctx.AR.check(v,E.eng.sec.a,{auto:1})!=='no'},
-  isDone(E,ctx,w){const P=E.pub;if(G.util.solo(E))return w.length&&w.every(u=>(P.lock&&P.lock[u])||E.eng.subs[u]!=null);
-    if(P.done&&(P.done.t0||P.done.t1))return true;/* أول فريق يجيبها ينهي الجولة */
-    return [0,1].every(t=>!ctx.active(t).length||(P.lock&&P.lock['t'+t]))},
-  score(E,subs,ctx){const half=(E.pub.q.dur||20)/2;const st=E.pub.q.start;const L=Object.entries(subs).sort((a,b)=>a[1].ts-b[1].ts);const pts={};
+  clean(v){v=String(v||'').trim().slice(0,40);return v||null},
+  score(E,subs,ctx){const half=(E.pub.q.dur||20)/2,st=E.pub.q.start,F=E.eng.force||{},pts={},res={},solo=G.util.solo(E);
+    for(const k in subs){pts[k]=0;res[k]={ok:k in F?!!F[k]:ctx.AR.check(subs[k].v,E.eng.sec.a,{auto:1})!=='no'}}
+    let L=Object.entries(subs).filter(([k])=>res[k].ok).sort((a,b)=>a[1].ts-b[1].ts);
+    /* بالفرق: النقاط لأول فريق جوابه صح */if(!solo)L=L.slice(0,1);
     L.forEach(([k,s])=>{pts[k]=((s.ts-st)/1000)<=half?2:1});
-    if(G.util.solo(E))return {pts,order:L.map(x=>x[0]),secs:Object.fromEntries(L.map(([k,s])=>[k,+((s.ts-st)/1000).toFixed(1)]))};
-    const team={0:0,1:0};if(L.length){const t=ctx.teamOf(L[0][0]);if(t>=0)team[t]=pts[L[0][0]]}
-    return {pts,team,order:L.slice(0,1).map(x=>x[0]),secs:Object.fromEntries(L.slice(0,1).map(([k,s])=>[k,+((s.ts-st)/1000).toFixed(1)]))}},
+    return {pts,res,order:L.map(x=>x[0]),secs:Object.fromEntries(L.map(([k,s])=>[k,+((s.ts-st)/1000).toFixed(1)]))}},
   qView(V,q){const P=V.pub;const live=P.phase==='q';const d=q.dur||20;const zt=d*0.85;const e=live?el(V):zt;
     const sc=live?Math.max(1,ZMAX-(ZMAX-1)*Math.min(1,e/zt)):1;
     return `<p class="hint">${q.cat?V.esc(q.cat)+' • ':''}وش هذا؟ اكتب جوابك</p><div class="zw">${zcHTML(IMG+q.img+'.jpg',q.fx,q.fy,live?{zt,z0:ZMAX,st:Date.now()-e*1000}:{s:1})}${live?`<i class="zbar" style="animation-duration:${d}s;animation-delay:${(-e).toFixed(2)}s"></i><b class="z2">${e<d/2?'نقطتين ⚡':'نقطة'} • ${Math.floor(e)} ث</b>`:''}</div>`},
   secretView(V){const s=V.eng&&V.eng.sec;return s?'الجواب: '+V.esc(s.a[0]):''},
   revView(V,q,r){const s=r.ans.s||[];
-    const rows=(r.order||[]).map((k,i)=>`<div class="rvi"><span>${V.solo?(['🥇','🥈','🥉'][i]||i+1)+' ':''}${V.esc(V.name(k))}${V.solo?'':` <small>${V.teams[Math.max(0,V.players().find(p=>p.uid===k)?.t??0)].sh}</small>`}</span><b>${r.secs&&r.secs[k]!=null?r.secs[k]+' ث':''}</b><em>&lrm;+${r.pts[k]||0}</em></div>`).join('');
+    const rows=(r.order||[]).map((k,i)=>`<div class="rvi"><span>${V.solo?(['🥇','🥈','🥉'][i]||i+1)+' ':''}${/^[01]$/.test(k)?V.teams[k].sh+' '+V.esc(V.teams[k].n):V.esc(V.name(k))}</span><b>${r.secs&&r.secs[k]!=null?r.secs[k]+' ث':''}</b><em>&lrm;+${r.pts[k]||0}</em></div>`).join('');
     return `<div class="ansbox"><small>الصورة</small><b>${V.esc(r.ans.a[0])}</b></div><div class="card"><div class="rv">${rows||'<p class="hint">ما أحد عرفها</p>'}</div><p class="zcred">📷 ${V.esc(s[1]||'')} • ${V.esc(s[0]||'')} • ويكيميديا كومنز</p></div>`}
 });
 /* تحديث نص النقاط أثناء الجولة */

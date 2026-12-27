@@ -62,7 +62,7 @@ function nextTurn(E,ctx){E.pub.cell=null;E.pub.q=null;E.pub.rev=null;ctx.clearSu
 /* سؤال الحسم: خيارات، الفريقين مع بعض، الأسرع الصح يفوز */
 function startTb(E,ctx){const used=new Set(E.eng.usedIds||[]);let pool=D().q.filter(q=>q.t==='mc'&&q.v===600&&!used.has(q.id));if(!pool.length)pool=D().q.filter(q=>q.t==='mc');
   const q=ctx.pick(pool,1,'tahadi')[0];if(!q)return ctx.end({w:-1});E.eng.cur=q;E.pub.tbq=true;const ord=ctx.shuffle([0,1,2,3]);E.eng.ord=ord;E.eng.curA=ord.indexOf(q.a);
-  E.pub.q={qid:'tb'+((E.eng.tbQ=(E.eng.tbQ||0)+1)),t:-1,both:true,type:'mc',text:q.q,opts:ord.map(k=>q.o[k]),hid:[],v:0,subs:{}};E.eng.tbs={};E.pub.phase='q';ctx.setTimer(+E.pub.cfg.time||30,'tb')}
+  E.pub.q={qid:'tb'+((E.eng.tbQ=(E.eng.tbQ||0)+1)),t:-1,both:true,type:'mc',text:q.q,opts:ord.map(k=>q.o[k]),hid:[],v:0,subs:{}};TG.ED.reset(E);E.eng.tbs={};E.pub.phase='q';ctx.setTimer(+E.pub.cfg.time||30,'tb')}
 function tbResult(E,ctx){const q=E.eng.cur,S=E.eng.tbs||{};const ok=[0,1].filter(t=>S[t]&&+S[t].v===E.eng.curA).sort((a,b)=>S[a].ts-S[b].ts);
   E.pub.rev={ok:ok.length?ok[0]:-1,pts:0,ans:display(q),tb:true};E.pub.phase='rev';E.pub.tbDone=true}
 TG.register({
@@ -91,7 +91,10 @@ TG.register({
       if(a.k==='help'&&a.h==='dbl'&&P.helps[P.turn].dbl){P.helps[P.turn].dbl=0;P.cell.dbl=true;ctx.log(`${ctx.teams()[P.turn].n} استخدم الدبل`);return}
       if(a.k==='reveal'){askQ(E,ctx,false);return}return}
     if(P.phase==='q'){const Q=P.q;
-      if(Q.both&&a.k==='submit'){if(myT<0||u!==P.cap[myT]||E.eng.tbs[myT])return;E.eng.tbs[myT]={v:a.v,ts:typeof a._ts==='number'?a._ts:ctx.now()};Q.subs[myT]=1;if(E.eng.tbs[0]&&E.eng.tbs[1]){ctx.clearTimer();tbResult(E,ctx)}return}
+      if(Q.both&&(a.k==='submit'||a.k==='ed')){if(myT<0||u!==P.cap[myT]||a.qid!==Q.qid)return;const old=E.eng.tbs[myT];
+        if(a.k==='ed'){if(!old)return;if(a.on)P.ed[myT]=u;else delete P.ed[myT]}
+        else{if(old&&!(a.ed||P.ed[myT]===u))return;E.eng.tbs[myT]={v:a.v,ts:old&&String(old.v)===String(a.v)?old.ts:typeof a._ts==='number'?a._ts:ctx.now()};Q.subs[myT]=1;delete P.ed[myT];TG.ED.mine(E,ctx.team(myT).map(p=>p.uid),Q.qid,a.v,u)}
+        TG.ED.settle(E,!!(E.eng.tbs[0]&&E.eng.tbs[1]),(k,w)=>P.cap[k]===w);return}
       if(myT!==Q.t||u!==P.cap[Q.t])return;
       if(a.k==='help'&&!Q.steal){const h=P.helps[Q.t];
         if(a.h==='del'&&h.del&&Q.type==='mc'){h.del=0;const wrong=[0,1,2,3].filter(i=>i!==E.eng.curA);Q.hid=ctx.shuffle(wrong).slice(0,2);ctx.log('حذف خيارين')}
@@ -105,7 +108,7 @@ TG.register({
     result(E,ctx,ok)},
   timeout(E,k,ctx){const P=E.pub;
     if(k==='pre'&&P.phase==='pre')return askQ(E,ctx,false);
-    if(k==='tb'&&P.phase==='q')return tbResult(E,ctx);
+    if((k==='tb'||k==='grace')&&P.phase==='q'&&P.q.both)return tbResult(E,ctx);
     if((k==='q'||k==='steal')&&P.phase==='q'){const Q=P.q;if(Q.sub)return;const v=ctx.topSug(Q.t,Q.qid,Q.type==='mc'?'choice':'text');
       if(v==null){Q.sub={v:'—',by:null};return result(E,ctx,false)}ctx.log('انتهى الوقت: انرسل أكثر اقتراح عليه 👍');grade(E,ctx,v,null)}},
   bar(V){const P=V.pub;
@@ -129,7 +132,7 @@ TG.register({
       const qcard=`<div class="card" style="--gc:${Q.t>=0?T[Q.t].c:'#4b3fd9'}">${meta}<p class="qt">${esc(Q.text)}</p>${Q.steal&&P.lastWrong?`<p class="hint">جواب ${esc(T[1-Q.t].n)}: "${esc(P.lastWrong)}" ✗</p>${V.isHost&&Q.type!=='mc'&&!Q.sub?`<button class="btn s" data-ctl="tok" style="width:100%">✓ جوابهم صحيح؟ احسبه لـ${esc(T[1-Q.t].n)}</button>`:''}`:''}</div>`;
       const sec=role==='org'&&V.eng&&V.eng.cur?V.secret('الجواب: '+esc(V.eng.cur.t==='mc'?V.eng.cur.o[V.eng.cur.a]:V.eng.cur.acc.join(' / '))):'';
       const label=i=>['أ','ب','ج','د'][i];
-      if(Q.both){if(role==='player'&&V.myT>=0)return qcard+`<div data-qid="${Q.qid}" data-kind="choice">${V.sugPanel({qid:Q.qid,kind:'choice',opts,label,done:Q.subs&&Q.subs[V.myT]})}</div>`;
+      if(Q.both){if(role==='player'&&V.myT>=0){const ced=V.isCap&&P.ed&&P.ed[V.myT]===V.me,my=V.my(Q.qid);return qcard+`${ced?V.edBar():''}<div data-qid="${Q.qid}" ${ced?'data-ed="1"':''} data-kind="choice">${V.sugPanel({edit:1,sentTxt:my?opts[my.v]:'',qid:Q.qid,kind:'choice',opts,label,done:Q.subs&&Q.subs[V.myT]&&!ced})}</div>`+V.edNote()}
         return qcard+sec+(opts?`<div class="chs">${opts.map((o,i)=>`<div class="ch"><span>${label(i)}</span><b>${esc(o)}</b></div>`).join('')}</div>`:'')}
       if(V.myT===Q.t&&role==='player'){const h=P.helps[Q.t];
         const hb=V.isCap&&!Q.steal?`<div class="helps"><button data-help="del" ${h.del&&Q.type==='mc'&&!(Q.hid||[]).length?'':'disabled'}>✂️ حذف خيارين</button><button data-help="call" ${h.call&&P.tm?'':'disabled'}>📞 اتصال بصديق +30</button></div>`:'';

@@ -238,7 +238,19 @@ function handleAct(u,a){const E=ENG.E;if(!E)return;const host=meta().host;
     setTimeout(()=>{const vt=ENG.E.pub.vote;if(!vt||vt.id!==j.id)return;const y=Object.keys(vt.y).length,n=Object.keys(vt.n).length;judgeDone(y>=n);flush()},10200);return}
   if(a.k==='vote'){const vt=E.pub.vote,j=E.pub.judge;if(!vt||vt.id!==a.id||!j)return;if(u===j.by)return;delete vt.y[u];delete vt.n[u];(a.v?vt.y:vt.n)[u]=1;flush();return}
   G.act(E,u,a,ctx);flush()}
-function loadData(){return new Promise(ok=>{if(window['TG_DATA_'+GID]||!G.data){ok();return}const s=document.createElement('script');s.src='data/'+GID+'.js?v=1798292901';s.onload=ok;s.onerror=()=>{console.error('data');ok()};document.head.appendChild(s)})}
+function loadData(){return new Promise(ok=>{if(window['TG_DATA_'+GID]||!G.data){ok();return}const s=document.createElement('script');s.src='data/'+GID+'.js?v=1798373488';s.onload=ok;s.onerror=()=>{console.error('data');ok()};document.head.appendChild(s)})}
+
+/* ---- تعديل الجواب بعد الإرسال: P.ed = من يعدّل الحين، P.gr = مهلة الخمس ثواني قبل الكشف ---- */
+const EDX={
+  reset(E){E.pub.ed={};E.pub.gr=0;E.eng.g0=null},
+  busy(E,ok){const on=new Set(players().filter(p=>p.on).map(p=>p.uid));return Object.entries(E.pub.ed||{}).some(([k,u])=>on.has(u)&&(!ok||ok(k,u)))},
+  /* all: الكل أرسل. بدون أحد يعدّل تبدأ المهلة، وإذا أحد ضغط عدّل يرجع الوقت الأصلي */
+  settle(E,all,ok){const P=E.pub,busy=EDX.busy(E,ok);
+    if(all&&!busy){if(P.gr)return;P.gr=1;const tm=P.tm;if(tm&&ctx.timeLeft()<=5){E.eng.g0=null;return}E.eng.g0=tm?{l:ctx.timeLeft(),k:tm.key}:{l:0,k:null};ctx.setTimer(5,'grace');return}
+    if(P.gr){P.gr=0;const g=E.eng.g0;E.eng.g0=null;if(g){const used=Math.max(0,5-ctx.timeLeft());if(g.k&&(g.k!=='grace'||busy))ctx.setTimer(Math.max(1,g.l-used),g.k);else ctx.clearTimer()}}
+    if(all&&busy&&!P.tm)ctx.setTimer(30,'grace')},
+  mine(E,uids,q,v,by){uids.forEach(u=>{const o=E.priv[u]&&E.priv[u].my;E.priv[u]={...(E.priv[u]||{}),my:{q,v,by,n:((o&&o.n)||0)+1}}})}
+};
 
 /* ========== أدوات العرض ========== */
 const VIEW={
@@ -251,6 +263,11 @@ const VIEW={
   get isHost(){return isHost()},get isOrg(){return myRole()==='org'},get isScreen(){return myRole()==='screen'},
   get isCap(){const t=this.myT;return t>=0&&!!(V.pub&&V.pub.cap&&V.pub.cap[t]===ME)},
   get solo(){return !!(REG.soloOnly||(V.pub&&V.pub.cfg&&V.pub.cfg.mode==='solo'))},
+  my(q){const m=V.priv&&V.priv.my;return m&&m.q===q?m:null},
+  /* صندوق "أرسلت" ومعه زر التعديل */
+  sentBox(txt,o){o=o||{};return `<div class="sentbox sentb"><span>${o.t||'✓ أرسلت'}${txt!=null&&txt!==''?`: <b>${esc(txt)}</b>`:''}</span>${o.no?'':`<button class="btn s" data-ed="1">✏️ عدّل</button>`}</div>`},
+  edBar(){return `<div class="edbar"><span>جوابك السابق محسوب لين ترسل الجديد</span><button data-ed="0">إلغاء التعديل</button></div>`},
+  edNote(){const P=V.pub||{};const w=[...new Set(Object.values(P.ed||{}))].filter(u=>u!==ME);if(w.length)return `<p class="hint">✏️ ${w.map(u=>esc(ctx.name(u))).join('، ')} ${w.length>1?'يعدّلون':'يعدّل'} الجواب…</p>`;return P.gr?'<p class="hint grn">الكل أرسل! ينكشف بعد ثواني</p>':''},
   rerender:()=>rerender(),
   name:u=>ctx.name(u),players,
   act(o){R.act(o)},
@@ -281,7 +298,7 @@ function sugPanel(o){
   const list=Object.entries(S).filter(([u,s])=>s&&s.q===qid&&s.v!==''&&s.v!=null).map(([u,s])=>({u,v:s.v,lk:Object.keys(s.lk||{}).length,mine:!!(s.lk&&s.lk[ME]),ts:s.ts||0})).sort((a,b)=>b.lk-a.lk||a.ts-b.ts);
   /* بعد تراجع المضيف يرجع الإرسال متاح */if(sent[qid]&&sent[qid].uv!==(V.pub.uv||0)&&!o.done)delete sent[qid];
   const cap=VIEW.isCap,done=o.done||sent[qid];const T=teamsInfo()[t];
-  if(done)return `<div class="sentbox" style="--tc:${T.c}">✓ ${cap?'أرسلت جواب فريقك':'الكابتن أرسل جواب الفريق'}${o.sentTxt?`: <b>${esc(o.sentTxt)}</b>`:''}</div>`;
+  if(done)return `<div class="sentbox sentb" style="--tc:${T.c}"><span>✓ ${cap?'أرسلت جواب فريقك':'الكابتن أرسل جواب الفريق'}${o.sentTxt?`: <b>${esc(o.sentTxt)}</b>`:''}</span>${cap&&o.edit&&o.done?`<button class="btn s" data-ed="1" data-edq="${esc(qid)}">✏️ عدّل</button>`:''}</div>`;
   let h='';
   if(kind==='choice'){
     const cnt={};list.forEach(s=>{(cnt[s.v]=cnt[s.v]||[]).push(s.u)});const mine=S[ME]&&S[ME].q===qid?String(S[ME].v):null;
@@ -306,8 +323,9 @@ document.addEventListener('click',e=>{
     sugWrite(qid,v);if(VIEW.isCap)capPick[qid]=v;if(inp)inp.value='';keep.delete('sg-'+qid);rerender();return}
   if(b.dataset.lk){const u=b.dataset.lk,t=VIEW.myT;const S=V.sug||{};const on=!!(S[u]&&S[u].lk&&S[u].lk[ME]);R.put(`sug/${t}/${u}/lk/${ME}`,on?null:true);return}
   if(b.dataset.use!=null){let v=b.dataset.use;if(kind==='num')v=Number(v);capPick[qid]=v;rerender();return}
-  if(b.hasAttribute('data-send')){const v=capPick[qid];if(v==null||v==='')return;if(sent[qid])return;sent[qid]={v:String(v),uv:V.pub.uv||0};b.disabled=true;VIEW.act({k:'submit',qid,v});SND.ok();rerender();return}
+  if(b.hasAttribute('data-send')){const v=capPick[qid];if(v==null||v==='')return;if(sent[qid])return;sent[qid]={v:String(v),uv:V.pub.uv||0};b.disabled=true;VIEW.act({k:'submit',qid,v,...(box.dataset.ed?{ed:1}:{})});SND.ok();rerender();return}
 });
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ed]');if(!b||b.tagName!=='BUTTON'||b.disabled)return;b.disabled=true;SND.tap();if(b.dataset.edq)delete sent[b.dataset.edq];const P=V.pub;VIEW.act({k:'ed',on:+b.dataset.ed,qid:P&&P.q&&P.q.qid||null});setTimeout(()=>{b.disabled=false},1500)});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const i=e.target.closest('input.tin');if(!i)return;const box=i.closest('[data-qid]');const b=box&&box.querySelector('[data-sgadd],[data-direct]');if(b)b.click()});
 
 /* ========== الرسم ========== */
@@ -422,7 +440,7 @@ function confetti(){try{const C=['#ff4d6d','#ffd43b','#51cf66','#339af0','#cc5de
   for(let i=0;i<70;i++){const d=document.createElement('i');d.style.cssText=`left:${Math.random()*100}%;background:${C[i%C.length]};animation-delay:${Math.random()*.6}s;animation-duration:${2+Math.random()*1.6}s;transform:rotate(${Math.random()*360}deg);width:${6+Math.random()*7}px;height:${8+Math.random()*10}px`;box.appendChild(d)}
   document.body.appendChild(box);setTimeout(()=>box.remove(),4200)}catch(e){}}
 function tgToast(m){let t=document.getElementById('tgtoast');if(!t){t=document.createElement('div');t.id='tgtoast';t.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:99;background:#1d1a22;color:#fff;font-weight:700;padding:10px 18px;border-radius:12px;max-width:86vw;text-align:center;transition:opacity .2s';document.body.appendChild(t)}t.textContent=m;t.style.opacity=1;clearTimeout(t._h);t._h=setTimeout(()=>t.style.opacity=0,2200)}
-window.TG={
+window.TG={ED:EDX,
   register(g){G=g;boot()},
   ctx,VIEW,AR,SND,num:parseNum,toast:tgToast
 };
