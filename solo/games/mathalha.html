@@ -8,7 +8,7 @@ d.innerHTML='<div style="max-width:340px;width:100%;text-align:center"><div styl
 document.body.appendChild(d);var i=d.querySelector('#jmlk');function go(){var v=(i.value||'').replace(/[٠-٩]/g,function(c){return '٠١٢٣٤٥٦٧٨٩'.indexOf(c)});if(h('jamaa-solo:'+v)===H){try{localStorage.setItem(K,H)}catch(e){}d.remove()}else{d.querySelector('#jmle').textContent='الرمز غلط';i.value='';i.focus()}}
 d.querySelector('#jmlb').onclick=go;i.onkeydown=function(e){if(e.key==='Enter')go()};setTimeout(function(){i.focus()},50)}
 if(document.body)show();else document.addEventListener('DOMContentLoaded',show)})();</script>
-<meta charset="utf-8">
+<meta charset="utf-8"><script src="../jx.js?v=1798381895"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>مثّلها</title>
@@ -340,7 +340,7 @@ button{cursor:pointer;border:0;background:none;touch-action:manipulation}
 .stats2 .stat .ico{width:40px;height:40px}
 #v-win{gap:clamp(6px,1.2vh,14px)}
 </style>
-</head>
+<style>#v-win:has(.jxpod) :is(.trophy,.crown,.reslock){display:none}#v-win:has(.jxpod){overflow-y:auto}#v-win:has(.jxpod)>*{flex-shrink:0}</style></head>
 <body>
 
 <div class="deco" aria-hidden="true"><div class="rays"></div><div class="dots"></div><i class="ball pk"></i><i class="ball bl"></i><i class="ball gr"></i><i class="ball pu"></i></div>
@@ -523,7 +523,7 @@ function playersHTML(canDelTeam){
    ${S.teams.length<4?`<button class="addteam" data-a="addTeam">+ فريق ${S.teams.length===2?'ثالث':'رابع'}</button>`:''}</div>
    <div class="addrow" style="--c:#7b5cff"><input class="inp" id="pin" placeholder="اكتب اسم لاعب" enterkeyhint="done" aria-label="اسم لاعب جديد"><button data-a="addP" aria-label="إضافة لاعب">+</button></div>
    ${S.pool.length>=2?`<button class="btn s" data-a="split">${SHUF}قسّم اللاعبين عشوائي</button>`:''}
-   <div class="plist">${S.pool.map((p,j)=>`<div class="prow"><span class="pn">${esc(p.n)}</span><div class="tpick">${S.teams.map((t,i)=>`<button data-a="setT" data-j="${j}" data-i="${i}" aria-pressed="${p.t===i}" style="--c:${TC[t.color]}" aria-label="${esc(t.name)}">${esc(t.name)}</button>`).join('')}</div><button class="px" data-a="delP" data-j="${j}" aria-label="حذف ${esc(p.n)}">×</button></div>`).join('')||'<p class="hint" style="text-align:center">أضف أسماء اللاعبين، واللعبة توزّعهم على الفرق. تقدر تغيّر فريق أي لاعب بالضغط على اسم فريقه.</p>'}</div>`;
+   <div class="plist">${S.pool.map((p,j)=>`<div class="prow"><span class="pn">${window.JX?JX.av(p.n,'jxi'):''}${esc(p.n)}</span><div class="tpick">${S.teams.map((t,i)=>`<button data-a="setT" data-j="${j}" data-i="${i}" aria-pressed="${p.t===i}" style="--c:${TC[t.color]}" aria-label="${esc(t.name)}">${esc(t.name)}</button>`).join('')}</div><button class="px" data-a="delP" data-j="${j}" aria-label="حذف ${esc(p.n)}">×</button></div>`).join('')||'<p class="hint" style="text-align:center">أضف أسماء اللاعبين، واللعبة توزّعهم على الفرق. تقدر تغيّر فريق أي لاعب بالضغط على اسم فريقه.</p>'}</div>`;
 }
 function teamsHTML(){return `<h2 class="sh2">مين بيلعب؟</h2>`+playersHTML(true)}
 function catsHTML(){
@@ -606,7 +606,7 @@ function draw(force){
 function begin(){const g=S.g,t=g.turn;g.cur={t,actor:actor(t),word:null,fouls:0,snap:JSON.stringify({teams:S.teams,round:g.round,turn:g.turn,hist:g.hist})};ready()}
 function ready(){
   const c=S.g.cur,Tm=S.teams[c.t],el=$('#v-ready');el.style.setProperty('--c',TC[Tm.color]);
-  el.innerHTML=`<div class="phone bob">${PHONE}</div><p class="hint" style="font-size:18px">عطوا الجوال لـ</p><div class="big-n">${c.actor?esc(c.actor):'الممثل من '+esc(Tm.name)}</div><p class="hint">وباقي اللاعبين لا يطالعون الشاشة</p><div style="width:100%;margin-top:10px"><button class="btn p" data-a="toWord">جاهز، وريني ${S.cfg.pickCat?'الفئات':'الكلمة'}</button></div><button class="link" data-a="boardBack">رجوع</button>`;
+  el.innerHTML=`<div class="phone bob">${PHONE}</div><p class="hint" style="font-size:18px">عطوا الجوال لـ</p>${c.actor&&window.JX?JX.av(c.actor,'','width:88px;height:88px;margin:0 auto'):''}<div class="big-n">${c.actor?esc(c.actor):'الممثل من '+esc(Tm.name)}</div><p class="hint">وباقي اللاعبين لا يطالعون الشاشة</p><div style="width:100%;margin-top:10px"><button class="btn p" data-a="toWord">جاهز، وريني ${S.cfg.pickCat?'الفئات':'الكلمة'}</button></div><button class="link" data-a="boardBack">رجوع</button>`;
   show('ready');
 }
 function toWord(){
@@ -736,7 +736,7 @@ function win(){
   $('#v-win').innerHTML=`<svg class="crown bob" viewBox="0 0 64 48"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b6e7ff"/><stop offset="1" stop-color="#3bb8ff"/></linearGradient></defs><path d="M4 16l14 12L32 6l14 22 14-12-6 28H10z" fill="url(#cg)" stroke="#1d1630" stroke-width="2.5" stroke-linejoin="round"/><path d="M10 40h44" stroke="#fffcf6" stroke-width="1.2" opacity=".7"/><path d="M4 14l3-3 3 3-3 3zM32 3l3-3 3 3-3 3zM60 14l3-3 3 3-3 3z" fill="#ff4d6d" stroke="#1d1630" stroke-width="1" transform="translate(-3 0)"/></svg>
    <h1 style="font-size:clamp(38px,11vw,56px);color:${r.length>1&&r[1].score===r[0].score?'inherit':TC[r[0].color]}">${r.length>1&&r[1].score===r[0].score?'تعادل!':esc(r[0].name)+' فازوا!'}</h1>${r.length>1&&r[1].score===r[0].score?`<p class="hint" style="font-weight:700">${r.filter(t=>t.score===r[0].score).map(t=>esc(t.name)).join(' و')} (نفس النقاط)</p>`:''}
    <p class="hint">${g.hist.length} كلمة انلعبت، وانحلّت ${solved.length} منها</p>
-   <div class="rank">${r.map((t,k)=>`<div class="rk" style="--c:${TC[t.color]}"><span class="i">${k+1}</span><span class="nm">${esc(t.name)}</span><span class="pt" dir="ltr">${t.score}</span></div>`).join('')}</div>
+   ${window.JX?JX.podium(r.map(t=>({n:t.name,s:t.score,c:TC[t.color],t:S.pool.filter(p=>p.t===S.teams.indexOf(t)).map(p=>p.n)})),{game:'مثّلها'}):''}<div class="rank">${r.map((t,k)=>`<div class="rk" style="--c:${TC[t.color]}"><span class="i">${k+1}</span><span class="nm">${esc(t.name)}</span><span class="pt" dir="ltr">${t.score}</span></div>`).join('')}</div>
    ${best||timed?`<div class="stats2">${best?stat('#ff8a3d',STAR,'أفضل ممثل',`${esc(best.n)} — انحلّت له ${best.v===1?'كلمة وحدة':best.v===2?'كلمتين':best.v+' كلمات'}`):''}${timed?stat('#ffc23d',BOLT,'أسرع إجابة',`"${esc(timed.w)}" خلال ${secT(timed.secs)}${timed.actor?' — مثّلها '+esc(timed.actor):''}`):''}</div>`:''}
    <button class="btn p" data-a="again">نلعب مرة ثانية</button><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button class="btn s" data-a="newGame" style="font-size:18px">غيّر الفرق</button><button class="btn s" data-a="home" style="font-size:18px">الرئيسية</button></div>`;
   show('win');confetti();tone(523,.15);tone(659,.15,'sine',.25,.15);tone(784,.35,'sine',.25,.3);tone(1047,.45,'sine',.25,.5);

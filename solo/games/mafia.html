@@ -8,7 +8,7 @@ d.innerHTML='<div style="max-width:340px;width:100%;text-align:center"><div styl
 document.body.appendChild(d);var i=d.querySelector('#jmlk');function go(){var v=(i.value||'').replace(/[٠-٩]/g,function(c){return '٠١٢٣٤٥٦٧٨٩'.indexOf(c)});if(h('jamaa-solo:'+v)===H){try{localStorage.setItem(K,H)}catch(e){}d.remove()}else{d.querySelector('#jmle').textContent='الرمز غلط';i.value='';i.focus()}}
 d.querySelector('#jmlb').onclick=go;i.onkeydown=function(e){if(e.key==='Enter')go()};setTimeout(function(){i.focus()},50)}
 if(document.body)show();else document.addEventListener('DOMContentLoaded',show)})();</script>
-<meta charset="utf-8">
+<meta charset="utf-8"><script src="../jx.js?v=1798381895"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>المافيا</title>
 <meta name="claude:search" content="لعبة المافيا الجماعية على جوال واحد يمر على الكل: كل لاعب يشوف دوره بسرية، وبالليل تختار المافيا ضحية والدكتور يحمي والمحقق يكشف، وبالنهار نقاش بمؤقت وتصويت. أدوار اختيارية مثل الجوكر والقنّاص والعرّاب والعمدة، وشاشة عامة للتلفزيون. تصميم فاتح بشخصية رجل مافيا كرتوني. تشبه Werewolf و Mafia.">
@@ -482,8 +482,8 @@ const save=()=>{LS.set('mafia1',S);pub()};
 const G=()=>S.g;
 const aliveIdx=()=>S.g.ps.map((p,i)=>p.alive?i:-1).filter(i=>i>=0);
 const PL=i=>S.g.ps[i];
-const av=(p,cls)=>`<span class="av ${cls||''}" style="--k:${PC[p.c%PC.length]}">${esc((p.name||'?').trim().charAt(0))}</span>`;
-const avs=(p,z)=>`<span class="av" style="--k:${PC[p.c%PC.length]};width:${z}px;height:${z}px;font-size:${Math.round(z*.5)}px;border-radius:${Math.round(z*.32)}px">${esc((p.name||'?').trim().charAt(0))}</span>`;
+const av=(p,cls)=>window.JX?JX.av(p.name,'av '+(cls||'')):`<span class="av ${cls||''}" style="--k:${PC[p.c%PC.length]}">${esc((p.name||'?').trim().charAt(0))}</span>`;
+const avs=(p,z)=>window.JX?JX.av(p.name,'av',`width:${z}px;height:${z}px;border-radius:${Math.round(z*.32)}px`):`<span class="av" style="--k:${PC[p.c%PC.length]};width:${z}px;height:${z}px;font-size:${Math.round(z*.5)}px;border-radius:${Math.round(z*.32)}px">${esc((p.name||'?').trim().charAt(0))}</span>`;
 const inHub=(()=>{try{return window.parent!==window&&!!parent.__hub}catch(e){return false}})();
 
 /* صوت */
