@@ -1,7 +1,7 @@
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {getAuth,signInAnonymously,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import {getDatabase,ref,get,set,update,remove,onValue,onDisconnect,serverTimestamp,runTransaction} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
-import {firebaseConfig} from './firebase-config.js?v=1798373488';
+import {firebaseConfig} from './firebase-config.js?v=1798376460';
 
 const AS=(new URLSearchParams(location.search).get('as')||'').replace(/\W/g,'').slice(0,8);
 const app=AS?initializeApp(firebaseConfig,'t_'+AS):initializeApp(firebaseConfig),auth=getAuth(app),db=getDatabase(app);
@@ -216,7 +216,7 @@ function openGame(id,gs){
   curGame=id;curGs=gs;curMode=isHost()?'host':'player';
   if(!tg&&isScreen()){/* الشاشة ما تشارك في الألعاب الفردية القديمة */$('#scrnote').hidden=false;$('#scrnote').querySelector('b').textContent=GAMES.find(x=>x.id===id).name;return}
   $('#scrnote').hidden=true;
-  frame.src=g.file+(tg?'?g='+id+'&':'?')+'net='+curMode+'&gs='+gs+(AS?'&as='+AS:'')+'&v=1798373488';stage.style.background=g.bg;stage.classList.add('on');hub.classList.add('off');
+  frame.src=g.file+(tg?'?g='+id+'&':'?')+'net='+curMode+'&gs='+gs+(AS?'&as='+AS:'')+'&v=1798376460';stage.style.background=g.bg;stage.classList.add('on');hub.classList.add('off');
 }
 /* تحديث تلقائي: إذا نزل تحديث جديد يتطبق بنفسه في لحظة آمنة (بين الجولات أو في الغرفة) بدون ما تطلعون */
 const JV=window.__JV||'';let upPend=null,upBusy=false;
@@ -367,6 +367,7 @@ function cfgSummary(g,c){return (g.set||[]).map(s=>{const v=c[s.k];if(s.only&&(s
   if(s.t==='diff')return ({mix:'منوّع',easy:'سهل',mid:'متوسط',hard:'صعب'})[v]||'منوّع';
   if(s.t==='cats')return v&&v.length?(v.length===1?'فئة وحدة':v.length===2?'فئتين':v.length+(v.length<=10?' فئات':' فئة')):'كل الفئات';
   if(s.t==='pick'){const o=(s.opts||[]).find(o=>String(o[0])===String(v));return o?o[1]:''}
+  if(s.t==='multi')return (s.opts||[]).filter(o=>(v||[]).includes(o[0])).map(o=>o[1]).join('، ');
   if(s.t==='num')return `${numLbl(s,c)}: ${/^p\d$/.test(String(v))?(v==='p1'?'دور لكل لاعب':'×'+String(v).slice(1)+' لكل لاعب'):v}`;return ''}).filter(Boolean).join(' • ')}
 /* عدد الجولات: اسمه حسب الوضع، وكم يطلع "دور لكل لاعب"، والأرقام اللي تخرب عدالة الأدوار */
 const isTeamsCfg=(g,c)=>!(c.mode==='solo'||c.mode==='coop'||(g.solo&&!(g.set||[]).some(s=>s.k==='mode')));
@@ -385,6 +386,7 @@ function drawSettings(){const g=setG,c=setC,o=$('#tgset');
   const body=(g.set||[]).map(s=>{const v=c[s.k];if(s.only&&(s.only==='teams')!==isTeamsCfg(g,c))return '';
     if(s.t==='time'){const opts=s.opts.slice();const cust=v&&!opts.includes(+v);return row(s,`<div class="scs">${opts.map(x=>chip(s.k,x,x+' ث',+v===x)).join('')}${s.none?chip(s.k,0,'بدون وقت',!v):''}<button class="sc ${cust?'on':''}" data-cust="${s.k}">${cust?v+' ث ✎':'مخصص ✎'}</button></div>`)}
     if(s.t==='diff')return row(s,`<div class="scs">${[['mix','منوّع'],['easy','سهل'],['mid','متوسط'],['hard','صعب']].map(([x,l])=>chip(s.k,x,l,v===x)).join('')}</div>`);
+    if(s.t==='multi')return row(s,`<div class="scs cats2">${s.opts.map(([x,l])=>`<button class="sc ${(v||[]).includes(x)?'on':''}" data-mul="${s.k}" data-id="${x}">${esc(l)}</button>`).join('')}</div>`);
     if(s.t==='pick')return row(s,`<div class="scs">${s.opts.map(([x,l])=>chip(s.k,x,l,String(v)===String(x))).join('')}</div>`);
     if(s.t==='num'){const isP=/^p\d$/.test(String(v));const nv=isP?ppTurns(s,c,+String(v).slice(1)):+v;
       return `<div class="srow"><p class="fl">${esc(numLbl(s,c))}</p><div class="scs">${s.pp?[['p1','🔁 دور لكل لاعب'],['p2','🔁 دورين لكل لاعب']].map(([x,l])=>chip(s.k,x,l,v===x)).join(''):''}${s.opts.map(x=>chip(s.k,x,String(x),!isP&&+v===x)).join('')}</div>
@@ -398,6 +400,7 @@ $('#tgset').addEventListener('click',e=>{if(sheetMode==='teams'){teamClick(e);re
   const nc=e.target.closest('[data-nc]');if(nc){const s=(g.set||[]).find(x=>x.k===nc.dataset.k);if(!s)return;const v=c[s.k];let cur=/^p\d$/.test(String(v))?ppTurns(s,c,+String(v).slice(1)):+v||s.d;const st=s.step||1;let n=cur+(+nc.dataset.nc)*st;n=Math.max(s.min||1,Math.min(s.max||50,n));c[s.k]=n;saveCfg(g,c);drawSettings();return}
   const nv=e.target.closest('[data-ncv]');if(nv){const s=(g.set||[]).find(x=>x.k===nv.dataset.ncv);if(!s)return;const n=parseInt(digits(prompt(`كم؟ (${s.min||1} إلى ${s.max||50})`)||''),10);if(n>=(s.min||1)&&n<=(s.max||50)){c[s.k]=n;saveCfg(g,c);drawSettings()}else if(!isNaN(n))toast(`العدد لازم بين ${s.min||1} و${s.max||50}`);return}
   const cu=e.target.closest('[data-cust]');if(cu){const n=parseInt(digits(prompt('كم ثانية؟ (5 إلى 600)')||''),10);if(n>=5&&n<=600){c[cu.dataset.cust]=n;saveCfg(g,c);drawSettings()}return}
+  const mu=e.target.closest('[data-mul]');if(mu){const s=g.set.find(x=>x.k===mu.dataset.mul);let a=(c[s.k]||[]).slice();if(a.includes(mu.dataset.id)){if(a.length<=(s.min||1)){toast('أقل شي '+(s.min||1)+' خانات'.replace('2 خانات','خانتين'));return}a=a.filter(x=>x!==mu.dataset.id)}else{if(a.length>=(s.max||99)){toast('الحد '+s.max+' خانات');return}a.push(mu.dataset.id)}c[s.k]=s.opts.map(o=>o[0]).filter(x=>a.includes(x));saveCfg(g,c);drawSettings();return}
   const ca=e.target.closest('[data-cat]');if(ca){const a=new Set(c[ca.dataset.cat]||[]);a.has(ca.dataset.id)?a.delete(ca.dataset.id):a.add(ca.dataset.id);c[ca.dataset.cat]=[...a];saveCfg(g,c);drawSettings();return}
   const al=e.target.closest('[data-callall]');if(al){c[al.dataset.callall]=[];saveCfg(g,c);drawSettings();return}
   if(e.target.closest('#tgdef')){setC=defCfg(g);saveCfg(g,setC);drawSettings();toast('رجعت الإعدادات الافتراضية');return}
