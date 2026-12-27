@@ -19,7 +19,7 @@ const G=TGROUND({kind:'num',icon:'🎯',
     return {pts,yr,mt,list:L.map(x=>({k:x.k,v:x.v,d:x.d,pc:x.pc,best:x.best||0}))}},
   qView(V,q){return `<p class="qt">${V.esc(q.text)}</p>${q.unit?`<p class="hint">الوحدة: <b>${V.esc(String(q.unit).replace(/(ًا|اً)$/,''))}</b></p>`:''}`},
   secretView(V){const s=V.eng&&V.eng.sec;return s?'الجواب: '+fmt(s.a)+' '+V.esc(s.u):''},
-  revView(V,q,r){const nm=k=>/^[01]$/.test(k)?`${V.teams[k].sh} ${V.esc(V.teams[k].n)}`:V.esc(V.name(k));
+  revView(V,q,r){const nm=k=>/^[01]$/.test(k)?`${V.teams[k].sh} ${V.esc(V.teams[k].n)}`:V.av(k)+V.esc(V.name(k));
     const df=x=>x.d===0?'':r.yr?`فرق ${fmt(x.d)} ${x.d===1?'سنة':x.d===2?'سنتين':x.d<=10?'سنين':'سنة'}`:`فرق ${x.pc}%`;
     return `<div class="ansbox"><small>الجواب الصحيح</small><b dir="ltr">${fmt(r.ans.a)}</b><small>${V.esc(r.ans.u)}</small></div><div class="card"><div class="rv">${(r.list||[]).map(x=>`<div class="rvi"><span>${nm(x.k)}${x.best?' 👑':''}<br><small>${df(x)}</small></span><b>${fmt(x.v)}</b><em class="${r.pts[x.k]?'':'z'}">${x.d===0?'🎯 ':''}+${r.pts[x.k]||0}</em></div>`).join('')||'<p class="hint">ما أحد جاوب</p>'}</div><p class="hint">${legend(r.yr,r.mt)} · 👑 الأقرب +1</p>${r.ans.src?`<p class="hint">المصدر: ${V.esc(r.ans.src)}</p>`:''}</div>`}
 });

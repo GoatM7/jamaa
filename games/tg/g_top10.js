@@ -126,7 +126,7 @@ function slots(V,L,rev,mineF){const n=L.n,f=L.f||{};let h='';
 function errs(V,L,t){const e=L.err?L.err['t'+t]:0,m=Math.max(1,+V.pub.cfg.errs||3);return `<span class="xs">${Array.from({length:m}).map((_,i)=>`<i class="${i<e?'on':''}">✗</i>`).join('')}</span>`}
 function head(V,L){return `<div class="card lhead"><span class="tag">${V.pub.tb?'⚔️ قائمة حسم':`${FEUD?'اللوحة':'القائمة'} ${L.no} من ${V.pub.n}`}${L.cat?' • '+esc(L.cat):''}</span>${L.x2?'<p class="lx2">⭐ دبل: النقاط ×2</p>':''}<p class="lq">${esc(L.q)}</p>${FEUD?'':'<p class="hint">رقم 1 الأسهل بنقطة… ورقم 10 الأصعب بعشر نقاط</p>'}</div>`}
 function view(V){const P=V.pub,L=P.L;
-  if(P.phase==='end'){const r=P.end;if(r.w===-1&&r.rank)return `${soloHead(V,r,FEUD?'بطل اللوحات':'بطل القوائم')}<div class="rank">${r.rank.map(([u,s],i,A)=>`<div><span>${rkIcon(A,i)}</span><span>${esc(V.name(u))}</span><b>${s}</b></div>`).join('')}</div></div>`;return TG_winTeams(V)}
+  if(P.phase==='end'){const r=P.end;if(r.w===-1&&r.rank)return `${soloHead(V,r,FEUD?'بطل اللوحات':'بطل القوائم')}<div class="rank">${r.rank.map(([u,s],i,A)=>`<div><span>${rkIcon(A,i)}</span><span>${V.av(u)}${esc(V.name(u))}</span><b>${s}</b></div>`).join('')}</div></div>`;return TG_winTeams(V)}
   if(P.phase==='ready'||P.phase==='tbready'){const tb=P.phase==='tbready';return `<div class="card" style="text-align:center"><div class="hic">${tb?'⚔️':(window.TG_ART?`<div class="hart">${window.TG_ART}</div>`:O.icon)}</div><p class="big" style="font-size:30px">${tb?'تعادل!':cntT(P.n)}</p><p class="hint">${tb?(V.solo&&P.tbT?'تعادل بين '+P.tbT.map(u=>esc(V.name(u))).join(' و')+(FEUD?'. لوحة زيادة':'. قائمة زيادة')+' والكل يلعب، ونكمل لين يتقدم واحد':'جولة حسم، ونكمل لين يطلع فايز'):(V.isHost?'اضغط ابدأ تحت':'ننتظر المضيف')}</p></div>`}
   if(!L)return '';
   if(V.solo)return soloView(V,P,L);
@@ -135,7 +135,7 @@ function view(V){const P=V.pub,L=P.L;
   h+=`<div class="ltm">${tm}</div>`;
   if(FEUD)h+=`<div class="bank"><small>${P.phase==='rev'?(L.win!=null?`${L.stole?'🦹 سرقوها! ':''}النقاط راحت لـ${esc(V.teams[L.win].n)}`:''):'نقاط اللوحة'}</small><b>${L.bank||0}</b></div>`;
   if(P.phase==='play'){const me=V.me===L.cur;const T=V.teams[L.turn];
-    const who=`<div class="lwho" style="--tc:${T.c}">${FEUD&&L.mode==='steal'?'🦹 فرصة سرقة واحدة: ':''}الدور على <b>${esc(V.name(L.cur))}</b> <small>${T.sh} ${esc(T.n)}</small></div>`;
+    const who=`<div class="lwho" style="--tc:${T.c}">${FEUD&&L.mode==='steal'?'🦹 فرصة سرقة واحدة: ':''}الدور على <b>${V.av(L.cur)}${esc(V.name(L.cur))}</b> <small>${T.sh} ${esc(T.n)}</small></div>`;
     const msg=V.priv.msg&&V.now()-V.priv.msg.n<5000?`<p class="lmsg">${esc(V.priv.msg.t)}</p>`:'';
     h+=who+(me?`<div class="sgrow"><input class="tin" data-k="la" placeholder="اكتب إجابتك" autocomplete="off" enterkeyhint="send"><button class="btn p" data-la>جاوب</button></div>${msg}<p class="hint">${FEUD&&L.mode==='steal'?'إجابة وحدة: لو صحت تاخذون كل نقاط اللوحة':'تقدر تتشاور مع فريقك بصوت'}</p>`:`<p class="hint">${V.myT===L.turn?'ساعده بصوت 🗣️':'انتظروا… واستعدوا لدوركم'}</p>`)}
   if(P.phase==='play')h+=orgAll(V);
@@ -158,7 +158,7 @@ function soloView(V,P,L){let h=head(V,L);
   const g=Object.entries(R.gain||{}).sort((a,b)=>b[1]-a[1]);
   h+=`<div class="card lgr">${g.map(([u,p],i)=>`<div><span>${p>0?rkIcon(g,i):''} ${esc(V.name(u))}</span><small>جاب ${((R.by&&Object.values(R.by).filter(a=>a.includes(u)).length)||0)} من ${L.n}</small><b class="${p?'':'z'}">&lrm;+${p}</b></div>`).join('')||'<p class="hint">ما أحد لعب</p>'}</div>`;
   h+=slots(V,L,R);
-  if(V.isHost&&R.wr&&Object.keys(R.wr).length){h+=`<div class="card llog"><p class="hint">إجابات انحسبت غلط (لو وحدة منها صح اضغطها)</p>${Object.entries(R.wr).map(([u,w])=>w.map((v,j)=>{const k=u+'|'+j;const have=Object.entries(R.by||{}).filter(([,a])=>a.includes(u)).map(([x])=>+x.slice(1));return `<div class="lg no"><span>${esc(V.name(u))}</span><b>${esc(v)}</b><button class="lfix" data-lfix="${esc(k)}">✓ صح؟</button></div>${window._lfix===k?fixPick(V,{n:L.n,f:{}},`data-sovr="${esc(u)}"`,have):''}`}).join('')).join('')}</div>`}
+  if(V.isHost&&R.wr&&Object.keys(R.wr).length){h+=`<div class="card llog"><p class="hint">إجابات انحسبت غلط (لو وحدة منها صح اضغطها)</p>${Object.entries(R.wr).map(([u,w])=>w.map((v,j)=>{const k=u+'|'+j;const have=Object.entries(R.by||{}).filter(([,a])=>a.includes(u)).map(([x])=>+x.slice(1));return `<div class="lg no"><span>${V.av(u)}${esc(V.name(u))}</span><b>${esc(v)}</b><button class="lfix" data-lfix="${esc(k)}">✓ صح؟</button></div>${window._lfix===k?fixPick(V,{n:L.n,f:{}},`data-sovr="${esc(u)}"`,have):''}`}).join('')).join('')}</div>`}
   if(R.src)h+=`<p class="zcred">المصدر: ${esc(R.src)}</p>`;return h}
 
 document.addEventListener('click',e=>{

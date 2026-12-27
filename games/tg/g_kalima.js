@@ -51,7 +51,7 @@ TG.register({data:true,
   view(V){const P=V.pub,T=P.turn;
     if(P.phase==='end'){const r=P.end;if(r.coop!=null)return `<div class="win"><div class="cup">🤝</div><p class="big">${r.coop} من ${r.of}</p><p class="hint">${r.coop===r.of?'كاملة! فريق خرافي':'عدد الكلمات اللي خمنتوها مع بعض'}</p></div>`;return TG_winTeams(V)}
     if(P.phase==='ready'||P.phase==='tbready')return `<div class="card" style="text-align:center"><div class="hic">${P.phase==='tbready'?'⚔️':'☝️'}</div><p class="big" style="font-size:30px">${P.phase==='tbready'?'تعادل! دور حسم لكل فريق':'جاهزين؟'}</p><p class="hint">${V.isHost?'اضغط من الشريط تحت':'ننتظر المضيف'}</p></div>`;
-    const head=`<div class="card" style="text-align:center"><span class="tag">${T.t>=0?V.teams[T.t].sh+' '+esc(V.teams[T.t].n)+' • ':''}الدور ${T.no} من ${P.n}</span><p class="hint">اللي يخمّن</p><p class="big" style="font-size:32px">${esc(V.name(T.g))}</p></div>`;
+    const head=`<div class="card" style="text-align:center"><span class="tag">${T.t>=0?V.teams[T.t].sh+' '+esc(V.teams[T.t].n)+' • ':''}الدور ${T.no} من ${P.n}</span><p class="hint">اللي يخمّن</p><p class="big" style="font-size:32px">${V.av(T.g)}${esc(V.name(T.g))}</p></div>`;
     const amG=V.me===T.g;const amW=!amG&&V.role==='player'&&(P.cfg.mode==='coop'||V.myT===T.t);
     if(P.phase==='clue'){const d=Object.keys(P.done||{}).length;
       if(amG)return head+`<div class="tg-wait"><div class="spin"></div><h3>ربعك يكتبون لك تلميحات…</h3><p>${d} كتبوا للحين</p></div>`+`<div class="wsh">${Array.from({length:T.wc||1}).map(()=>'<i></i>').join('')}<small>${(T.wc||1)===1?'الجواب كلمة وحدة':(T.wc===2?'الجواب كلمتين':'الجواب '+T.wc+' كلمات')}</small></div>`;

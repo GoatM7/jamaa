@@ -13,7 +13,7 @@ const G=TGROUND({myTxt:(q,v)=>q.grid[v],cd:true,kind:'choice',each:true,teamAvg:
   inputView(V,q,my){return `<p class="hint">وش الخانة اللي تغيرت؟ اضغطها</p>${grid(q,'pick',V,my?+my.v:null)}`},
   qView(V,q){return ''},
   secretView(V){const s=V.eng&&V.eng.sec;return s?`الخانة ${s.cell+1}: ${s.old} ← ${s.nw}`:''},
-  revView(V,q,r){const nm=k=>/^[01]$/.test(k)?`${V.teams[k].sh} ${V.esc(V.teams[k].n)}`:V.esc(V.name(k));
+  revView(V,q,r){const nm=k=>/^[01]$/.test(k)?`${V.teams[k].sh} ${V.esc(V.teams[k].n)}`:V.av(k)+V.esc(V.name(k));
     return `<div class="ansbox"><small>تغيّر</small><b>${r.ans.old} ← ${r.ans.nw}</b></div>${grid(q,null,V,r.ans.cell)}<div class="card"><div class="rv">${Object.keys(r.subs||{}).map(k=>`<div class="rvi"><span>${nm(k)}</span><b>${(+r.subs[k])===r.ans.cell?'✓':'✗'}</b><em class="${r.pts[k]?'':'z'}">+${r.pts[k]||0}</em></div>`).join('')||'<p class="hint">ما أحد جاوب</p>'}</div></div>`}
 });
 function grid(q,mode,V,hl){return `<div class="gr" style="grid-template-columns:repeat(${q.cols},1fr)">${q.grid.map((s,i)=>mode?`<button class="gc2 ${hl===i?'mypk':''}" data-pick="${i}">${s}</button>`:`<div class="gc2 ${hl===i?'hl':''}">${s}</div>`).join('')}</div>`}

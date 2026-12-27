@@ -17,7 +17,7 @@ const G=TGROUND({kind:'choice',each:true,teamAvg:true,icon:'🪞',
   prep(E,it,ctx){const o=ctx.shuffle(it.o.slice());return {pub:{text:it.q,opts:o},secret:null}},
   score(E,subs,ctx){const a=E.eng.sec;const pts={};let hits=0;for(const k in subs){const ok=+subs[k].v===a;pts[k]=ok?1:0;if(ok)hits++}
     if(G.util.solo(E)&&E.pub.subj)pts[E.pub.subj]=(pts[E.pub.subj]||0)+hits;return {pts,hits}},
-  qView(V,q){const s=V.pub.subj;return `<p class="hint">صاحب الدور</p><p class="big" style="font-size:30px">${V.esc(V.name(s))}</p><p class="qt">${V.esc(q.text)}</p>`},
+  qView(V,q){const s=V.pub.subj;return `<p class="hint">صاحب الدور</p><p class="big" style="font-size:30px">${V.av(s)}${V.esc(V.name(s))}</p><p class="qt">${V.esc(q.text)}</p>`},
   subjView(V,q){if(V.pub.subj===V.me)return `<div class="card"><p class="hint">اختر جوابك بصدق، والباقين بيحاولون يتوقعونه 🤫</p><div class="chs">${q.opts.map((o,i)=>`<button class="ch" data-subj="${i}"><span>${G.util.LBL[i]}</span><b>${V.esc(o)}</b></button>`).join('')}</div></div>`;
     return V.wait(`${V.esc(V.name(V.pub.subj))} يختار جوابه…`,'استعد تتوقع وش بيختار')},
   revView(V,q,r){const a=r.ans;const by={};Object.entries(r.subs||{}).forEach(([u,v])=>{(by[v]=by[v]||[]).push(u)});

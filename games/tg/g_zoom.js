@@ -35,7 +35,7 @@ const G=TGROUND({cd:true,showTries:true,ovrPts:(q,o)=>o.s<=(q.dur||20)/2?'نقط
     return `<p class="hint">${q.cat?V.esc(q.cat)+' • ':''}وش هذا؟ اكتب جوابك</p><div class="zw">${zcHTML(IMG+q.img+'.jpg',q.fx,q.fy,live?{zt,z0:ZMAX,st:Date.now()-e*1000}:{s:1})}${live?`<i class="zbar" style="animation-duration:${d}s;animation-delay:${(-e).toFixed(2)}s"></i><b class="z2">${e<d/2?'نقطتين ⚡':'نقطة'} • ${Math.floor(e)} ث</b>`:''}</div>`},
   secretView(V){const s=V.eng&&V.eng.sec;return s?'الجواب: '+V.esc(s.a[0]):''},
   revView(V,q,r){const s=r.ans.s||[];
-    const rows=(r.order||[]).map((k,i)=>`<div class="rvi"><span>${V.solo?(['🥇','🥈','🥉'][i]||i+1)+' ':''}${/^[01]$/.test(k)?V.teams[k].sh+' '+V.esc(V.teams[k].n):V.esc(V.name(k))}</span><b>${r.secs&&r.secs[k]!=null?r.secs[k]+' ث':''}</b><em>&lrm;+${r.pts[k]||0}</em></div>`).join('');
+    const rows=(r.order||[]).map((k,i)=>`<div class="rvi"><span>${V.solo?(['🥇','🥈','🥉'][i]||i+1)+' ':''}${/^[01]$/.test(k)?V.teams[k].sh+' '+V.esc(V.teams[k].n):V.av(k)+V.esc(V.name(k))}</span><b>${r.secs&&r.secs[k]!=null?r.secs[k]+' ث':''}</b><em>&lrm;+${r.pts[k]||0}</em></div>`).join('');
     return `<div class="ansbox"><small>الصورة</small><b>${V.esc(r.ans.a[0])}</b></div><div class="card"><div class="rv">${rows||'<p class="hint">ما أحد عرفها</p>'}</div><p class="zcred">📷 ${V.esc(s[1]||'')} • ${V.esc(s[0]||'')} • ويكيميديا كومنز</p></div>`}
 });
 /* تحديث نص النقاط أثناء الجولة */

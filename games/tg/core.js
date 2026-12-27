@@ -4,6 +4,7 @@
 const R=(()=>{try{return parent.__room}catch(e){return null}})();
 const Q=new URLSearchParams(location.search);
 const GID=Q.get('g'),GS=Q.get('gs')||'0';
+/* ألعاب فيها أسئلة ينبلغ عنها */const REPG=['kahoot','qadir','rattib','hints','huruf','zoom','daqqiq','top10','feud','tahadi','kithba','mawja','jawib','insijam'];
 const REG=(window.TG_REG||[]).find(x=>x.id===GID)||{name:'لعبة',set:[],how:[]};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -238,7 +239,7 @@ function handleAct(u,a){const E=ENG.E;if(!E)return;const host=meta().host;
     setTimeout(()=>{const vt=ENG.E.pub.vote;if(!vt||vt.id!==j.id)return;const y=Object.keys(vt.y).length,n=Object.keys(vt.n).length;judgeDone(y>=n);flush()},10200);return}
   if(a.k==='vote'){const vt=E.pub.vote,j=E.pub.judge;if(!vt||vt.id!==a.id||!j)return;if(u===j.by)return;delete vt.y[u];delete vt.n[u];(a.v?vt.y:vt.n)[u]=1;flush();return}
   G.act(E,u,a,ctx);flush()}
-function loadData(){return new Promise(ok=>{if(window['TG_DATA_'+GID]||!G.data){ok();return}const s=document.createElement('script');s.src='data/'+GID+'.js?v=1798378911';s.onload=ok;s.onerror=()=>{console.error('data');ok()};document.head.appendChild(s)})}
+function loadData(){return new Promise(ok=>{if(window['TG_DATA_'+GID]||!G.data){ok();return}const s=document.createElement('script');s.src='data/'+GID+'.js?v=1798381895';s.onload=ok;s.onerror=()=>{console.error('data');ok()};document.head.appendChild(s)})}
 
 /* ---- تعديل الجواب بعد الإرسال: P.ed = من يعدّل الحين، P.gr = مهلة الخمس ثواني قبل الكشف ---- */
 const EDX={
@@ -269,13 +270,13 @@ const VIEW={
   edBar(){return `<div class="edbar"><span>جوابك السابق محسوب لين ترسل الجديد</span><button data-ed="0">إلغاء التعديل</button></div>`},
   edNote(){const P=V.pub||{};const w=[...new Set(Object.values(P.ed||{}))].filter(u=>u!==ME);if(w.length)return `<p class="hint">✏️ ${w.map(u=>esc(ctx.name(u))).join('، ')} ${w.length>1?'يعدّلون':'يعدّل'} الجواب…</p>`;return P.gr?'<p class="hint grn">الكل أرسل! ينكشف بعد ثواني</p>':''},
   rerender:()=>rerender(),
-  name:u=>ctx.name(u),players,
+  name:u=>ctx.name(u),av:u=>window.JX?JX.av(ctx.name(u),'jxi'):'',players,
   act(o){R.act(o)},
   ctl(c,extra){R.act({k:'ctl',c,...(extra||{})})},
   now:()=>R.now(),
   left(){const tm=V.pub&&V.pub.tm;if(!tm)return null;return tm.run&&!(V.pub.paused)?Math.max(0,(tm.end-R.now())/1000):tm.left},
   teamChip(t,score,big){const T=teamsInfo()[t];return `<span class="tchip ${big?'big':''}" style="--tc:${T.c}"><i>${T.sh}</i>${esc(T.n)}${score!=null?`<b>${fmtN(score)}</b>`:''}</span>`},
-  pChip(u,extra){const p=players().find(x=>x.uid===u);if(!p)return '';const T=p.t>=0?teamsInfo()[p.t]:null;return `<span class="pchip" ${T?`style="--tc:${T.c}"`:''}><i>${esc(Array.from(p.name)[0]||'')}</i>${esc(p.name)}${extra||''}</span>`},
+  pChip(u,extra){const p=players().find(x=>x.uid===u);if(!p)return '';const T=p.t>=0?teamsInfo()[p.t]:null;return `<span class="pchip" ${T?`style="--tc:${T.c}"`:''}>${window.JX?JX.av(p.name,'jxi'):''}${esc(p.name)}${extra||''}</span>`},
   wait(title,sub){return `<div class="tg-wait"><div class="spin"></div><h3>${title}</h3>${sub?`<p>${sub}</p>`:''}</div>`},
   secret(html,label){return `<div class="secret ${hideSecrets?'hid':''}"><div class="sl">🔒 ${label||'مرئية لك فقط'}</div><div class="sb">${html}</div></div>`},
   /* لوحة الاقتراحات للفريق: kind = text | num | choice ; opts للخيارات */
@@ -285,9 +286,9 @@ window.TGV=VIEW;
 function rkIcon(A,i){const k=new Set(A.slice(0,i).map(x=>x[1]).filter(v=>v>A[i][1])).size;return ['🥇','🥈','🥉'][k]||k+1}
 function soloHead(V,r,lbl){const rk=r.rank||[];if(!rk.length||!(rk[0][1]>0))return `<div class="win"><div class="cup">🤝</div><p class="big">ما أحد سجّل نقاط</p><p class="hint">تعادل الكل، جربوا مرة ثانية</p>`;
   if(r.tie){const top=rk.filter(x=>x[1]===rk[0][1]).map(x=>V.esc(V.name(x[0])));return `<div class="win"><div class="cup">🤝</div><p class="big">تعادل!</p><p class="hint">${top.length>4?'بين '+top.length+' لاعبين بنفس النقاط':'بين '+(top.length>2?top.slice(0,-1).join('، ')+' و'+top[top.length-1]:top.join(' و'))}</p>`}
-  const pod=rk.length>=2?`<div class="pod">${[1,0,2].map(i=>rk[i]?`<div class="pd p${i+1}"><span class="pn">${V.esc(V.name(rk[i][0]))}</span><span class="pb"><b>${['🥇','🥈','🥉'][i]}</b><em>${V.fmtN?V.fmtN(rk[i][1]):rk[i][1]}</em></span></div>`:'<div class="pd"></div>').join('')}</div>`:'';
-  return `<div class="win"><div class="cup">🏆</div><p class="wl">${lbl||'الفائز'}</p><p class="big wn">${V.esc(r.soloWinner||V.name(rk[0][0]))}</p>${pod}`}
-function winTeams(V){const r=V.pub.end,s=V.pub.score;return `<div class="win ${r.w>=0?'tw':''}" ${r.w>=0?`style="--tc:${V.teams[r.w].c}"`:''}><div class="cup">${r.w<0?'🤝':'🏆'}</div>${r.w>=0?'<p class="wl">الفريق الفائز</p>':''}<p class="big ${r.w>=0?'wn':''}">${r.w<0?(!s[0]&&!s[1]?'ما أحد سجّل نقاط':'تعادل!'):V.esc(V.teams[r.w].n)}</p><p class="hint">${r.w<0?(!s[0]&&!s[1]?'تعادل الفريقين، جربوا مرة ثانية':'نفس النقاط'):(r.byBest?'فاز لأنه وصل لرقم أعلى':'فاز باللعبة')}</p><div class="scores">${V.teamChip(0,s[0],1)}${V.teamChip(1,s[1],1)}</div></div>`}
+  const pod=JX.podium(rk.map(x=>({n:V.name(x[0]),s:x[1],l:V.fmtN?V.fmtN(x[1]):x[1]})),{game:REG.name});
+  return `<div class="win"><p class="wl">${lbl||'الفائز'}</p><p class="big wn">${V.esc(r.soloWinner||V.name(rk[0][0]))}</p>${pod}`}
+function winTeams(V){const r=V.pub.end,s=V.pub.score;return `<div class="win ${r.w>=0?'tw':''}" ${r.w>=0?`style="--tc:${V.teams[r.w].c}"`:''}>${r.w<0?'<div class="cup">🤝</div>':''}${r.w>=0?'<p class="wl">الفريق الفائز</p>':''}<p class="big ${r.w>=0?'wn':''}">${r.w<0?(!s[0]&&!s[1]?'ما أحد سجّل نقاط':'تعادل!'):V.esc(V.teams[r.w].n)}</p><p class="hint">${r.w<0?(!s[0]&&!s[1]?'تعادل الفريقين، جربوا مرة ثانية':'نفس النقاط'):(r.byBest?'فاز لأنه وصل لرقم أعلى':'فاز باللعبة')}</p>${r.w<0?`<div class="scores">${V.teamChip(0,s[0],1)}${V.teamChip(1,s[1],1)}</div>`:JX.podium([r.w,1-r.w].map((t,i)=>({n:V.teams[t].n,s:i?-1:0,l:V.fmtN?V.fmtN(s[t]||0):s[t]||0,c:V.teams[t].c,t:V.players().filter(p=>p.t===t).map(p=>p.name)})),{game:REG.name})}</div>`}
 window.TG_winTeams=winTeams;window.soloHead=soloHead;window.rkIcon=rkIcon;VIEW.winTeams=winTeams;
 let hideSecrets=false;
 
@@ -344,7 +345,7 @@ function render(){
   const top=topBar(P||{});
   const bar=hostBar(P||{});
   const ak=P?(P.phase||'')+'|'+((P.q&&P.q.qid)||'')+'|'+((P.turn&&P.turn.no)||'')+(P.i||''):'';const anim=ak!==render._ak;render._ak=ak;
-  app.innerHTML=`${myRole()==='org'?'<div class="orgband">لوحة المنظم — أنت الحكم وتشوف كل شي</div>':''}${top}<main id="main" class="main ${anim?'anim':''}">${jb}${body}</main>${bar}`;
+  app.innerHTML=`${myRole()==='org'?'<div class="orgband">لوحة المنظم — أنت الحكم وتشوف كل شي</div>':''}${top}<main id="main" class="main ${anim?'anim':''}">${jb}${body}${P&&P.phase==='rev'&&myRole()!=='screen'&&REPG.includes(GID)?JX.repBtn(GID+(P.i||0)+((P.q&&P.q.qid)||'')):''}</main>${bar}`;
   $$('#app input[data-k]').forEach(i=>{if(keep.has(i.dataset.k))i.value=keep.get(i.dataset.k)});
   if(fk){const i=$(`#app input[data-k="${fk}"]`);if(i){i.focus({preventScroll:true});try{i.setSelectionRange(sel[0],sel[1])}catch(e){}}}
   if($('#main'))$('#main').scrollTop=sc;
