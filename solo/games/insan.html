@@ -8,7 +8,7 @@ d.innerHTML='<div style="max-width:340px;width:100%;text-align:center"><div styl
 document.body.appendChild(d);var i=d.querySelector('#jmlk');function go(){var v=(i.value||'').replace(/[٠-٩]/g,function(c){return '٠١٢٣٤٥٦٧٨٩'.indexOf(c)});if(h('jamaa-solo:'+v)===H){try{localStorage.setItem(K,H)}catch(e){}d.remove()}else{d.querySelector('#jmle').textContent='الرمز غلط';i.value='';i.focus()}}
 d.querySelector('#jmlb').onclick=go;i.onkeydown=function(e){if(e.key==='Enter')go()};setTimeout(function(){i.focus()},50)}
 if(document.body)show();else document.addEventListener('DOMContentLoaded',show)})();</script>
-<meta charset="utf-8"><script src="../jx.js?v=1798381895"></script>
+<meta charset="utf-8"><script src="../jx.js?v=1798645707"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f4fce3">
 <title>إنسان حيوان جماد</title>
@@ -236,6 +236,8 @@ button{cursor:pointer;border:0;background:none;touch-action:manipulation;padding
 
 .jxa.pav{width:112px;height:112px;border-width:3px;margin:0 auto 6px}.rr .jxi{margin-inline-end:8px}
 
+.howm{width:max-content;margin:0 auto 10px;font-weight:800;background:var(--ink);color:#fff;border-radius:999px;padding:4px 16px}.howt{justify-content:center;margin-bottom:10px}
+
 :root{--bg:#f4fce3;--bg2:#e0f5b8;--ink:#1b2b0a;--mut:#5d7040;--acc:#2f9e44;--acc2:#ffd43b;--A:#1971c2;--B:#e8590c;--fd:"Lalezar","Readex Pro",sans-serif;
 --pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg font-family='Arial' font-weight='900' fill='%231b2b0a'%3E%3Ctext x='10' y='40' font-size='32'%3Eم%3C/text%3E%3Ctext x='74' y='58' font-size='28'%3Eس%3C/text%3E%3Ctext x='30' y='106' font-size='30'%3Eع%3C/text%3E%3C/g%3E%3C/svg%3E")}
 h1,h2,.qt{font-weight:800}
@@ -326,7 +328,11 @@ K.openSettings=function(){const S=K.G.settings||[];
     else if(b.dataset.t)K.cfg[k]=!K.cfg[k];
     else if(b.dataset.c){if(b.dataset.c==='*')K.cfg[k]=[];else{let a=K.cfg[k].slice();a=a.includes(b.dataset.c)?a.filter(x=>x!==b.dataset.c):a.concat(b.dataset.c);if(a.length===o.list().length)a=[];K.cfg[k]=a}}
     redraw()})};
-K.openHow=function(then){ls.set('jm_how_seen_'+K.G.id,1);const s=K.sheet(then?'أول مرة؟ هذي طريقة اللعب':'طريقة اللعب',`<ol class="steps">${K.G.how.map((h,i)=>`<li><b>${i+1}</b><div><h4>${esc(h[0])}</h4><p>${esc(h[1])}</p></div></li>`).join('')}</ol><div class="foot"><button class="btn" data-close>${then?'فهمت، يلا نجهز':'فهمت'}</button></div>`,{onClose:then||null})};
+/* الشرح حسب الوضع المختار: كل خطوة إما للكل أو معلّمة s/t/c */
+K.openHow=function(then,md){const G=K.G,ms=G.modes||['teams'];let m=md||(ms.includes(K.mode)?K.mode:null)||ls.get('jm_solo_mode_'+G.id,ms[0]);if(!ms.includes(m))m=ms[0];const cd={solo:'s',teams:'t',coop:'c'}[m];
+  const LB={solo:'👤 كل واحد لحاله',teams:'👥 فريقين',coop:'🤝 كلنا فريق واحد'};const tie=m==='coop'?null:['التعادل',m==='teams'?(G.tieTxt||'لو تعادل الفريقين نلعب زيادة ونكمل لين يتقدم فريق.'):'لو تعادل الأول مع أحد نلعب جولة زيادة والكل يلعب، ونكمل لين يتقدم واحد.'];
+  const L=G.how.filter(h=>!h[2]||h[2]===cd).concat(tie?[tie]:[]);const s=K.sheet('طريقة اللعب',`${!then&&ms.length>1?`<div class="chips howt">${ms.map(x=>`<button class="chip ${x===m?'on':''}" data-hm="${x}">${LB[x]}</button>`).join('')}</div>`:`<p class="howm">${LB[m]}</p>`}<ol class="steps">${L.map((h,i)=>`<li><b>${i+1}</b><div><h4>${esc(h[0])}</h4><p>${esc(h[1])}</p></div></li>`).join('')}</ol><div class="foot"><button class="btn" data-close>${then?'فهمنا، يلا نبدأ':'فهمت'}</button></div>`,{onClose:then||null});
+  s.querySelectorAll('[data-hm]').forEach(b=>b.onclick=()=>{snd('tap');s.remove();K.openHow(null,b.dataset.hm)})};
 
 /* الرئيسية */
 function buildHome(){const G=K.G;const v=$('#v-home');
@@ -337,7 +343,7 @@ function buildHome(){const G=K.G;const v=$('#v-home');
   $('#kSnd').onclick=()=>{muted=!muted;ls.set('jm_mute',muted);$('#kSnd').innerHTML=muted?SVG.mute:SVG.snd;snd('tap')};
   $('#kSet')&&($('#kSet').onclick=()=>{snd('tap');K.openSettings()});
   $('#kHow').onclick=()=>{snd('tap');K.openHow()};
-  $('#kNew').onclick=()=>{snd('tap');ctx();if(!ls.get('jm_how_seen_'+G.id,0))K.openHow(()=>K.setup());else K.setup()}}
+  $('#kNew').onclick=()=>{snd('tap');ctx();K.setup()}}
 
 /* التجهيز */
 const PK='jm_solo_players';
@@ -382,7 +388,7 @@ function drawSetup(){const G=K.G,modes=G.modes||['teams'],v=$('#v-setup');
   $$('[data-rm]',v).forEach(b=>b.onclick=()=>{snd('tap');K.P=K.P.filter(x=>x!==b.dataset.rm);syncTeams();save();drawSetup()});
   $$('[data-mv]',v).forEach(b=>b.onclick=()=>{snd('whoosh');const n=b.dataset.mv;const from=K.teams.find(t=>t.m.includes(n)),to=K.teams.find(t=>t!==from);from.m=from.m.filter(x=>x!==n);to.m.push(n);save();drawSetup()});
   $$('[data-tn]',v).forEach(i=>{i.oninput=()=>{K.teams[+i.dataset.tn].n=i.value.trim()||K.teams[+i.dataset.tn].n;save();const p=problem();$('#sWarn').textContent=p;$('#sGo').disabled=!!p};i.onfocus=()=>i.select()});
-  $('#sGo').onclick=()=>{if(problem())return;snd('riser');ctx();save();startGame()}}
+  $('#sGo').onclick=()=>{if(problem())return;ctx();save();/* كل لعبة تبدأ بشرحها حسب الوضع المختار */K.openHow(()=>{snd('riser');startGame()})}}
 function editNames(){const s=K.sheet('الأسماء',`<div class="set">${K.P.map((n,i)=>`<div class="pchip" style="padding:6px 8px">${avatar(n,i)}<input data-i="${i}" value="${esc(n)}" maxlength="14" style="flex:1;border:0;outline:0;background:none;font-weight:600;font-size:16px"><button class="x" data-rm="${i}">✕</button></div>`).join('')}</div><p class="warn" id="eW"></p><div class="foot"><button class="btn alt sm" data-clear>احذف كل اللاعبين</button><button class="btn" data-ok>حفظ</button></div>`);
   s.addEventListener('click',e=>{if(e.target.closest('[data-clear]')){K.confirm('تحذف كل اللاعبين؟','بتنحذف كل الأسماء وتبدأ من جديد.',[{t:'إيه، احذفهم',cls:'bad',f:()=>{K.P=[];K.teams.forEach(t=>t.m=[]);save();s.remove();drawSetup()}},{t:'لا، رجوع',cls:'alt'}]);return}
     const rm=e.target.closest('[data-rm]');if(rm){rm.parentElement.remove();return}
@@ -454,7 +460,7 @@ K.endCustom=function(html,quiet){K.stopTimer();K.over=true;const v=$('#v-win');
 /* كل عنصر ما يتكرر لين يخلص البنك (أو الفئات المختارة منه)، ولما يخلص نصفّر العناصر هذي بس */
 K.deck=function(key,items){const used=new Set(ls.get('jm_used_'+key,[]));let last=null;
   const fill=()=>{let p=items.filter(x=>!used.has(x.id));if(!p.length){items.forEach(x=>used.delete(x.id));p=items.slice()}p=shuffle(p);if(p.length>1&&p[p.length-1].id===last)p.unshift(p.pop());return p};
-  let pool=fill();return {next(){if(!pool.length)pool=fill();const x=pool.pop();last=x.id;used.add(x.id);ls.set('jm_used_'+key,[...used].slice(-30000));return x},left:()=>pool.length}};
+  let pool=fill();const take=x=>{last=x.id;used.add(x.id);ls.set('jm_used_'+key,[...used].slice(-30000));return x};return {next(){if(!pool.length)pool=fill();const x=pool.pop();return take(x)},by(f){if(!pool.length)pool=fill();for(let i=pool.length-1;i>=0;i--)if(f(pool[i]))return take(pool.splice(i,1)[0]);return this.next()},left:()=>pool.length}};
 /* تغيير لاعب: يلعب اللي بعده بداله، ودور الأول يبقى محفوظ وياخذه بعده */
 K.swapTurn=(L,i)=>{const n=L.length;if(n<2)return false;const a=i%n,b=(i+1)%n;[L[a],L[b]]=[L[b],L[a]];return true};
 K.inCats=(arr,catKey)=>{const c=K.cfg[catKey||'cats'];return !c||!c.length?arr:arr.filter(x=>c.includes(x.c))};
@@ -472,7 +478,7 @@ K.pickUnits=function(title,note,cb,o){o=o||{};const U=(o.units||K.units()).filte
 K.norm=s=>String(s||'').trim().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/^ال/,'').replace(/\s+/g,' ').toLowerCase();
 
 /* تشغيل */
-K.init=function(G){K.G=G;/* قاعدة التعادل في صفحة الشرح لكل لعبة */if(!G.how.some(h=>/التعادل/.test(h[0])))G.how.push(['التعادل',G.tieTxt||'لو تعادل الأول مع أحد نلعب جولة زيادة والكل يلعب، ونكمل لين يتقدم واحد.']);document.title=G.name;K.loadCfg();
+K.init=function(G){K.G=G;document.title=G.name;K.loadCfg();
   document.body.insertAdjacentHTML('afterbegin',`<div class="world"><div class="pat"></div>${G.bubbles||''}</div>`);
   const app=$('.app');['v-home','v-setup','v-pass','v-win'].forEach(id=>{if(!$('#'+id)){const s=document.createElement('section');s.className='view'+(id==='v-home'?' home':'');s.id=id;s.hidden=true;app.appendChild(s)}});
   $('#v-home').classList.add('home');buildHome();K.show('v-home');
@@ -487,7 +493,7 @@ const F=[['ins','إنسان'],['hay','حيوان'],['nab','نبات'],['jam','ج
 K.init({id:'insan',name:'إنسان حيوان جماد',title:'إنسان حيوان<br>جماد',tag:'حرف واحد… والأسرع يوقّف الكل',art:ART,
  bubbles:'<i class="bub bub1"></i><i class="bub bub2"></i>',modes:['solo','teams'],minSolo:2,minTeam:1,max:12,
  modeNote:{solo:'كل واحد ورقته',teams:'كل فريق ورقة وحدة'},
- how:[['ورقة وقلم','كل لاعب (أو فريق) معه ورقة فيها الخانات. الجوال يطلّع الحرف ويحسب الوقت والنقاط.'],['اكتبوا','كل خانة لازم تبدأ بالحرف. وأول واحد يخلص يقول "خلصت" وتضغطون ✋، والباقين لهم 10 ثواني.'],['النقاط','جواب ما كرره أحد 10، والمكرر 5، والفاضي أو الغلط صفر. تسجلونها في الجوال.'],['حرف صعب؟','زر "⏭ حرف ثاني" يغيّره.']],
+ how:[["ورقة وقلم", "كل لاعب معه ورقة فيها الخانات. الجوال يطلّع الحرف ويحسب الوقت والنقاط.", "s"], ["ورقة لكل فريق", "كل فريق معه ورقة وحدة فيها الخانات ويتشاورون بهمس. الجوال يطلّع الحرف ويحسب الوقت والنقاط.", "t"], ["اكتبوا", "كل خانة لازم تبدأ بالحرف. وأول من يخلص يقول \"خلصت\" وتضغطون ✋، والباقين لهم 10 ثواني."], ["النقاط", "جواب ما كرره أحد 10، والمكرر 5، والفاضي أو الغلط صفر. تسجلونها في الجوال."], ["حرف صعب؟", "زر \"⏭ حرف ثاني\" يغيّره."]],
  settings:[{k:'rounds',t:'num',n:'كم حرف',d:5,opts:[3,5,7,10],min:1,max:23},{k:'f',t:'multi',n:'الخانات',d:F.slice(0,5).map(x=>x[0]),opts:F},{k:'time',t:'seg',n:'الوقت',d:90,opts:[[60,'60 ث'],[90,'90 ث'],[120,'120 ث'],[0,'بدون']]},{k:'lets',t:'seg',n:'الحروف',d:'easy',opts:[['easy','بدون الصعبة'],['all','كل الحروف']]}],
  start(){K.S.r=0;K.S.d=[];round()}});
 const fs=()=>F.filter(x=>K.cfg.f.includes(x[0]));const pill=()=>`<span class="pill">حرف ${K.S.r+1} من ${K.cfg.rounds+(K.S.xr||0)}</span>`;

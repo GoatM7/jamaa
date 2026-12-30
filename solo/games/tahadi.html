@@ -8,7 +8,7 @@ d.innerHTML='<div style="max-width:340px;width:100%;text-align:center"><div styl
 document.body.appendChild(d);var i=d.querySelector('#jmlk');function go(){var v=(i.value||'').replace(/[٠-٩]/g,function(c){return '٠١٢٣٤٥٦٧٨٩'.indexOf(c)});if(h('jamaa-solo:'+v)===H){try{localStorage.setItem(K,H)}catch(e){}d.remove()}else{d.querySelector('#jmle').textContent='الرمز غلط';i.value='';i.focus()}}
 d.querySelector('#jmlb').onclick=go;i.onkeydown=function(e){if(e.key==='Enter')go()};setTimeout(function(){i.focus()},50)}
 if(document.body)show();else document.addEventListener('DOMContentLoaded',show)})();</script>
-<meta charset="utf-8"><script src="../jx.js?v=1798381895"></script>
+<meta charset="utf-8"><script src="../jx.js?v=1798645707"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f2efff">
 <title>تحداني</title>
@@ -236,6 +236,8 @@ button{cursor:pointer;border:0;background:none;touch-action:manipulation;padding
 
 .jxa.pav{width:112px;height:112px;border-width:3px;margin:0 auto 6px}.rr .jxi{margin-inline-end:8px}
 
+.howm{width:max-content;margin:0 auto 10px;font-weight:800;background:var(--ink);color:#fff;border-radius:999px;padding:4px 16px}.howt{justify-content:center;margin-bottom:10px}
+
 :root{--bg:#f2efff;--bg2:#e6e0ff;--ink:#1a1446;--mut:#635c8f;--acc:#3b2fd9;--acc2:#ffc93c;--A:#ff4d6d;--B:#10bfa4;--fd:"Rakkas","Readex Pro",serif;
 --pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cpath d='M30 12l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z' fill='%231a1446'/%3E%3Crect x='70' y='68' width='34' height='26' rx='6' fill='none' stroke='%231a1446' stroke-width='5'/%3E%3C/svg%3E")}
 h1,h2,h3,.big,.qtext{font-weight:400}
@@ -356,7 +358,11 @@ K.openSettings=function(){const S=K.G.settings||[];
     else if(b.dataset.t)K.cfg[k]=!K.cfg[k];
     else if(b.dataset.c){if(b.dataset.c==='*')K.cfg[k]=[];else{let a=K.cfg[k].slice();a=a.includes(b.dataset.c)?a.filter(x=>x!==b.dataset.c):a.concat(b.dataset.c);if(a.length===o.list().length)a=[];K.cfg[k]=a}}
     redraw()})};
-K.openHow=function(then){ls.set('jm_how_seen_'+K.G.id,1);const s=K.sheet(then?'أول مرة؟ هذي طريقة اللعب':'طريقة اللعب',`<ol class="steps">${K.G.how.map((h,i)=>`<li><b>${i+1}</b><div><h4>${esc(h[0])}</h4><p>${esc(h[1])}</p></div></li>`).join('')}</ol><div class="foot"><button class="btn" data-close>${then?'فهمت، يلا نجهز':'فهمت'}</button></div>`,{onClose:then||null})};
+/* الشرح حسب الوضع المختار: كل خطوة إما للكل أو معلّمة s/t/c */
+K.openHow=function(then,md){const G=K.G,ms=G.modes||['teams'];let m=md||(ms.includes(K.mode)?K.mode:null)||ls.get('jm_solo_mode_'+G.id,ms[0]);if(!ms.includes(m))m=ms[0];const cd={solo:'s',teams:'t',coop:'c'}[m];
+  const LB={solo:'👤 كل واحد لحاله',teams:'👥 فريقين',coop:'🤝 كلنا فريق واحد'};const tie=m==='coop'?null:['التعادل',m==='teams'?(G.tieTxt||'لو تعادل الفريقين نلعب زيادة ونكمل لين يتقدم فريق.'):'لو تعادل الأول مع أحد نلعب جولة زيادة والكل يلعب، ونكمل لين يتقدم واحد.'];
+  const L=G.how.filter(h=>!h[2]||h[2]===cd).concat(tie?[tie]:[]);const s=K.sheet('طريقة اللعب',`${!then&&ms.length>1?`<div class="chips howt">${ms.map(x=>`<button class="chip ${x===m?'on':''}" data-hm="${x}">${LB[x]}</button>`).join('')}</div>`:`<p class="howm">${LB[m]}</p>`}<ol class="steps">${L.map((h,i)=>`<li><b>${i+1}</b><div><h4>${esc(h[0])}</h4><p>${esc(h[1])}</p></div></li>`).join('')}</ol><div class="foot"><button class="btn" data-close>${then?'فهمنا، يلا نبدأ':'فهمت'}</button></div>`,{onClose:then||null});
+  s.querySelectorAll('[data-hm]').forEach(b=>b.onclick=()=>{snd('tap');s.remove();K.openHow(null,b.dataset.hm)})};
 
 /* الرئيسية */
 function buildHome(){const G=K.G;const v=$('#v-home');
@@ -367,7 +373,7 @@ function buildHome(){const G=K.G;const v=$('#v-home');
   $('#kSnd').onclick=()=>{muted=!muted;ls.set('jm_mute',muted);$('#kSnd').innerHTML=muted?SVG.mute:SVG.snd;snd('tap')};
   $('#kSet')&&($('#kSet').onclick=()=>{snd('tap');K.openSettings()});
   $('#kHow').onclick=()=>{snd('tap');K.openHow()};
-  $('#kNew').onclick=()=>{snd('tap');ctx();if(!ls.get('jm_how_seen_'+G.id,0))K.openHow(()=>K.setup());else K.setup()}}
+  $('#kNew').onclick=()=>{snd('tap');ctx();K.setup()}}
 
 /* التجهيز */
 const PK='jm_solo_players';
@@ -412,7 +418,7 @@ function drawSetup(){const G=K.G,modes=G.modes||['teams'],v=$('#v-setup');
   $$('[data-rm]',v).forEach(b=>b.onclick=()=>{snd('tap');K.P=K.P.filter(x=>x!==b.dataset.rm);syncTeams();save();drawSetup()});
   $$('[data-mv]',v).forEach(b=>b.onclick=()=>{snd('whoosh');const n=b.dataset.mv;const from=K.teams.find(t=>t.m.includes(n)),to=K.teams.find(t=>t!==from);from.m=from.m.filter(x=>x!==n);to.m.push(n);save();drawSetup()});
   $$('[data-tn]',v).forEach(i=>{i.oninput=()=>{K.teams[+i.dataset.tn].n=i.value.trim()||K.teams[+i.dataset.tn].n;save();const p=problem();$('#sWarn').textContent=p;$('#sGo').disabled=!!p};i.onfocus=()=>i.select()});
-  $('#sGo').onclick=()=>{if(problem())return;snd('riser');ctx();save();startGame()}}
+  $('#sGo').onclick=()=>{if(problem())return;ctx();save();/* كل لعبة تبدأ بشرحها حسب الوضع المختار */K.openHow(()=>{snd('riser');startGame()})}}
 function editNames(){const s=K.sheet('الأسماء',`<div class="set">${K.P.map((n,i)=>`<div class="pchip" style="padding:6px 8px">${avatar(n,i)}<input data-i="${i}" value="${esc(n)}" maxlength="14" style="flex:1;border:0;outline:0;background:none;font-weight:600;font-size:16px"><button class="x" data-rm="${i}">✕</button></div>`).join('')}</div><p class="warn" id="eW"></p><div class="foot"><button class="btn alt sm" data-clear>احذف كل اللاعبين</button><button class="btn" data-ok>حفظ</button></div>`);
   s.addEventListener('click',e=>{if(e.target.closest('[data-clear]')){K.confirm('تحذف كل اللاعبين؟','بتنحذف كل الأسماء وتبدأ من جديد.',[{t:'إيه، احذفهم',cls:'bad',f:()=>{K.P=[];K.teams.forEach(t=>t.m=[]);save();s.remove();drawSetup()}},{t:'لا، رجوع',cls:'alt'}]);return}
     const rm=e.target.closest('[data-rm]');if(rm){rm.parentElement.remove();return}
@@ -484,7 +490,7 @@ K.endCustom=function(html,quiet){K.stopTimer();K.over=true;const v=$('#v-win');
 /* كل عنصر ما يتكرر لين يخلص البنك (أو الفئات المختارة منه)، ولما يخلص نصفّر العناصر هذي بس */
 K.deck=function(key,items){const used=new Set(ls.get('jm_used_'+key,[]));let last=null;
   const fill=()=>{let p=items.filter(x=>!used.has(x.id));if(!p.length){items.forEach(x=>used.delete(x.id));p=items.slice()}p=shuffle(p);if(p.length>1&&p[p.length-1].id===last)p.unshift(p.pop());return p};
-  let pool=fill();return {next(){if(!pool.length)pool=fill();const x=pool.pop();last=x.id;used.add(x.id);ls.set('jm_used_'+key,[...used].slice(-30000));return x},left:()=>pool.length}};
+  let pool=fill();const take=x=>{last=x.id;used.add(x.id);ls.set('jm_used_'+key,[...used].slice(-30000));return x};return {next(){if(!pool.length)pool=fill();const x=pool.pop();return take(x)},by(f){if(!pool.length)pool=fill();for(let i=pool.length-1;i>=0;i--)if(f(pool[i]))return take(pool.splice(i,1)[0]);return this.next()},left:()=>pool.length}};
 /* تغيير لاعب: يلعب اللي بعده بداله، ودور الأول يبقى محفوظ وياخذه بعده */
 K.swapTurn=(L,i)=>{const n=L.length;if(n<2)return false;const a=i%n,b=(i+1)%n;[L[a],L[b]]=[L[b],L[a]];return true};
 K.inCats=(arr,catKey)=>{const c=K.cfg[catKey||'cats'];return !c||!c.length?arr:arr.filter(x=>c.includes(x.c))};
@@ -502,7 +508,7 @@ K.pickUnits=function(title,note,cb,o){o=o||{};const U=(o.units||K.units()).filte
 K.norm=s=>String(s||'').trim().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/^ال/,'').replace(/\s+/g,' ').toLowerCase();
 
 /* تشغيل */
-K.init=function(G){K.G=G;/* قاعدة التعادل في صفحة الشرح لكل لعبة */if(!G.how.some(h=>/التعادل/.test(h[0])))G.how.push(['التعادل',G.tieTxt||'لو تعادل الأول مع أحد نلعب جولة زيادة والكل يلعب، ونكمل لين يتقدم واحد.']);document.title=G.name;K.loadCfg();
+K.init=function(G){K.G=G;document.title=G.name;K.loadCfg();
   document.body.insertAdjacentHTML('afterbegin',`<div class="world"><div class="pat"></div>${G.bubbles||''}</div>`);
   const app=$('.app');['v-home','v-setup','v-pass','v-win'].forEach(id=>{if(!$('#'+id)){const s=document.createElement('section');s.className='view'+(id==='v-home'?' home':'');s.id=id;s.hidden=true;app.appendChild(s)}});
   $('#v-home').classList.add('home');buildHome();K.show('v-home');
@@ -515,11 +521,7 @@ const {$,$$,esc,snd,shuffle}=K;const D=window.TG_DATA_tahadi;
 const ART=`<svg viewBox="0 0 240 220"><g transform="rotate(-6 120 120)"><rect x="20" y="118" width="60" height="40" rx="8" fill="#3b2fd9" stroke="#1a1446" stroke-width="5"/><rect x="160" y="118" width="60" height="40" rx="8" fill="#5a4ff0" stroke="#1a1446" stroke-width="5"/><text x="50" y="146" text-anchor="middle" font-size="20" fill="#fff" font-family="Rakkas,Arial">400</text><text x="190" y="146" text-anchor="middle" font-size="20" fill="#fff" font-family="Rakkas,Arial">600</text></g><path d="M78 40h84v34c0 32-18 54-42 54S78 106 78 74z" fill="#ffc93c" stroke="#1a1446" stroke-width="6" stroke-linejoin="round"/><path d="M78 50H58c0 26 12 40 26 42M162 50h20c0 26-12 40-26 42" fill="none" stroke="#1a1446" stroke-width="6" stroke-linecap="round"/><path d="M108 128h24v28h-24z" fill="#ffc93c" stroke="#1a1446" stroke-width="6"/><rect x="84" y="156" width="72" height="26" rx="6" fill="#3b2fd9" stroke="#1a1446" stroke-width="6"/><path d="M120 58l7 14 15 2-11 10 3 15-14-8-14 8 3-15-11-10 15-2z" fill="#fff" stroke="#1a1446" stroke-width="4" stroke-linejoin="round"/><circle cx="40" cy="44" r="6" fill="#ff4d6d"/><circle cx="204" cy="40" r="8" fill="#10bfa4" stroke="#1a1446" stroke-width="3"/><path d="M200 86l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="#ffc93c" stroke="#1a1446" stroke-width="3"/></svg>`;
 K.init({id:'tahadi',name:'تحداني',tag:'لوحة فئات وأسئلة… واللي يغلط يسرقونه منه',tieTxt:'لو تعادلتوا لما تخلص اللوحة يفوزون الفريقين.',art:ART,
  bubbles:'<i class="bub bub1"></i><i class="bub bub2"></i>',modes:['teams'],minTeam:1,max:16,
- how:[['اختاروا الفئات','كل فريق يختار فئاته، وتطلع لوحة فيها لكل فئة 6 أسئلة: 200 و400 و600 مرتين.'],
-  ['الدور يتبادل','الفريق اللي عليه الدور يختار أي سؤال من اللوحة، ويتشاورون ويقولون جوابهم قبل ما يخلص الوقت.'],
-  ['السرقة','إذا غلطوا، الفريق الثاني يقدر يقول جوابه قبل الكشف. إذا صح ياخذ نص النقاط.'],
-  ['الكشف والحكم','اكشفوا الجواب واضغطوا مين جاوب صح.'],
-  ['وسائل المساعدة','لكل فريق مرة وحدة "دبل" (النقاط ×2) ومرة "وقت زيادة". وتنتهي اللعبة لما تخلص اللوحة.']],
+ how:[["اختاروا الفئات", "كل فريق يختار فئاته، وتطلع لوحة فيها لكل فئة 6 أسئلة: 200 و400 و600 مرتين."], ["الدور يتبادل", "فريق الدور يختار أي سؤال من اللوحة، ويتشاورون ويقولون جوابهم قبل ما يخلص الوقت."], ["السرقة", "إذا غلطوا، الفريق الثاني يقول جوابه قبل الكشف. إذا صح ياخذ نص النقاط."], ["الكشف والحكم", "اكشفوا الجواب واضغطوا مين جاوب صح."], ["وسائل المساعدة", "لكل فريق مرة وحدة \"دبل\" (النقاط ×2) ومرة \"وقت زيادة\". وتنتهي اللعبة لما تخلص اللوحة."]],
  settings:[{k:'board',t:'seg',n:'حجم اللوحة',d:6,opts:[[4,'4 فئات (24 سؤال)'],[6,'6 فئات (36 سؤال)']]},
   {k:'time',t:'seg',n:'وقت الجواب',d:45,opts:[[0,'بدون'],[20,'20 ث'],[30,'30 ث'],[45,'45 ث'],[60,'60 ث'],[90,'90 ث']]},
   {k:'steal',t:'seg',n:'السرقة',d:'half',opts:[['half','نص النقاط'],['full','كامل النقاط'],['off','بدون سرقة']]},

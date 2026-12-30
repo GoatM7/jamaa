@@ -8,7 +8,7 @@ d.innerHTML='<div style="max-width:340px;width:100%;text-align:center"><div styl
 document.body.appendChild(d);var i=d.querySelector('#jmlk');function go(){var v=(i.value||'').replace(/[٠-٩]/g,function(c){return '٠١٢٣٤٥٦٧٨٩'.indexOf(c)});if(h('jamaa-solo:'+v)===H){try{localStorage.setItem(K,H)}catch(e){}d.remove()}else{d.querySelector('#jmle').textContent='الرمز غلط';i.value='';i.focus()}}
 d.querySelector('#jmlb').onclick=go;i.onkeydown=function(e){if(e.key==='Enter')go()};setTimeout(function(){i.focus()},50)}
 if(document.body)show();else document.addEventListener('DOMContentLoaded',show)})();</script>
-<meta charset="utf-8"><script src="../jx.js?v=1798381895"></script>
+<meta charset="utf-8"><script src="../jx.js?v=1798645707"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#e6fcf5">
 <title>كلمة وحدة</title>
@@ -236,7 +236,9 @@ button{cursor:pointer;border:0;background:none;touch-action:manipulation;padding
 
 .jxa.pav{width:112px;height:112px;border-width:3px;margin:0 auto 6px}.rr .jxi{margin-inline-end:8px}
 
-:root{--bg:#e6fcf5;--bg2:#c3fae8;--ink:#06261c;--mut:#4a6e62;--acc:#12b886;--acc2:#ff922b;--A:#7048e8;--B:#f03e3e;--fd:"Cairo","Readex Pro",sans-serif;
+.howm{width:max-content;margin:0 auto 10px;font-weight:800;background:var(--ink);color:#fff;border-radius:999px;padding:4px 16px}.howt{justify-content:center;margin-bottom:10px}
+
+:root{--bg:#e6fcf5;--bg2:#c3fae8;--ink:#06261c;--acc-t:#06261c;--mut:#4a6e62;--acc:#12b886;--acc2:#ff922b;--A:#7048e8;--B:#f03e3e;--fd:"Cairo","Readex Pro",sans-serif;
 --pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cpath d='M30 52V22a6 6 0 0 1 12 0v18' fill='none' stroke='%2306261c' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M70 80h40M70 96h26' stroke='%2306261c' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E")}
 h1,h2,.big,.qtext{font-weight:900}
 .home h1{font-size:clamp(56px,16vw,80px);color:var(--acc);text-shadow:4px 4px 0 var(--ink)}
@@ -344,7 +346,11 @@ K.openSettings=function(){const S=K.G.settings||[];
     else if(b.dataset.t)K.cfg[k]=!K.cfg[k];
     else if(b.dataset.c){if(b.dataset.c==='*')K.cfg[k]=[];else{let a=K.cfg[k].slice();a=a.includes(b.dataset.c)?a.filter(x=>x!==b.dataset.c):a.concat(b.dataset.c);if(a.length===o.list().length)a=[];K.cfg[k]=a}}
     redraw()})};
-K.openHow=function(then){ls.set('jm_how_seen_'+K.G.id,1);const s=K.sheet(then?'أول مرة؟ هذي طريقة اللعب':'طريقة اللعب',`<ol class="steps">${K.G.how.map((h,i)=>`<li><b>${i+1}</b><div><h4>${esc(h[0])}</h4><p>${esc(h[1])}</p></div></li>`).join('')}</ol><div class="foot"><button class="btn" data-close>${then?'فهمت، يلا نجهز':'فهمت'}</button></div>`,{onClose:then||null})};
+/* الشرح حسب الوضع المختار: كل خطوة إما للكل أو معلّمة s/t/c */
+K.openHow=function(then,md){const G=K.G,ms=G.modes||['teams'];let m=md||(ms.includes(K.mode)?K.mode:null)||ls.get('jm_solo_mode_'+G.id,ms[0]);if(!ms.includes(m))m=ms[0];const cd={solo:'s',teams:'t',coop:'c'}[m];
+  const LB={solo:'👤 كل واحد لحاله',teams:'👥 فريقين',coop:'🤝 كلنا فريق واحد'};const tie=m==='coop'?null:['التعادل',m==='teams'?(G.tieTxt||'لو تعادل الفريقين نلعب زيادة ونكمل لين يتقدم فريق.'):'لو تعادل الأول مع أحد نلعب جولة زيادة والكل يلعب، ونكمل لين يتقدم واحد.'];
+  const L=G.how.filter(h=>!h[2]||h[2]===cd).concat(tie?[tie]:[]);const s=K.sheet('طريقة اللعب',`${!then&&ms.length>1?`<div class="chips howt">${ms.map(x=>`<button class="chip ${x===m?'on':''}" data-hm="${x}">${LB[x]}</button>`).join('')}</div>`:`<p class="howm">${LB[m]}</p>`}<ol class="steps">${L.map((h,i)=>`<li><b>${i+1}</b><div><h4>${esc(h[0])}</h4><p>${esc(h[1])}</p></div></li>`).join('')}</ol><div class="foot"><button class="btn" data-close>${then?'فهمنا، يلا نبدأ':'فهمت'}</button></div>`,{onClose:then||null});
+  s.querySelectorAll('[data-hm]').forEach(b=>b.onclick=()=>{snd('tap');s.remove();K.openHow(null,b.dataset.hm)})};
 
 /* الرئيسية */
 function buildHome(){const G=K.G;const v=$('#v-home');
@@ -355,7 +361,7 @@ function buildHome(){const G=K.G;const v=$('#v-home');
   $('#kSnd').onclick=()=>{muted=!muted;ls.set('jm_mute',muted);$('#kSnd').innerHTML=muted?SVG.mute:SVG.snd;snd('tap')};
   $('#kSet')&&($('#kSet').onclick=()=>{snd('tap');K.openSettings()});
   $('#kHow').onclick=()=>{snd('tap');K.openHow()};
-  $('#kNew').onclick=()=>{snd('tap');ctx();if(!ls.get('jm_how_seen_'+G.id,0))K.openHow(()=>K.setup());else K.setup()}}
+  $('#kNew').onclick=()=>{snd('tap');ctx();K.setup()}}
 
 /* التجهيز */
 const PK='jm_solo_players';
@@ -400,7 +406,7 @@ function drawSetup(){const G=K.G,modes=G.modes||['teams'],v=$('#v-setup');
   $$('[data-rm]',v).forEach(b=>b.onclick=()=>{snd('tap');K.P=K.P.filter(x=>x!==b.dataset.rm);syncTeams();save();drawSetup()});
   $$('[data-mv]',v).forEach(b=>b.onclick=()=>{snd('whoosh');const n=b.dataset.mv;const from=K.teams.find(t=>t.m.includes(n)),to=K.teams.find(t=>t!==from);from.m=from.m.filter(x=>x!==n);to.m.push(n);save();drawSetup()});
   $$('[data-tn]',v).forEach(i=>{i.oninput=()=>{K.teams[+i.dataset.tn].n=i.value.trim()||K.teams[+i.dataset.tn].n;save();const p=problem();$('#sWarn').textContent=p;$('#sGo').disabled=!!p};i.onfocus=()=>i.select()});
-  $('#sGo').onclick=()=>{if(problem())return;snd('riser');ctx();save();startGame()}}
+  $('#sGo').onclick=()=>{if(problem())return;ctx();save();/* كل لعبة تبدأ بشرحها حسب الوضع المختار */K.openHow(()=>{snd('riser');startGame()})}}
 function editNames(){const s=K.sheet('الأسماء',`<div class="set">${K.P.map((n,i)=>`<div class="pchip" style="padding:6px 8px">${avatar(n,i)}<input data-i="${i}" value="${esc(n)}" maxlength="14" style="flex:1;border:0;outline:0;background:none;font-weight:600;font-size:16px"><button class="x" data-rm="${i}">✕</button></div>`).join('')}</div><p class="warn" id="eW"></p><div class="foot"><button class="btn alt sm" data-clear>احذف كل اللاعبين</button><button class="btn" data-ok>حفظ</button></div>`);
   s.addEventListener('click',e=>{if(e.target.closest('[data-clear]')){K.confirm('تحذف كل اللاعبين؟','بتنحذف كل الأسماء وتبدأ من جديد.',[{t:'إيه، احذفهم',cls:'bad',f:()=>{K.P=[];K.teams.forEach(t=>t.m=[]);save();s.remove();drawSetup()}},{t:'لا، رجوع',cls:'alt'}]);return}
     const rm=e.target.closest('[data-rm]');if(rm){rm.parentElement.remove();return}
@@ -472,7 +478,7 @@ K.endCustom=function(html,quiet){K.stopTimer();K.over=true;const v=$('#v-win');
 /* كل عنصر ما يتكرر لين يخلص البنك (أو الفئات المختارة منه)، ولما يخلص نصفّر العناصر هذي بس */
 K.deck=function(key,items){const used=new Set(ls.get('jm_used_'+key,[]));let last=null;
   const fill=()=>{let p=items.filter(x=>!used.has(x.id));if(!p.length){items.forEach(x=>used.delete(x.id));p=items.slice()}p=shuffle(p);if(p.length>1&&p[p.length-1].id===last)p.unshift(p.pop());return p};
-  let pool=fill();return {next(){if(!pool.length)pool=fill();const x=pool.pop();last=x.id;used.add(x.id);ls.set('jm_used_'+key,[...used].slice(-30000));return x},left:()=>pool.length}};
+  let pool=fill();const take=x=>{last=x.id;used.add(x.id);ls.set('jm_used_'+key,[...used].slice(-30000));return x};return {next(){if(!pool.length)pool=fill();const x=pool.pop();return take(x)},by(f){if(!pool.length)pool=fill();for(let i=pool.length-1;i>=0;i--)if(f(pool[i]))return take(pool.splice(i,1)[0]);return this.next()},left:()=>pool.length}};
 /* تغيير لاعب: يلعب اللي بعده بداله، ودور الأول يبقى محفوظ وياخذه بعده */
 K.swapTurn=(L,i)=>{const n=L.length;if(n<2)return false;const a=i%n,b=(i+1)%n;[L[a],L[b]]=[L[b],L[a]];return true};
 K.inCats=(arr,catKey)=>{const c=K.cfg[catKey||'cats'];return !c||!c.length?arr:arr.filter(x=>c.includes(x.c))};
@@ -490,7 +496,7 @@ K.pickUnits=function(title,note,cb,o){o=o||{};const U=(o.units||K.units()).filte
 K.norm=s=>String(s||'').trim().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/^ال/,'').replace(/\s+/g,' ').toLowerCase();
 
 /* تشغيل */
-K.init=function(G){K.G=G;/* قاعدة التعادل في صفحة الشرح لكل لعبة */if(!G.how.some(h=>/التعادل/.test(h[0])))G.how.push(['التعادل',G.tieTxt||'لو تعادل الأول مع أحد نلعب جولة زيادة والكل يلعب، ونكمل لين يتقدم واحد.']);document.title=G.name;K.loadCfg();
+K.init=function(G){K.G=G;document.title=G.name;K.loadCfg();
   document.body.insertAdjacentHTML('afterbegin',`<div class="world"><div class="pat"></div>${G.bubbles||''}</div>`);
   const app=$('.app');['v-home','v-setup','v-pass','v-win'].forEach(id=>{if(!$('#'+id)){const s=document.createElement('section');s.className='view'+(id==='v-home'?' home':'');s.id=id;s.hidden=true;app.appendChild(s)}});
   $('#v-home').classList.add('home');buildHome();K.show('v-home');
@@ -501,14 +507,10 @@ K.init=function(G){K.G=G;/* قاعدة التعادل في صفحة الشرح �
 (function(){
 const {$,$$,esc,snd}=K;const D=window.TG_DATA_kalima;
 const ART=`<svg viewBox="0 0 240 220"><g stroke="#06261c" stroke-width="6" stroke-linejoin="round"><rect x="20" y="40" width="92" height="56" rx="12" fill="#fff" transform="rotate(-8 66 68)"/><rect x="128" y="34" width="92" height="56" rx="12" fill="#ff922b" transform="rotate(6 174 62)"/><rect x="60" y="116" width="120" height="64" rx="14" fill="#12b886"/></g><g font-family="Cairo,Arial" font-weight="900" text-anchor="middle"><text x="66" y="78" font-size="24" fill="#06261c" transform="rotate(-8 66 68)">بحر</text><text x="174" y="72" font-size="24" fill="#fff" transform="rotate(6 174 62)">بحر</text><text x="120" y="160" font-size="30" fill="#fff">رمل</text></g><path d="M30 70l70-10M140 50l70 20" stroke="#e03131" stroke-width="7" stroke-linecap="round"/><path d="M120 186v24" stroke="#06261c" stroke-width="6" stroke-linecap="round"/><circle cx="120" cy="210" r="0"/></svg>`;
-K.init({id:'kalima',name:'كلمة وحدة',tag:'كل واحد يكتب تلميح بكلمة… والمكرر ينشطب!',tieTxt:'بالفرق: لو تعادلتوا نلعب كلمة زيادة لكل فريق، ونكمل لين يتقدم فريق. ولما تكونون كلكم فريق واحد ما فيه تعادل.',art:ART,
+K.init({id:'kalima',name:'كلمة وحدة',tag:'كل واحد يكتب تلميح بكلمة… والمكرر ينشطب!',tieTxt:'لو تعادلتوا نلعب كلمة زيادة لكل فريق، ونكمل لين يتقدم فريق.',art:ART,
  bubbles:'<i class="bub bub1"></i><i class="bub bub2"></i>',modes:['coop','teams'],minSolo:3,minTeam:2,max:12,
  modeInfo:{coop:['🤝','كلنا فريق واحد','نجمع أكبر عدد كلمات']},modeNote:{teams:'كل فريق يلعب دوره'},
- how:[['واحد يخمّن','كل جولة فيها مخمّن. يبعد عن الجوال أو يغمض، والباقين يشوفون الكلمة السرية.'],
-  ['تلميح بكلمة وحدة','الجوال يتمرر بين الباقين، وكل واحد يكتب تلميح بكلمة وحدة بدون ما يشوف تلميحات غيره.'],
-  ['المكرر ينشطب','التلميحات المتشابهة تنشطب، وكذلك اللي فيها الكلمة نفسها. وتقدرون تشطبون أي تلميح فيه غش قبل ما توصل للمخمّن.'],
-  ['المخمّن يجاوب','المخمّن يشوف التلميحات الباقية، وعنده محاولة وحدة.'],
-  ['النقاط','كلنا فريق واحد: كل كلمة صح نقطة للكل، والهدف أعلى رقم. بالفرق: كل كلمة صح نقطة للفريق.']],
+ how:[["واحد يخمّن", "كل جولة فيها مخمّن. يبعد عن الجوال، والباقين كلهم يشوفون الكلمة السرية.", "c"], ["واحد يخمّن من فريق الدور", "المخمّن يبعد عن الجوال، وفريقه بس هو اللي يكتب له التلميحات. وبعدها دور الفريق الثاني.", "t"], ["تلميح بكلمة وحدة", "الجوال يتمرر، وكل واحد يكتب تلميح بكلمة وحدة بدون ما يشوف تلميحات غيره."], ["المكرر ينشطب", "التلميحات المتشابهة تنشطب، وكذلك اللي فيها الكلمة نفسها. وتقدرون تشطبون أي تلميح فيه غش قبل ما توصل للمخمّن."], ["المخمّن يجاوب", "يشوف التلميحات الباقية، وعنده محاولة وحدة."], ["النقاط", "كل كلمة صح نقطة للكل، والهدف أعلى رقم.", "c"], ["النقاط", "كل كلمة صح نقطة لفريق المخمّن، وكل فريق ياخذ نفس عدد الأدوار.", "t"]],
  settings:[{k:'rounds',t:'num',n:'عدد الكلمات',d:8,opts:[4,5,6,8,10,12],note:'بالفرق: لكل فريق'},
   {k:'gtime',t:'seg',n:'وقت المخمّن',d:45,opts:[[0,'بدون'],[30,'30 ث'],[45,'45 ث'],[60,'دقيقة']]}],
  start,finish});
