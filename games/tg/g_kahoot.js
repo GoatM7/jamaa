@@ -60,7 +60,7 @@ function finish(E,ctx,afterTb){
   if(solo){const arr=ctx.rankAll(E.pub.ps);
     if(canTb&&arr.length>1&&arr[0][1]===arr[1][1]){E.eng.tbN=tbN+1;E.pub.tbN=tbN+1;E.pub.tbP=null;E.pub.tbT=arr.filter(x=>x[1]===arr[0][1]).map(x=>x[0]);E.pub.phase='tbready';return}
     E.pub.stats=mkStats(E,ctx);
-    ctx.end({w:-1,soloWinner:arr[0]?ctx.name(arr[0][0]):null,rank:arr.slice(0,20),tie:arr.length>1&&arr[0][1]===arr[1][1]})}
+    ctx.end({w:-1,soloWinner:arr[0]?ctx.name(arr[0][0]):null,rank:arr.slice(0,40),tie:arr.length>1&&arr[0][1]===arr[1][1]})}
   else{const s=E.pub.score;if(s[0]===s[1]&&canTb){E.eng.tbN=tbN+1;E.pub.tbN=tbN+1;E.pub.phase='tbready';return}E.pub.stats=mkStats(E,ctx);ctx.end({w:s[0]===s[1]?-1:(s[0]>s[1]?0:1)})}
 }
 TG.register({
@@ -106,7 +106,7 @@ TG.register({
 document.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b||b.disabled)return;const P=TGV.pub;if(P.phase!=='q')return;mineC=+b.dataset.k;TGV.act({k:'ans',c:mineC,qid:P.q.qid});TG.SND.pop();TGV.vib(30);document.querySelectorAll('.kb').forEach(x=>x.disabled=true);b.style.outline='4px solid #1d1630'});
 function ordView(V,r){const o=r.ord||[];if(!o.length)return '';const esc=V.esc;
   return `<details class="kord"><summary>⚡ ترتيب الأسرع في هذا السؤال</summary><div class="rank">${o.map(([u,t,ok,p],i)=>`<div class="${ok?'':'kx'}"><span>${t==null?'—':i+1}</span><span>${V.av(u)}${esc(V.name(u))}<small>${t==null?'ما جاوب':(ok?'✓ ':'✗ ')+t+' ث'}</small></span><b>+${V.fmtN(p)}</b></div>`).join('')}</div></details>`}
-function board(V){const P=V.pub;if(!V.solo)return `<div class="card"><b style="text-align:center">النقاط</b><div class="scores" style="justify-content:center">${V.teamChip(0,(P.score||{})[0],1)}${V.teamChip(1,(P.score||{})[1],1)}</div></div>`;const arr=Object.entries(P.ps||{}).sort((a,b)=>b[1]-a[1]).slice(0,12);if(!arr.length)return '';
+function board(V){const P=V.pub;if(!V.solo)return `<div class="card"><b style="text-align:center">النقاط</b><div class="scores" style="justify-content:center">${V.teamChip(0,(P.score||{})[0],1)}${V.teamChip(1,(P.score||{})[1],1)}</div></div>`;const arr=Object.entries(P.ps||{}).sort((a,b)=>b[1]-a[1]).slice(0,30);if(!arr.length)return '';
   return `<div class="card"><b style="text-align:center">ترتيب اللعبة</b><div class="rank">${arr.map(([u,s],i,A)=>`<div><span>${rkIcon(A,i)}</span><span>${V.av(u)}${V.esc(V.name(u))}</span><b>${V.fmtN(s)}</b></div>`).join('')}</div></div>`}
 function statsV(V){const st=V.pub.stats;if(!st)return '';return `<div class="card stx"><h3>📊 لقطات اللعبة</h3>${st.map(([ic,t,n,v])=>`<div class="sti"><span>${ic}</span><div><small>${V.esc(t)}</small><b>${V.esc(n)}</b></div><em>${V.esc(v)}</em></div>`).join('')}</div>`}
 function endView(V){const r=V.pub.end;const esc=V.esc;

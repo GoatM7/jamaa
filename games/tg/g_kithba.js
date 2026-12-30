@@ -67,7 +67,7 @@ TG.register({data:true,
     ${V.solo?`<div class="card">${rank(V,Object.entries(P.ps).sort((a,b)=>b[1]-a[1]),r.pts)}</div>`:`<p class="hint" style="font-weight:800">متوسط الفريق: ${[0,1].map(t=>V.teams[t].sh+' &lrm;+'+r.tp[t]).join(' • ')}</p>`}
     <p class="zcred">المصدر: ${esc(r.src)}</p>`}
 });
-function rank(V,a,p){return `<div class="rank">${a.slice(0,20).map(([u,s],i,A)=>`<div><span>${rkIcon(A,i)}</span><span>${V.av(u)}${esc(V.name(u))}${p&&p[u]?` <small>&lrm;+${p[u]}</small>`:''}</span><b>${s}</b></div>`).join('')}</div>`}
+function rank(V,a,p){return `<div class="rank">${a.slice(0,40).map(([u,s],i,A)=>`<div><span>${rkIcon(A,i)}</span><span>${V.av(u)}${esc(V.name(u))}${p&&p[u]?` <small>&lrm;+${p[u]}</small>`:''}</span><b>${s}</b></div>`).join('')}</div>`}
 const ef=()=>TGV.pub.ed&&TGV.pub.ed[TGV.me]?{ed:1}:{};
 document.addEventListener('click',e=>{const P=TGV.pub;if(!P||!P.q)return;
   const l=e.target.closest('[data-lie]');if(l){const i=l.parentNode.querySelector('input'),v=i.value.trim();if(!v)return;TGV.act({k:'lie',qid:P.q.qid,v,...ef()});TG.SND.pop();return}

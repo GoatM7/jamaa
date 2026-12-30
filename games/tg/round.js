@@ -58,7 +58,7 @@ window.TGROUND=function(D){
   function rescore(E,ctx,mut){const P=E.pub;
     const old=D.score(E,E.eng.subs,ctx)||{pts:{}};applyR(E,ctx,old,-1);mut();
     const R=D.score(E,E.eng.subs,ctx)||{pts:{}};applyR(E,ctx,R,1);const subs={};for(const k in E.eng.subs)subs[k]=E.eng.subs[k].v;P.rev={...P.rev,...R,subs,veto:{...(E.eng.veto||{})},mg:{...(E.eng.mg||{})},mk:D.mkeys?D.mkeys(E,E.eng.subs):null,ver:verdicts(E,R)}}
-  function editable(E,u){const P=E.pub;return P.phase==='rev'&&!P.tb&&D.vetoable&&E.eng.subs&&E.eng.subs[u]!=null}
+  function editable(E,u){const P=E.pub;return P.phase==='rev'&&D.vetoable&&E.eng.subs&&E.eng.subs[u]!=null}
   function veto(E,ctx,u){if(!editable(E,u))return;rescore(E,ctx,()=>{E.eng.veto=E.eng.veto||{};if(E.eng.veto[u])delete E.eng.veto[u];else E.eng.veto[u]=1})}
   function merge(E,ctx,c,u){if(!editable(E,u)||!D.mkey)return;const P=E.pub,mg=E.eng.mg=E.eng.mg||{};
     const root=k=>{let n=0;while(mg[k]&&n++<50)k=mg[k];return k};const ku=D.mkey(E.eng.subs[u].v);
@@ -94,8 +94,8 @@ window.TGROUND=function(D){
     if(solo(E)){const arr=ctx.rankAll(E.pub.ps);
       if(canTb&&arr.length>1&&arr[0][1]===arr[1][1]){E.eng.tbN=tbN+1;E.pub.tbP=null;E.pub.tbT=arr.filter(x=>x[1]===arr[0][1]).map(x=>x[0]);E.pub.tbN=tbN+1;E.pub.phase='tbready';return}
       E.pub.stats=mkStats(E,ctx);
-      ctx.end({w:-1,soloWinner:arr[0]&&arr[0][1]>0?ctx.name(arr[0][0]):null,rank:arr.slice(0,20),tie:arr.length>1&&arr[0][1]===arr[1][1]})}
-    else{const s=E.pub.score;if(s[0]===s[1]&&canTb){E.eng.tbN=tbN+1;E.pub.tbN=tbN+1;E.pub.phase='tbready';return}E.pub.stats=mkStats(E,ctx);ctx.end({w:s[0]===s[1]?-1:(s[0]>s[1]?0:1)})}}
+      ctx.end({w:-1,soloWinner:arr[0]&&arr[0][1]>0?ctx.name(arr[0][0]):null,rank:arr.slice(0,40),tie:arr.length>1&&arr[0][1]===arr[1][1]})}
+    else{const s=E.pub.score,odd=!!D.subject&&tbN%2===1&&!afterTb;E.pub.tb2=0;if((s[0]===s[1]||odd)&&canTb){E.pub.tb2=odd?1:0;E.eng.tbN=tbN+1;E.pub.tbN=tbN+1;E.pub.phase='tbready';return}E.pub.stats=mkStats(E,ctx);ctx.end({w:s[0]===s[1]?-1:(s[0]>s[1]?0:1)})}}
   const G={
     data:true,
     /* لاعب طلع: صاحب الدور ينتقل للي بعده، ولو الباقين كلهم جاوبوا نكشف */
@@ -131,7 +131,7 @@ window.TGROUND=function(D){
     view(V){const P=V.pub;if(P.phase==='end')return endView(V);
       if(P.phase==='ready'&&!P.n)return `<div class="card" style="text-align:center"><div class="hic">🤷</div><p class="big" style="font-size:24px">ما فيه محتوى يناسب اختياركم</p><p class="hint">${V.isHost?'ارجع للغرفة وغيّر الفئات أو الصعوبة':'ننتظر المضيف يغيّر الإعدادات'}</p></div>`;
       if(P.phase==='ready')return `<div class="card" style="text-align:center"><div class="hic">${window.TG_ART?`<div class="hart">${window.TG_ART}</div>`:(D.icon||'🎯')}</div><p class="big" style="font-size:32px">${P.n===1?'جولة وحدة':P.n===2?'جولتين':P.n+' '+(P.n>10?'جولة':'جولات')}</p><p class="hint">${V.isHost?'اضغط ابدأ من الشريط تحت':'ننتظر المضيف يبدأ'}</p></div>`;
-      if(P.phase==='tbready'){const nms=(P.tbT||[]).map(u=>esc(V.name(u)));return `<div class="card" style="text-align:center"><div class="hic">⚔️</div><p class="big" style="font-size:30px">تعادل!</p><p class="hint">${nms.length?(P.ps&&!Object.values(P.ps).some(x=>x)?'ما أحد سجّل نقاط للحين. تعادل بين ':'تعادل بين ')+(nms.length>2?nms.slice(0,-1).join('، ')+' و'+nms[nms.length-1]:nms.join(' و'))+'. جولة زيادة والكل يلعب':'جولة حسم بين الفريقين'}${(P.tbN||1)>1?' (مرة '+P.tbN+')':''}، ونكمل لين يطلع فايز</p></div>`}
+      if(P.phase==='tbready'){const nms=(P.tbT||[]).map(u=>esc(V.name(u)));return `<div class="card" style="text-align:center"><div class="hic">⚔️</div><p class="big" style="font-size:30px">${P.tb2?'دور الفريق الثاني':'تعادل!'}</p><p class="hint">${P.tb2?'عشان الفريقين ياخذون نفس الفرصة في الحسم':nms.length?(P.ps&&!Object.values(P.ps).some(x=>x)?'ما أحد سجّل نقاط للحين. تعادل بين ':'تعادل بين ')+(nms.length>2?nms.slice(0,-1).join('، ')+' و'+nms[nms.length-1]:nms.join(' و'))+'. جولة زيادة والكل يلعب':'جولة حسم بين الفريقين'}${(P.tbN||1)>1?' (مرة '+P.tbN+')':''}، ونكمل لين يطلع فايز</p></div>`}
       const q=P.q;if(!q)return V.wait('لحظات…');
       if(P.phase==='cd')return cdView(V,q);
       const head=`<div class="card"><span class="tag">${P.tb?'جولة الحسم':`جولة ${P.i+1} من ${P.n}`}</span>${q.gold?'<span class="tag gold">⭐ سؤال الذهب: النقاط دبل</span>':''}${D.qView(V,q)}</div>`;
@@ -154,11 +154,11 @@ window.TGROUND=function(D){
   function progress(V){const P=V.pub,d=Object.keys(P.done||{}).filter(k=>!/^t[01]$/.test(k)).length;const tot=eachV(V)?V.players().filter(p=>p.on&&p.uid!==P.subj&&(isSolo(V)||p.t>=0)).length:2;return `<p class="hint">أرسل ${d} من ${tot}</p>${D.retry?'':V.edNote()}`}
   /* نص جوابي المرسل */
   function myTxt(V,q){const m=V.my(q.qid);if(!m)return '';if(D.myTxt)return D.myTxt(q,m.v);if(D.kind==='choice')return q.opts?q.opts[m.v]:'';if(D.kind==='order')return String(m.v).split(',').map(i=>q.items[i]).join(' ← ');return D.kind==='num'?V.fmtN(m.v):String(m.v)}
-  function tally(V){const P=V.pub;if(isSolo(V)){const arr=Object.entries(P.ps||{}).sort((a,b)=>b[1]-a[1]).slice(0,8);return `<div class="card"><h3 style="margin:0;text-align:center;font-size:18px">الترتيب</h3><div class="rank">${arr.map(([u,s],i,A)=>`<div><span>${rkIcon(A,i)}</span><span>${V.av(u)}${esc(V.name(u))}</span><b>${s}</b></div>`).join('')}</div></div>`}return ''}
+  function tally(V){const P=V.pub;if(isSolo(V)){const al=Object.entries(P.ps||{}).sort((a,b)=>b[1]-a[1]);const arr=al.slice(0,8);return `<div class="card"><h3 style="margin:0;text-align:center;font-size:18px">الترتيب</h3><div class="rank">${arr.map(([u,s],i,A)=>`<div><span>${rkIcon(A,i)}</span><span>${V.av(u)}${esc(V.name(u))}</span><b>${s}</b></div>`).join('')}${(()=>{const j=al.findIndex(x=>x[0]===V.me);return j<8?'':`<div><span>${rkIcon(al,j)}</span><span>${V.av(V.me)}${esc(V.name(V.me))}</span><b>${al[j][1]}</b></div>`})()}</div></div>`}return ''}
   function endView(V){const r=V.pub.end;if(!isSolo(V))return TG_winTeams(V)+statsView(V);
     return `${soloHead(V,r)}<div class="rank">${(r.rank||[]).map(([u,s],i,A)=>`<div><span>${rkIcon(A,i)}</span><span>${V.av(u)}${esc(V.name(u))}</span><b>${s}</b></div>`).join('')}</div></div>${statsView(V)}`}
   function cdView(V,q){const left=Math.max(1,Math.ceil(((q.cdEnd||0)-V.now())/1000));return `<div class="cdw ${q.gold?'gold':''}">${q.gold?'<p class="cdg">⭐ سؤال الذهب ⭐<small>النقاط دبل</small></p>':''}<p class="hint">${V.pub.tb?'جولة الحسم':`جولة ${V.pub.i+1} من ${V.pub.n}`}</p><div class="cdn" id="cdn">${left}</div><p class="hint">استعدوا…</p></div>`}
-  function ovrView(V,r){const L=r&&r.ver;if(!L||!L.length)return '';const H=V.isHost&&!V.pub.tb;if(!H&&!D.showTries)return '';
+  function ovrView(V,r){const L=r&&r.ver;if(!L||!L.length)return '';const H=V.isHost;if(!H&&!D.showTries)return '';
     const nm=k=>/^[01]$/.test(k)?`${V.teams[k].sh} ${esc(V.teams[k].n)}`:V.av(k)+esc(V.name(k));
     return `<div class="card ovr"><h3>${H?'⚖️ تصحيح المضيف':'إجابات الكل'}</h3>${H?'<p class="hint">إجابة صحيحة وانحسبت غلط (أو العكس)؟ غيّرها، والنقاط تنحسب من جديد حسب وقت إجابته</p>':''}<div class="ovl">${L.map(o=>`<div class="ovi ${o.ok?'ok':'no'}"><span>${nm(o.k)}${o.s!=null?`<small>بعد <bdi>${o.s}</bdi> ث${D.ovrPts?' • لو صح: '+D.ovrPts(V.pub.q,o):''}</small>`:''}</span><b>"${esc(o.v)}"</b>${H?`<button class="ovb" data-ctl="ovr" data-x='${esc(JSON.stringify({kk:o.k,ok:o.ok?0:1}))}'>${o.ok?'✓ صح':'✗ غلط'}<small>${o.ok?'خلّها غلط':'خلّها صح'}</small></button>`:`<i>${o.ok?'✓':'✗'}</i>`}</div>`).join('')}</div></div>`}
   function statsView(V){const st=V.pub.stats;if(!st||!st.length)return '';return `<div class="card stx"><h3>📊 لقطات اللعبة</h3>${st.map(([ic,t,n,v])=>`<div class="sti"><span>${ic}</span><div><small>${esc(t)}</small><b>${esc(n)}</b></div><em>${esc(v)}</em></div>`).join('')}</div>`}

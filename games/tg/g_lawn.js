@@ -13,7 +13,7 @@ const LCOL=['#e03131','#1971c2','#2f9e44','#f08c00','#9c36b5','#0c8599','#c2255c
 function start(E,ctx){E.pub.k++;if(E.pub.k>=E.pub.n)return finish(E,ctx);
   const pl=ctx.players().filter(p=>p.on&&(solo(E)||p.t>=0));let g=null;
   /* الدور بترتيب ثابت: اللي طلع يتخطاه الدور، وفي "دور لكل لاعب" تنلغي أدواره الباقية */
-  if(solo(E)){const pp=E.pub.tb?0:(E.eng.pp||0);const u=ctx.rot('a',pl,pp);g=pl.find(p=>p.uid===u)||null;if(g&&pp)E.pub.n=E.pub.k+1+ctx.rotLeft('a',pl,pp)}
+  if(solo(E)){const pp=E.pub.tb?0:(E.eng.pp||0);/* الحسم: الملمّح من غير المتعادلين إذا فيه */const nt=E.pub.tb?pl.filter(p=>!(E.pub.tbT||[]).includes(p.uid)):[];const u=nt.length?ctx.rot('tb',nt,0):ctx.rot('a',pl,pp);g=pl.find(p=>p.uid===u)||null;if(g&&pp)E.pub.n=E.pub.k+1+ctx.rotLeft('a',pl,pp)}
   else{let t=E.pub.k%2===0?E.eng.first:1-E.eng.first;let u=ctx.rot(t,ctx.active(t),0);if(!u&&ctx.active(1-t).length){t=1-t;u=ctx.rot(t,ctx.active(t),0)}g=pl.find(p=>p.uid===u)||null}
   if(!g){if(!pl.length)ctx.log('ما فيه لاعبين متصلين، نوقف اللعبة');return finish(E,ctx)}
   give(E,ctx,g)}
@@ -36,7 +36,7 @@ TG.register({
   init(E,cfg,ctx){const R=ctx.rnd(cfg.rounds||'p1');E.eng.pp=R.pp||0;if(solo(E)){const pl=ctx.players().filter(p=>p.on).length;E.pub.n=R.pp?pl*R.pp:R.n}else{const per=R.pp?Math.max(ctx.active(0).length,ctx.active(1).length)*R.pp:R.n;E.pub.n=per*2}E.pub.k=-1;E.pub.ps={};E.eng.first=Math.random()<.5?0:1;E.pub.phase='ready'},
   ctl(E,c,a,ctx){const P=E.pub;
     if(P.phase==='clue'&&(c==='newq'||c==='chp')){const pl=ctx.players().filter(p=>p.on&&(solo(E)||p.t>=0));let g=pl.find(p=>p.uid===P.T.g);
-      if(c==='chp'){const pp=solo(E)&&!P.tb?(E.eng.pp||0):0;const pool=solo(E)?pl:ctx.active(P.T.t);const u=ctx.rotSwap(solo(E)?'a':P.T.t,pool,P.T.g,pp);if(!u){ctx.log('ما فيه لاعب ثاني متصل');return}if(pp)P.n=P.k+1+ctx.rotLeft('a',pl,pp);g=pl.find(p=>p.uid===u);ctx.log('تغيّر الملمّح: '+ctx.name(u))}
+      if(c==='chp'){const pp=solo(E)&&!P.tb?(E.eng.pp||0):0;const pool=solo(E)?pl:ctx.active(P.T.t);const kt=solo(E)&&P.tb&&((E.eng.rot||{}).tb||{o:[]}).o.includes(P.T.g);const u=ctx.rotSwap(kt?'tb':solo(E)?'a':P.T.t,kt?pool.filter(p=>!(P.tbT||[]).includes(p.uid)):pool,P.T.g,pp);if(!u){ctx.log('ما فيه لاعب ثاني متصل');return}if(pp)P.n=P.k+1+ctx.rotLeft('a',pl,pp);g=pl.find(p=>p.uid===u);ctx.log('تغيّر الملمّح: '+ctx.name(u))}
       if(!g)return;ctx.clearTimer();give(E,ctx,g);return}
     if(c==='next'){if(P.phase==='ready'||P.phase==='rev'||P.phase==='tbready')start(E,ctx);else if(P.phase==='pick')reveal(E,ctx);else if(P.phase==='clue'){P.T.clue=P.T.clue||'(بدون تلميح)';P.phase='pick';ctx.setTimer(+P.cfg.time||40,'pick')}}},
   act(E,u,a,ctx){const P=E.pub;
