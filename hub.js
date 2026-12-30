@@ -1,7 +1,7 @@
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {getAuth,signInAnonymously,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import {getDatabase,ref,get,set,update,remove,onValue,onDisconnect,serverTimestamp,runTransaction} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
-import {firebaseConfig} from './firebase-config.js?v=1798381895';
+import {firebaseConfig} from './firebase-config.js?v=1798645707';
 
 const AS=(new URLSearchParams(location.search).get('as')||'').replace(/\W/g,'').slice(0,8);
 const app=AS?initializeApp(firebaseConfig,'t_'+AS):initializeApp(firebaseConfig),auth=getAuth(app),db=getDatabase(app);
@@ -84,7 +84,7 @@ function markOnline(){const r=R('members/'+uid+'/on');onDisconnect(r).set(false)
 /* إنشاء الغرف للمالك بس (حساب قوقل)، والقواعد في Firebase نفسها تمنع غيره. الباقين يدخلون بالكود أو الباركود */
 const isOwner=()=>!!(window.top&&window.top.__mockSet)||!!(auth.currentUser&&!auth.currentUser.isAnonymous);
 const OWNQ=/[?&#]owner\b/.test(location.search+location.hash);
-function ownerUI(){const o=isOwner();const mk=$('#mk'),or=$('#orrow'),ob=$('#ownin');if(mk)mk.hidden=!o;if(or)or.hidden=!o;if(ob)ob.hidden=o||!OWNQ;const sm=$('#homesm');if(sm)sm.textContent=o?'سوّ غرفة وشارك الكود أو الباركود، والباقين يدخلونه من جوالاتهم':'اطلب كود الغرفة أو الباركود من المضيف وادخل من جوالك'}
+function ownerUI(){const o=isOwner();const mk=$('#mk'),or=$('#orrow'),ob=$('#ownin');if(mk)mk.hidden=!o;if(or)or.hidden=!o;if(ob)ob.hidden=o||!OWNQ;const ol=$('#ownl');if(ol)ol.hidden=o||OWNQ||scrMode();const sm=$('#homesm');if(sm)sm.textContent=o?'سوّ غرفة وشارك الكود أو الباركود، والباقين يدخلونه من جوالاتهم':'اطلب كود الغرفة أو الباركود من المضيف وادخل من جوالك'}
 async function ownerIn(){try{const p=new GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});try{await signInWithPopup(auth,p)}catch(e){if(e&&/popup|cancel|block/i.test(e.code||'')&&!/closed-by-user|cancelled/.test(e.code||''))return signInWithRedirect(auth,p);throw e}uid=auth.currentUser.uid;ownerUI();toast('✅ أهلًا، تقدر تسوي غرف الحين')}catch(e){console.error(e);if(!/closed-by-user|cancelled/.test((e&&e.code)||''))setErr('ما ضبط الدخول، جرّب مرة ثانية')}}
 try{getRedirectResult(auth).then(r=>{if(r&&r.user){uid=r.user.uid;ownerUI()}}).catch(()=>{})}catch(e){}
 async function ensureAuth(){if(auth.authStateReady)await auth.authStateReady();if(auth.currentUser){uid=auth.currentUser.uid;return uid}const c=await signInAnonymously(auth);uid=c.user.uid;return uid}
@@ -99,19 +99,19 @@ async function createRoom(){
     await ensureAuth();
     const prev=lsGet();
     if(prev&&prev.code&&prev.host){try{const pm=(await get(ref(db,'rooms/'+prev.code+'/meta'))).val();if(pm&&pm.host===uid)await remove(ref(db,'rooms/'+prev.code))}catch(e){}}
-    let made=null;
+    let made=null,lastE=null;
     for(let t=0;t<12&&!made;t++){
       const c=String(1000+Math.floor(Math.random()*9000));
-      const res=await runTransaction(ref(db,'rooms/'+c+'/meta'),cur=>{if(cur&&cur.ts&&Date.now()+offset-cur.ts<12*3600e3&&cur.host!==uid)return;return {host:uid,hp:true,ts:Date.now()+offset,game:null,gs:0}}).catch(()=>null);
-      if(res&&res.committed)made=c;
+      const res=await runTransaction(ref(db,'rooms/'+c+'/meta'),cur=>{if(cur&&cur.ts&&Date.now()+offset-cur.ts<12*3600e3&&cur.host!==uid)return;return {host:uid,hp:true,ts:Date.now()+offset,game:null,gs:0}}).catch(e=>{lastE=e;return null});
+      if(res&&res.committed)made=c;else if(/PERMISSION|permission/.test(String(lastE&&(lastE.code||lastE.message))))break;
     }
-    if(!made)throw new Error('nocode');
+    if(!made)throw lastE||new Error('nocode');
     code=made;
     await update(R(),{members:null,pub:null,priv:null,act:null});
     await set(R('members/'+uid),{name,c:0,j:serverTimestamp(),on:true});
     set(ref(db,'idx/'+code),Date.now()+offset).catch(()=>{});sweep();
     lsSet({code,name,host:true});enterRoom();
-  }catch(e){console.error(e);setErr(/PERMISSION|permission/.test(String(e&&(e.code||e.message)))?'هذا الحساب ما له صلاحية يسوي غرف':'ما قدرنا نسوي الغرفة، تأكد من النت وجرّب مرة ثانية')}
+  }catch(e){console.error(e);if(/PERMISSION|permission/.test(String(e&&(e.code||e.message)))&&$('#ownl'))$('#ownl').hidden=false;setErr(/PERMISSION|permission/.test(String(e&&(e.code||e.message)))?'هذا الحساب ما له صلاحية يسوي غرف. ادخل بحساب صاحب الموقع':'ما قدرنا نسوي الغرفة، تأكد من النت وجرّب مرة ثانية')}
   busy(false);
 }
 async function joinRoom(c,name,silent){
@@ -230,7 +230,7 @@ function openGame(id,gs){
   curGame=id;curGs=gs;curMode=isHost()?'host':'player';
   if(!tg&&isScreen()){/* الشاشة ما تشارك في الألعاب الفردية القديمة */$('#scrnote').hidden=false;$('#scrnote').querySelector('b').textContent=GAMES.find(x=>x.id===id).name;return}
   $('#scrnote').hidden=true;
-  frame.src=g.file+(tg?'?g='+id+'&':'?')+'net='+curMode+'&gs='+gs+(AS?'&as='+AS:'')+'&v=1798381895';stage.style.background=g.bg;stage.classList.add('on');hub.classList.add('off');
+  frame.src=g.file+(tg?'?g='+id+'&':'?')+'net='+curMode+'&gs='+gs+(AS?'&as='+AS:'')+'&v=1798645707';stage.style.background=g.bg;stage.classList.add('on');hub.classList.add('off');
 }
 /* تحديث تلقائي: إذا نزل تحديث جديد يتطبق بنفسه في لحظة آمنة (بين الجولات أو في الغرفة) بدون ما تطلعون */
 const JV=window.__JV||'';let upPend=null,upBusy=false;
@@ -275,7 +275,7 @@ $('#custsave').addEventListener('click',()=>{if(!isHost())return;const n=$('#cus
   if(w.length<5){toast('اكتب 5 كلمات على الأقل');return}update(R('meta'),{custom:{n,w}}).then(()=>toast('انحفظت الفئة ⭐ ('+w.length+' كلمة)')).catch(()=>toast('ما قدرنا نحفظ'))});
 $('#custdel').addEventListener('click',()=>{if(!isHost())return;update(R('meta'),{custom:null}).then(()=>{$('#custn').value='';$('#custw').value='';toast('انحذفت الفئة')}).catch(()=>{})});
 /* أحداث */
-$('#mk').addEventListener('click',createRoom);$('#ownin')&&$('#ownin').addEventListener('click',ownerIn);ownerUI();(auth.authStateReady?auth.authStateReady():Promise.resolve()).then(ownerUI);onAuthStateChanged(auth,()=>ownerUI());
+$('#mk').addEventListener('click',createRoom);$('#ownin')&&$('#ownin').addEventListener('click',ownerIn);$('#ownl')&&$('#ownl').addEventListener('click',ownerIn);ownerUI();(auth.authStateReady?auth.authStateReady():Promise.resolve()).then(ownerUI);onAuthStateChanged(auth,()=>ownerUI());
 $('#jn').addEventListener('click',()=>joinRoom($('#cd').value));
 $('#cd').addEventListener('input',e=>{e.target.value=digits(e.target.value).slice(0,4);setErr('')});
 $('#nm').addEventListener('input',()=>setErr(''));
@@ -554,7 +554,7 @@ async function openScan(){const o=$('#qr');
     const loop=async()=>{if(!scanStream)return;try{const r=await det.detect(v);for(const x of r){if(gotScan(x.rawValue))return}}catch(e){}scanT=setTimeout(loop,250)};loop()}
   catch(e){stopScan();o.innerHTML=`<div class="box"><h3 style="justify-content:center">ما قدرنا نفتح الكاميرا</h3>${how}<button class="b3" data-no>تمام</button></div>`;o.onclick=ev=>{if(ev.target.closest('[data-no]')||ev.target===o)o.hidden=true}}}
 $('#scan').addEventListener('click',openScan);
-$('#scrb').addEventListener('click',()=>{const on=$('#scrb').getAttribute('aria-pressed')!=='true';$('#scrb').setAttribute('aria-pressed',String(on));$('#nmrow').hidden=on;if(on){$('#mk').hidden=true;$('#orrow').hidden=true;$('#cd').focus()}else ownerUI()});
+$('#scrb').addEventListener('click',()=>{const on=$('#scrb').getAttribute('aria-pressed')!=='true';$('#scrb').setAttribute('aria-pressed',String(on));$('#nmrow').hidden=on;if(on){$('#mk').hidden=true;$('#orrow').hidden=true;$('#ownl')&&($('#ownl').hidden=true);$('#cd').focus()}else ownerUI()});
 
 /* إبقاء الشاشة شغّالة داخل الغرفة */
 let wl=null;
