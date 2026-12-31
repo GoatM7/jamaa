@@ -1,7 +1,7 @@
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {getAuth,signInAnonymously,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import {getDatabase,ref,get,set,update,remove,onValue,onDisconnect,serverTimestamp,runTransaction} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
-import {firebaseConfig} from './firebase-config.js?v=1798721074';
+import {firebaseConfig} from './firebase-config.js?v=1798721513';
 
 const AS=(new URLSearchParams(location.search).get('as')||'').replace(/\W/g,'').slice(0,8);
 const app=AS?initializeApp(firebaseConfig,'t_'+AS):initializeApp(firebaseConfig),auth=getAuth(app),db=getDatabase(app);
@@ -149,7 +149,7 @@ $('#pl').addEventListener('click',e=>{if(e.target.closest('.pc.me')&&!e.target.c
 function takeReports(){if(!isHost())return;Object.values(members).forEach(m=>{if(m&&m.rp)Object.values(m.rp).forEach(r=>{if(r&&r.k&&r.q)JX.addReport({...r,k:r.k+'|'+m.name,by:m.name})})});drawRep()}
 function drawRep(){const b=$('#repb');if(!b)return;const n=JX.reports().length;b.hidden=!isHost()||!n;b.textContent='🚩 بلاغات الأسئلة ('+n+')'}
 $('#repb').addEventListener('click',JX.openReports);window.addEventListener('jxrep',drawRep);
-{const hd=document.querySelector('#hub .head');if(hd){hd.appendChild(JX.themeBtn());JX.apply()}}
+{const hd=document.querySelector('#hub .head');if(hd){hd.appendChild(JX.themeBtn());hd.appendChild(JX.sizeBtn());JX.apply()}}
 function enterRoom(){
   unsubs.forEach(f=>f());unsubs=[];
   history.replaceState(null,'',location.pathname+'?r='+code+(AS?'&as='+AS:''));
@@ -176,9 +176,11 @@ function leaveRoom(){
 
 function onMeta(was){
   watchActs(isHost());takeReports();
-  $('#hostopts').hidden=!isHost();$('#custbox').hidden=!isHost();{const c=meta.custom;$('#custsum').textContent=c&&c.w?`${c.n}: ${c.w.length} كلمة • تطلع في برا السالفة والكلمة الممنوعة`:'أسماء ربعكم أو مواضيعكم، وتطلع في برا السالفة والكلمة الممنوعة';$('#custdel').hidden=!c;if(c&&!$('#custn').value&&document.activeElement!==$('#custw')){$('#custn').value=c.n;$('#custw').value=c.w.join('\n')}}$('#pickbox').hidden=isScreen();$('#waitbox').hidden=isHost();$('#pickbox').classList.toggle('ro',!isHost());$('#picktt').textContent=isHost()?'اختر اللعبة، وتفتح عند الكل':'الألعاب (المضيف يختار، وتفتح عندك لحالها)';
+  $('#hostopts').hidden=!isHost();$('#custbox').hidden=!isHost();custMeta();$('#pickbox').hidden=isScreen();$('#waitbox').hidden=isHost();$('#pickbox').classList.toggle('ro',!isHost());$('#picktt').textContent=isHost()?'اختر اللعبة، وتفتح عند الكل':'الألعاب (المضيف يختار، وتفتح عندك لحالها)';
   $('#hp').setAttribute('aria-pressed',String(hostPlays()));
   const p=lsGet();if(p)lsSet({...p,host:isHost()});
+  if(isHost())try{JX.hallSync(meta.session)}catch(e){}
+  $('#hallb').hidden=!isHost()||!JX.hall().length;
   renderLobby();checkHost();
   emit('meta',meta);
   const g=meta.game||null,gs=meta.gs||0;
@@ -189,7 +191,7 @@ function renderLobby(){
   if(!meta)return;const scrs=Object.entries(members).filter(([u,m])=>m&&m.role==='screen');const pl=Object.entries(members).filter(([u,m])=>m&&m.name&&m.role!=='screen').sort((a,b)=>(a[1].j||0)-(b[1].j||0));
   $('#pn').textContent=`(${pl.length})`+(scrs.length?` + 📺 ${scrs.some(([u,m])=>m.on!==false)?'شاشة عرض متصلة':'شاشة عرض (غير متصلة)'}`:'');
   $('#pl').innerHTML=pl.map(([u,m])=>`<span class="pc ${m.on===false?'off':''} ${u===uid?'me':''}">${JX.ok(m.a)?JX.face(m.a):JX.av(m.name)}${esc(m.name)}${u===uid?' <span aria-hidden="true" style="opacity:.55">✎</span>':''}${u===meta.host?`<span class="cr">المضيف${meta.hp===false?' (يدير بس)':''}</span>`:''}${m.on===false?'<span class="wt">غير متصل</span>':''}${isHost()&&u!==uid&&m.on!==false?`<button class="mh" type="button" data-mkhost="${u}" aria-label="خله المضيف">👑 مضيف</button>`:''}${isHost()&&u!==uid?`<button class="kx" type="button" data-kick="${u}" aria-label="إخراج ${esc(m.name)}">×</button>`:''}</span>`).join('');
-  renderTeams();renderTgList();renderSession();renderTour();$('#scrlob').hidden=!isScreen();$('#tgbox').hidden=isScreen();
+  renderTeams();renderTgList();renderFlt();renderSession();renderTour();$('#scrlob').hidden=!isScreen();$('#tgbox').hidden=isScreen();
   $('#waitt').textContent=members[meta.host]?`${members[meta.host].name} يختار اللعبة…`:'المضيف يختار اللعبة…';
 }
 /* تبديل لاعب رجع من جوال ثاني: المضيف يسجّل التبديل، والمحرك ينقل نقاطه، وبعدها يُحذف الحساب القديم */
@@ -228,10 +230,13 @@ function openGame(id,gs){
   const tg=TGR().find(x=>x.id===id);const g=tg?{file:'games/tg/team.html',bg:'#faf8ff'}:GAMES.find(x=>x.id===id);if(!g)return;
   tgSubs.forEach(u=>u());tgSubs=new Set();gameSubs=new Set();actCbs=new Set();
   curGame=id;curGs=gs;curMode=isHost()?'host':'player';
-  if(!tg&&isScreen()){/* الشاشة ما تشارك في الألعاب الفردية القديمة */$('#scrnote').hidden=false;$('#scrnote').querySelector('b').textContent=GAMES.find(x=>x.id===id).name;return}
-  $('#scrnote').hidden=true;
-  frame.src=g.file+(tg?'?g='+id+'&':'?')+'net='+curMode+'&gs='+gs+(AS?'&as='+AS:'')+'&v=1798721074';stage.style.background=g.bg;stage.classList.add('on');hub.classList.add('off');
+  const tv=!tg&&isScreen();
+  frame.src=g.file+(tg?'?g='+id+'&':'?')+'net='+curMode+'&gs='+gs+(tv?'&tv=1':'')+(AS?'&as='+AS:'')+'&v=1798721513';stage.style.background=g.bg;stage.classList.add('on');hub.classList.add('off');tvFit(tv);
 }
+/* شاشة العرض للألعاب الأربع الأصلية: نفس الصفحة العامة اللي تطلع في كل الجوالات (بدون أي دور أو كلمة سرية)، مكبّرة على قد الشاشة */
+let tvT=null;function tvFit(on){clearInterval(tvT);tvT=null;if(!on){JX.frameZ(1);JX.sizeApply();return}let key='',k=1;
+  const go=()=>{const kk=(pubV&&pubV.v)+'|'+String(pubV&&pubV.html||'').length;if(kk!==key){key=kk;k=1}const z=Math.max(1,Math.min(innerHeight/780,innerWidth/420));JX.frameZ(z*k,1);
+    try{const d=frame.contentDocument,v=[...d.querySelectorAll('.view')].find(x=>x.offsetHeight&&!x.closest('[hidden]'));if(!v)return;let e=v,r=1;while(e&&e!==d.documentElement){if(e.clientHeight)r=Math.max(r,e.scrollHeight/e.clientHeight);e=e.parentElement}if(r>1.02&&k>.55){k=Math.max(.55,k/r);JX.frameZ(z*k,1)}}catch(e){}};go();tvT=setInterval(go,600)}
 /* تحديث تلقائي: إذا نزل تحديث جديد يتطبق بنفسه في لحظة آمنة (بين الجولات أو في الغرفة) بدون ما تطلعون */
 const JV=window.__JV||'';let upPend=null,upBusy=false;
 async function chkUp(){if(!JV||upPend)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j&&j.v&&j.v!==JV)upPend=j.v}catch(e){}}
@@ -259,7 +264,7 @@ async function applyUp(){if(!upPend||upBusy||!upSafe())return;
 chkUp().then(applyUp);setInterval(chkUp,30000);setInterval(applyUp,3000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkUp()});
 function closeGame(){
-  tgSubs.forEach(u=>u());tgSubs=new Set();$('#scrnote').hidden=true;
+  tgSubs.forEach(u=>u());tgSubs=new Set();tvFit(false);
   gameSubs=new Set();actCbs=new Set();curGame=null;curGs=null;curMode=null;
   hub.classList.remove('off');stage.classList.remove('on');setTimeout(()=>{if(!curGame)frame.removeAttribute('src')},60);
 }
@@ -267,13 +272,19 @@ async function startGame(id){
   if(!isHost())return;
   const g=GAMES.find(x=>x.id===id);
   const n=playerList().length;
-  try{const tu=tourGo===id?{'meta/tour/gs':(meta.gs||0)+1}:{};tourGo=null;await update(R(),{pub:null,priv:null,act:null,'meta/game':id,'meta/gs':(meta.gs||0)+1,...tu})}catch(e){console.error(e);toast('ما قدرنا نفتح اللعبة')}
+  try{const tu=tourGo===id?{'meta/tour/gs':(meta.gs||0)+1,'meta/tour/gt':Date.now()}:{};tourGo=null;await update(R(),{pub:null,priv:null,act:null,'meta/game':id,'meta/gs':(meta.gs||0)+1,...tu})}catch(e){console.error(e);toast('ما قدرنا نفتح اللعبة')}
 }
 async function backToLobby(){if(!isHost())return;try{await update(R(),{pub:null,priv:null,act:null,team:null,sug:null,eng:null,'meta/game':null,'meta/engine':null})}catch(e){}}
 
-$('#custsave').addEventListener('click',()=>{if(!isHost())return;const n=$('#custn').value.trim().slice(0,20)||'فئتنا';const w=[...new Set($('#custw').value.split(/[\n,،]+/).map(x=>x.trim().replace(/[\/|"'<>]/g,'').slice(0,30)).filter(Boolean))].slice(0,200);
-  if(w.length<5){toast('اكتب 5 كلمات على الأقل');return}update(R('meta'),{custom:{n,w}}).then(()=>toast('انحفظت الفئة ⭐ ('+w.length+' كلمة)')).catch(()=>toast('ما قدرنا نحفظ'))});
-$('#custdel').addEventListener('click',()=>{if(!isHost())return;update(R('meta'),{custom:null}).then(()=>{$('#custn').value='';$('#custw').value='';toast('انحذفت الفئة')}).catch(()=>{})});
+/* الفئات الخاصة: محفوظة على جوال المضيف، وتنتقل للغرفة */
+let custAt=null;const custOf=()=>JX.custNorm(meta&&meta.custom);
+const custPut=()=>update(R('meta'),{custom:JX.cust().length?{by:uid,L:JX.cust()}:null}).catch(()=>toast('ما قدرنا نحفظ'));
+function custMeta(){const L=custOf();$('#custsum').textContent=L.length?L.map(c=>c.n).join('، '):'أسماء ربعكم أو مواضيعكم، تنحفظ عندك وتطلع في 6 ألعاب';
+  if(!isHost()||custAt===code+uid)return;custAt=code+uid;const M=JX.cust(),c=meta.custom;
+  if(c&&Array.isArray(c.w)&&!M.length){JX.ls.set('jm_cust',L);custPut();return}/* فئة قديمة كانت في الغرفة بس */
+  if(M.length&&(!L.length||c.by===uid&&JSON.stringify(L)!==JSON.stringify(M)))custPut()}
+$('#custbox').addEventListener('click',()=>{if(isHost())JX.custSheet(custPut)});
+$('#hallb').addEventListener('click',()=>JX.hallSheet());
 /* أحداث */
 $('#mk').addEventListener('click',createRoom);$('#ownin')&&$('#ownin').addEventListener('click',ownerIn);$('#ownl')&&$('#ownl').addEventListener('click',ownerIn);ownerUI();(auth.authStateReady?auth.authStateReady():Promise.resolve()).then(ownerUI);onAuthStateChanged(auth,()=>ownerUI());
 $('#jn').addEventListener('click',()=>joinRoom($('#cd').value));
@@ -369,13 +380,25 @@ function renderTgList(){const el=$('#tglist');if(!el)return;
   const last=meta&&meta.last;const ag=$('#again');const lg=last&&(TGR().find(x=>x.id===last.id)||GAMES.find(x=>x.id===last.id));
   ag.hidden=!lg||!isHost();if(lg)ag.textContent='↻ أعد آخر لعبة: '+lg.name;}
 
+/* فلتر الألعاب للمضيف: الوضع، واللي يناسب عدد اللاعبين الموجودين */
+let FLT=null;
+function gameMin(){const M={bara:{solo:3,max:12},mafia:{solo:4,max:16},mathalha:{teams:4,max:30},shifra:{teams:4,max:20}};
+  TGR().forEach(g=>{const m=(g.set||[]).find(s=>s.k==='mode'),ks=(m?m.opts.map(o=>o[0]):[]).filter(k=>['solo','teams','coop'].includes(k));const o={max:+((String(g.players||'').match(/إلى (\d+)/)||[])[1]||99)};
+    (ks.length?ks:[g.solo?'solo':'teams']).forEach(k=>o[k]=k==='teams'?Math.max(g.min||2,(g.minTeam||1)*2):(g.min||2));M[g.id]=o});return M}
+function renderFlt(){const el=$('#flt');if(!el)return;const cards=()=>[...document.querySelectorAll('#list .gc,#tglist [data-tg]')];
+  if(!isHost()){el.hidden=true;cards().forEach(c=>c.classList.remove('jxhid'));return}
+  el.hidden=false;if(FLT){FLT.draw();return}FLT=JX.filter(el,{key:'jm_flt_on',m:gameMin(),n:()=>Math.max(1,teamPlayers().filter(p=>!p.off).length),cards})}
+
 /* الإعدادات */
 const CFGK=id=>'jm_cfg_'+id;
 function defCfg(g){const c={};(g.set||[]).forEach(s=>{if(s.t==='cats')c[s.k]=[];else c[s.k]=s.d});return c}
-function loadCfg(g){let c=defCfg(g);try{const s=JSON.parse(localStorage.getItem(CFGK(g.id))||'null');if(s){c={...c,...s};/* لمّح باللون: الرقم القديم كان "كم مرة لكل واحد" */if(g.id==='lawn'&&!s._r2&&/^[123]$/.test(String(s.rounds)))c.rounds='p'+s.rounds}}catch(e){}c._r2=1;return c}
+function loadCfg(g){let c=defCfg(g);try{const s=JSON.parse(localStorage.getItem(CFGK(g.id))||'null');if(s){c={...c,...s};/* لمّح باللون: الرقم القديم كان "كم مرة لكل واحد" */if(g.id==='lawn'&&!s._r2&&/^[123]$/.test(String(s.rounds)))c.rounds='p'+s.rounds}}catch(e){}c._r2=1;return catFix(g,c)}
 function saveCfg(g,c){if(tourIx!=null)return;try{localStorage.setItem(CFGK(g.id),JSON.stringify(c))}catch(e){}}
 let setG=null,setC=null,sheetMode='set';
-function catsOf(g){const d=window['TG_CATS_'+g.id]||[];if(g.id==='taboo'&&meta&&meta.custom&&meta.custom.w)return [{id:'custom',n:meta.custom.n,ic:'⭐'}].concat(d);return d}
+const CUG=['taboo','kalima','huruf'];
+function catsOf(g){const d=window['TG_CATS_'+(g.id==='kalima'?'huruf':g.id)]||[];if(!CUG.includes(g.id))return d;return custOf().filter(c=>g.id!=='huruf'||JX.custHuruf([c]).length>=5).map(c=>({id:c.id,n:c.n,ic:'⭐'})).concat(d)}
+/* فئة خاصة انحذفت ما تبقى مختارة */
+function catFix(g,c){if(CUG.includes(g.id)&&Array.isArray(c.cats)&&c.cats.length){const k=catsOf(g).map(x=>x.id);c={...c,cats:c.cats.filter(x=>k.includes(x))}}return c}
 function cfgSummary(g,c){return (g.set||[]).map(s=>{const v=c[s.k];if(s.only&&(s.only==='teams')!==isTeamsCfg(g,c))return '';
   if(s.t==='time')return v?`⏱ ${v} ث`:'⏱ بدون وقت';
   if(s.t==='diff')return ({mix:'منوّع',easy:'سهل',mid:'متوسط',hard:'صعب'})[v]||'منوّع';
@@ -433,8 +456,8 @@ async function startTg(g,cfg){if(!isHost())return;
     const need=g.minTeam||1;if(cnt[0]<need||cnt[1]<need){toast(`كل فريق يبي ${need} على الأقل`);return}
     if(false){const cap={};[0,1].forEach(t=>{const mem=teamPlayers().map(p=>({...p,t:up['members/'+p.uid+'/t']!=null?+up['members/'+p.uid+'/t']:p.t})).filter(p=>p.t===t&&!p.off);if(!mem.length)return;const cur=meta.cap&&meta.cap[t];const i=mem.findIndex(p=>p.uid===cur);cap[t]=mem[(i+1)%mem.length].uid});up['meta/cap']=cap}}
   const scr=screenOn();const engine=hostPlays()?(scr?scr[0]:uid):uid;
-  if(g.id==='taboo'&&(cfg.cats||[]).includes('custom')&&meta.custom&&meta.custom.w)cfg={...cfg,custom:meta.custom.w.slice(0,200)};
-  Object.assign(up,{pub:null,priv:null,act:null,team:null,sug:null,eng:null,'meta/game':g.id,'meta/gs':(meta.gs||0)+1,'meta/cfg':clean(cfg),'meta/engine':engine,'meta/last':{id:g.id,cfg:clean(cfg)}});if(tourGo===g.id)up['meta/tour/gs']=(meta.gs||0)+1;tourGo=null;
+  cfg=catFix(g,cfg);delete cfg.custom;if(CUG.includes(g.id)){const L=custOf().filter(c=>(cfg.cats||[]).includes(c.id));if(L.length)cfg={...cfg,custom:L}}
+  Object.assign(up,{pub:null,priv:null,act:null,team:null,sug:null,eng:null,'meta/game':g.id,'meta/gs':(meta.gs||0)+1,'meta/cfg':clean(cfg),'meta/engine':engine,'meta/last':{id:g.id,cfg:clean(cfg)}});if(tourGo===g.id){up['meta/tour/gs']=(meta.gs||0)+1;up['meta/tour/gt']=Date.now()}tourGo=null;
   try{await update(R(),up)}catch(e){console.error(e);toast('ما قدرنا نفتح اللعبة')}}
 function again(){tourGo=null;const l=meta&&meta.last;if(!l)return;const g=TGR().find(x=>x.id===l.id);if(g){startTg(g,{...defCfg(g),...(l.cfg||{})});return}startGame(l.id)}
 
@@ -451,13 +474,15 @@ function openTour(edit){if(!isHost())return;tourEdit=!!edit;const t=meta.tour;to
 function drawTourSet(){sheetMode='tour';tourIx=null;const o=$('#tgset'),D=tourD,st=o.querySelector('.box')?o.querySelector('.box').scrollTop:0;
   o.innerHTML=`<div class="box sbox"><h3>🏆 ${tourEdit?'عدّل الألعاب الباقية':'بطولة السهرة'}</h3>
   ${tourEdit?'':`<div class="srow"><p class="fl">نوع البطولة</p><div class="scs">${[['solo','👤 أفراد'],['teams','👥 فريقين ثابتين']].map(([k,l])=>`<button class="sc ${D.md===k?'on':''}" data-tmd="${k}">${l}</button>`).join('')}</div><p class="nnote">${D.md==='solo'?'كل واحد نقاطه له. وإذا اللعبة فريقين، كل لاعبي الفريق الفايز ياخذون نقاط المركز الأول':'تقسمون الفرق مرة وحدة، وتبقى نفسها لآخر البطولة'}</p></div>`}
-  <div class="srow"><p class="fl">الألعاب بالترتيب (${D.L.length})</p><div class="tpl">${D.L.map((x,i)=>{const g=gById(x.id);return `<div class="tpi"><i>${i+1}</i><b>${g.icon} ${esc(g.name)}<small>${g.old?'إعداداتها تختارونها إذا فتحت':esc(cfgSummary(g,tourCfg(g,D.md,x.c)))}</small></b><button data-tcf="${i}" ${g.old?'disabled':''} aria-label="إعدادات">⚙</button><button data-tup="${i}" ${i?'':'disabled'} aria-label="قدّمها">▲</button><button data-tdn="${i}" ${i<D.L.length-1?'':'disabled'} aria-label="أخّرها">▼</button><button data-trm="${i}" aria-label="احذفها">✕</button></div>`}).join('')||'<p class="nnote">اضغط على الألعاب تحت عشان تضيفها، بأي عدد تبيه</p>'}</div></div>
+  ${tourEdit?'':`<div class="srow"><p class="fl">⚡ سهرة جاهزة: كم عندكم وقت؟</p><div class="scs">${JX.PLANS.map(([m,l])=>`<button class="sc" data-tpl="${m}">${l}</button>`).join('')}</div><p class="nnote">نختار ألعاب تناسب عددكم الحين (${onPl().length})، وتقدر تعدّلها</p></div>`}
+  <div class="srow"><p class="fl">الألعاب بالترتيب (${D.L.length})</p><div class="tpl">${D.L.map((x,i)=>{const g=gById(x.id);return `<div class="tpi"><i>${i+1}</i><b>${g.icon} ${esc(g.name)}<small>${g.old?'إعداداتها تختارونها إذا فتحت':esc(cfgSummary(g,tourCfg(g,D.md,x.c)))}</small></b><button data-tcf="${i}" ${g.old?'disabled':''} aria-label="إعدادات">⚙</button><button data-tup="${i}" ${i?'':'disabled'} aria-label="قدّمها">▲</button><button data-tdn="${i}" ${i<D.L.length-1?'':'disabled'} aria-label="أخّرها">▼</button><button data-trm="${i}" aria-label="احذفها">✕</button></div>`}).join('')||'<p class="nnote">اضغط على الألعاب تحت عشان تضيفها، بأي عدد تبيه</p>'}</div>${D.L.length?`<p class="nnote">⏱ حوالي ${JX.estTxt(JX.estSum(D.L,Math.max(2,onPl().length)))} (تقديري، ويتغير حسب إعداداتكم)</p>`:''}</div>
   <div class="srow"><p class="fl">أضف لعبة</p><div class="scs">${allG().map(g=>`<button class="sc" data-tad="${g.id}">${g.icon} ${esc(g.name)}</button>`).join('')}</div><button class="b3 sm" data-trnd>🎲 ضف لعبة عشوائية</button></div>
   <p class="nnote">النقاط بعد كل لعبة حسب المركز: الأول 10، الثاني 7، الثالث 5، والباقي 2</p>
   <button class="b1" data-tgo ${D.L.length?'':'disabled'}>${tourEdit?'✓ احفظ':D.md==='teams'?'التالي: قسّم الفرق':'🏆 ابدأ البطولة'}</button><button class="b3 sm" data-tx>إلغاء</button></div>`;o.hidden=false;o.querySelector('.box').scrollTop=st}
 function tourClick(e){const D=tourD,b=e.target.closest('button');if(e.target.id==='tgset'||b&&b.hasAttribute('data-tx')){sheetMode='set';$('#tgset').hidden=true;return}if(!b||b.disabled)return;const d=b.dataset;
   const mv=(i,k)=>{const x=D.L[i];D.L[i]=D.L[i+k];D.L[i+k]=x};
   if(d.tmd)D.md=d.tmd;else if(d.tad){if(D.L.length>=40)return toast('الحد 40 لعبة');D.L.push({id:d.tad});toast('انضافت '+gById(d.tad).name+' ✓')}
+  else if(d.tpl!=null){const n=onPl().length,L=JX.plan(gameMin(),n,D.md,+d.tpl);if(!L.length)return toast(n<2?'يبي لاعبين على الأقل في الغرفة':'ما لقينا ألعاب تناسب عددكم ونوع البطولة');D.L=L;toast('رتبنا لكم السهرة ⚡')}
   else if(d.trnd!=null){const n=teamPlayers().filter(p=>!p.off).length;const c=allG().filter(g=>!D.L.some(x=>x.id===g.id)&&(g.old?n>=4:n>=(g.min||2)));const g=(c.length?c:allG())[Math.floor(Math.random()*(c.length||allG().length))];D.L.push({id:g.id})}
   else if(d.trm!=null)D.L.splice(+d.trm,1);else if(d.tup!=null)mv(+d.tup,-1);else if(d.tdn!=null)mv(+d.tdn,1);
   else if(d.tcf!=null){const i=+d.tcf,g=gById(D.L[i].id);const c=tourCfg(g,D.md,D.L[i].c);openSettings(g);tourIx=i;setC={...loadCfg(g),...c};drawSettings();return}
@@ -487,7 +512,7 @@ function tourPts(){const w=frame.contentWindow,pl=teamPlayers();const nm=u=>(mem
   if(meta.tour.md==='teams'){const av=[0,1].map(t=>{const m=out.filter(([n])=>pl.some(p=>p.name===n&&p.t===t));return m.length?m.reduce((s,x)=>s+x[1],0)/m.length:0});return [[0,av[0]>=av[1]?10:7],[1,av[1]>=av[0]?10:7]]}
   return out}
 let tourBusy=null;
-setInterval(()=>{if(!tourOn()||!isHost()||!curGame||meta.tour.gs!==curGs||tourBusy===curGs)return;let p=null;try{p=tourPts()}catch(e){console.warn('tour',e);return}if(!p)return;tourBusy=curGs;const t=meta.tour;
+setInterval(()=>{if(!tourOn()||!isHost()||!curGame||meta.tour.gs!==curGs||tourBusy===curGs)return;let p=null;try{p=tourPts()}catch(e){console.warn('tour',e);return}if(!p)return;tourBusy=curGs;const t=meta.tour;if(t.gt)JX.durAdd(curGame,t.gt);
   update(R('meta/tour'),{H:(t.H||[]).concat([{id:curGame,p}]),i:(t.i||0)+1,gs:null}).then(()=>toast('🏆 انحسبت نقاط البطولة')).catch(()=>{tourBusy=null})},700);
 function renderTour(){const el=$('#tour'),b=$('#tourb');if(!el)return;const t=meta&&meta.tour,H=isHost();b.hidden=!H||!!t||isScreen();el.hidden=!t;if(!t)return;
   const L=t.L||[],i=t.i||0,S=tourSum(t),nmO=k=>t.md==='teams'?`<span style="color:${tInfo(+k).c}">${tInfo(+k).sh} ${esc(tInfo(+k).n)}</span>`:JX.av(k)+esc(k);const over=i>=L.length,top=S.filter(x=>x[1]===S[0][1]),played=(t.H||[]).length;
@@ -496,12 +521,13 @@ function renderTour(){const el=$('#tour'),b=$('#tourb');if(!el)return;const t=me
   const nx=!over&&gById(L[i].id);const tie=over&&top.length>1&&played;
   el.innerHTML=`<div class="trh"><h3>🏆 بطولة السهرة</h3><em>${over?'خلصت الألعاب':`لعبة ${i+1} من ${L.length}`}</em></div>${rows}<ol class="trl">${L.map((x,j)=>`<li class="${j<i?'d':j===i?'n':''}">${gById(x.id).icon} ${esc(gById(x.id).name)}</li>`).join('')}</ol>
   ${H?(over?(tie?`<p class="small">تعادل على المركز الأول! لعبة زيادة والكل يلعب، ونكمل لين يتقدم واحد</p><button class="b1" data-tact="tie">⚔️ لعبة حسم</button>`:`<button class="b1" data-tact="end">🏁 توّج البطل</button>`):`<button class="b1" data-tact="play">▶ ابدأ ${esc(nx.name)}</button>`)+`<div class="trow">${over?'':'<button class="b3 sm" data-tact="skip">⏭ تخطَّها</button>'}<button class="b3 sm" data-tact="edit">✏️ ${over?'أضف ألعاب':'عدّل الألعاب'}</button></div>${over&&!tie?'':'<button class="lnk" data-tact="stop">أنهِ البطولة الحين</button>'}`:`<p class="small">${over?'ننتظر المضيف يتوّج البطل':'اللعبة الجاية: '+esc(nx.name)}</p>`}`}
+function tourEnd(){const t=meta.tour;update(R('meta/tour'),{st:'done'}).then(()=>{if(!(t.H||[]).length)return;const S=tourSum(t),W=S.filter(x=>x[1]===S[0][1]);JX.hallTour(W.flatMap(x=>t.md==='teams'?teamPlayers().filter(p=>p.t===+x[0]).map(p=>p.name):[x[0]]))}).catch(()=>toast('ما ضبط، جرّب مرة ثانية'))}
 $('#tourb').addEventListener('click',()=>openTour(false));
 $('#tour').addEventListener('click',e=>{const b=e.target.closest('[data-tact]');if(!b||!isHost())return;const t=meta.tour,a=b.dataset.tact,up=o=>update(R('meta/tour'),o).catch(()=>toast('ما ضبط، جرّب مرة ثانية'));
   if(a==='play')tourPlay();else if(a==='skip')confirmBox('تتخطون '+gById(t.L[t.i||0].id).name+'؟','ما تنحسب عليها نقاط','إيه، نتخطاها',()=>{const L=t.L.slice();L.splice(t.i||0,1);up({L:L.length?L:null})});
-  else if(a==='edit')openTour(true);else if(a==='end')up({st:'done'});
+  else if(a==='edit')openTour(true);else if(a==='end')tourEnd();
   else if(a==='tie'){const g=gById('kahoot');up({L:(t.L||[]).concat([{id:'kahoot',c:{...defCfg(g),mode:t.md,rounds:5}}])}).then(()=>setTimeout(tourPlay,250))}
-  else if(a==='stop')confirmBox('تنهون البطولة الحين؟','ينتوّج صاحب أعلى نقاط للحين','إيه، أنهها',()=>up({st:'done'}));
+  else if(a==='stop')confirmBox('تنهون البطولة الحين؟','ينتوّج صاحب أعلى نقاط للحين','إيه، أنهها',tourEnd);
   else if(a==='new'){update(R('meta'),{tour:null}).then(()=>openTour(false))}else if(a==='hide')update(R('meta'),{tour:null})});
 
 /* جدول السهرة */
