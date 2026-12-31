@@ -14,7 +14,8 @@ const css=`.tcard{border:var(--ol);border-radius:18px;overflow:hidden;box-shadow
 .wl{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .wl span{border-radius:999px;padding:3px 10px;font-weight:700;font-size:14px}
 .wl .k{background:#e6fcf5;color:#087f5b}.wl .x{background:#ffe3e3;color:#c92a2a;text-decoration:line-through}.wl .s{background:#f1f3f5;color:#495057}
-.bsheet{display:grid;gap:8px}`;
+.bsheet{display:grid;gap:8px}
+.tcard{flex-shrink:0}@media(max-height:700px){.tcard .tw{padding:8px 10px}.tcard ul{grid-template-columns:1fr 1fr;padding:8px 10px}.tcard li{font-size:15px;padding:4px 8px}}`;
 document.getElementById('gamecss').textContent=css;
 const D=()=>window.TG_DATA_taboo||{c:[]};
 function pool(ctx){const c=ctx.cfg();let p=D().c;if(c.cats&&c.cats.length)p=p.filter(x=>c.cats.includes(x.c));if(c.diff&&c.diff!=='mix')p=p.filter(x=>x.d===({easy:1,mid:2,hard:3})[c.diff]);if(Array.isArray(c.custom))p=p.concat(JX.custItems(JX.custNorm(c.custom)));/* خلصت كلمات الفئة؟ نكمل من الباقي بدل ما يوقف الدور */return ctx.unseen(p,1).length?p:D().c}
@@ -55,7 +56,7 @@ TG.register({
     if(Math.random()<.5)E.eng.seq=E.eng.seq.map(t=>1-t);startTurn(E,ctx)},
   ctl(E,c,a,ctx){
     if(c==='go'&&E.pub.phase==='ready'){E.pub.phase='play';ctx.setTimer(+E.pub.cfg.time||60,'turn');advance(E,ctx)}
-    else if(c==='next'&&E.pub.phase==='turnEnd'){E.pub.k++;nextTurn(E,ctx)}
+    else if(c==='next'&&E.pub.phase==='turnEnd'&&!E.pub.judge){E.pub.k++;nextTurn(E,ctx)}
     else if(c==='skipExp'&&E.pub.phase==='ready'){const T=E.pub.turn;const mem=ctx.active(T.t);const u=ctx.rotSwap(T.t,mem,T.exp,0);if(u){T.exp=u;ctx.log('تغيّر الشارح: '+ctx.name(u))}else ctx.log('ما فيه لاعب ثاني متصل بالفريق')}
   },
   act(E,u,a,ctx){const T=E.pub.turn;if(!T)return;
@@ -88,7 +89,7 @@ TG.register({
     if(E.pub.phase==='ready'){const mem=ctx.active(T.t);if(!mem.length)return false;ctx.log(ctx.name(T.exp)+' طلع، الشرح للي بعده');T.exp=ctx.rot(T.t,mem,0)||mem[0].uid;return true}
     if(E.pub.phase==='play'){endTurn(E,ctx,'الشارح طلع من الغرفة');return true}return false},
   timeout(E,k,ctx){if(k==='turn'&&E.pub.phase==='play')endTurn(E,ctx,'خلص الوقت')},
-  bar(V){const P=V.pub;if(P.phase==='ready')return [{c:'go',l:'▶ ابدأ الدور'},{c:'skipExp',l:'🔄 تغيير لاعب',cls:''}];if(P.phase==='turnEnd')return [{c:'next',l:'الدور اللي بعده ◀'}];return []},
+  bar(V){const P=V.pub;if(P.phase==='ready')return [{c:'go',l:'▶ ابدأ الدور'},{c:'skipExp',l:'🔄 تغيير لاعب',cls:''}];if(P.phase==='turnEnd')return P.judge?[]:[{c:'next',l:'الدور اللي بعده ◀'}];return []},
   view(V){const P=V.pub,esc=V.esc,T=P.turn;if(P.phase==='end')return TG_winTeams(V);if(!T)return V.wait('لحظات…');
     const TT=V.teams[T.t],OT=V.teams[1-T.t];const lim=+P.cfg.loss||3;const role=V.role;
     const head=`<div class="card" style="--gc:${TT.c}"><span class="tag" style="background:${TT.c}">${P.tb?'دور الحسم':`الدور ${T.no} من ${P.total}`} • ${esc(TT.n)}</span><p class="qt">الشارح: ${esc(V.name(T.exp))}</p></div>`;
@@ -115,8 +116,8 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-go]')){TGV.act({k:'go'});TG.SND.ok();return}
   const tb=e.target.closest('[data-tb]');if(tb){TGV.act({k:tb.dataset.tb});if(tb.dataset.tb==='ok'){TG.SND.ok();TGV.flash('#12b886')}else TG.SND.tap();TGV.vib(25);tb.disabled=true;setTimeout(()=>tb.disabled=false,350);return}
   if(e.target.closest('[data-burn]')){const c=TGV.team.card;if(!c)return;const m=document.getElementById('menu');
-    m.innerHTML=`<div class="sheet"><h3>🔥 وش اللي قاله؟</h3><div class="bsheet">${c.b.map((x,i)=>`<button class="btn s" data-why="${i}">${TGV.esc(x)}</button>`).join('')}<button class="btn s" data-why="w">الكلمة نفسها أو جزء منها</button><button class="btn s" data-why="s">إشارة أو تمثيل</button><button class="btn" data-menux>إلغاء</button></div></div>`;m.hidden=false;m.dataset.cid=(TGV.team.cardId||'');return}
-  const wy=e.target.closest('[data-why]');if(wy){const m=document.getElementById('menu');m.hidden=true;const P2=TGV.pub;TGV.act({k:'burn',why:wy.dataset.why,cid:curId()});TG.SND.burn();TGV.flash('#ff6b00');TGV.vib([60,40,60]);return}
+    m.innerHTML=`<div class="sheet"><h3>🔥 وش اللي قاله؟</h3><div class="bsheet">${c.b.map((x,i)=>`<button class="btn s" data-why="${i}">${TGV.esc(x)}</button>`).join('')}<button class="btn s" data-why="w">الكلمة نفسها أو جزء منها</button><button class="btn s" data-why="s">إشارة أو تمثيل</button><button class="btn" data-menux>إلغاء</button></div></div>`;m.hidden=false;m.dataset.cid=String(curId());return}
+  const wy=e.target.closest('[data-why]');if(wy){const m=document.getElementById('menu');m.hidden=true;if(m.dataset.cid!==String(curId())||TGV.pub.phase!=='play'){TG.toast('راحت البطاقة، ما انحسبت');return}TGV.act({k:'burn',why:wy.dataset.why,cid:curId()});TG.SND.burn();TGV.flash('#ff6b00');TGV.vib([60,40,60]);return}
   const ob=e.target.closest('[data-obj]');if(ob){TGV.act({k:'tobj',id:ob.dataset.obj});ob.disabled=true;return}
 });
 function curId(){/* رقم البطاقة الحالية: نطابقه بالكلمة عند المحرك */const P=TGV.pub;return P.turn?P.turn.cid:null}

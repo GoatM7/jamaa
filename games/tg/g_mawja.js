@@ -7,13 +7,13 @@ const pt=d=>d<=4?4:d<=10?3:d<=17?2:0;
 const r1=x=>Math.round(x*10)/10;
 function start(E,ctx){const P=E.pub;P.k++;if(P.k>=P.n)return finish(E,ctx);const pl=ctx.players().filter(p=>p.on&&(solo(E)||p.t>=0));let g=null;
   if(solo(E)){const pp=P.tb?0:(E.eng.pp||0);const u=ctx.rot('a',pl,pp);g=pl.find(p=>p.uid===u)||null;if(g&&pp)P.n=P.k+1+ctx.rotLeft('a',pl,pp)}
-  else{let t=P.k%2===0?E.eng.first:1-E.eng.first;const u=ctx.rot(t,ctx.active(t),0);g=pl.find(p=>p.uid===u)||null}
+  else{let t=P.k%2===0?E.eng.first:1-E.eng.first;let u=ctx.rot(t,ctx.active(t),0);/* الفريق كله منقطع: الدور للثاني بدل ما تنتهي اللعبة */if(!u&&ctx.active(1-t).length){t=1-t;u=ctx.rot(t,ctx.active(t),0)}g=pl.find(p=>p.uid===u)||null}
   if(!g){ctx.log('ما فيه لاعبين متصلين، نوقف اللعبة');return finish(E,ctx,1)}give(E,ctx,g)}
 function give(E,ctx,g){Object.keys(E.priv).forEach(u=>{if(E.priv[u])delete E.priv[u].target});const it=ctx.pick(D().q,1)[0];const tg=5+Math.floor(Math.random()*91);E.eng.target=tg;const P=E.pub;
   P.T={g:g.uid,t:solo(E)?-1:g.t,no:P.k+1,clue:null,l:it.l,r:it.r};E.priv[g.uid]={...(E.priv[g.uid]||{}),target:tg};TG.ED.reset(E);P.picks={};E.eng.picks={};P.rev=null;P.phase='clue';ctx.setTimer(+P.cfg.ctime||60,'clue')}
 const gs=(E,ctx)=>ctx.players().filter(p=>p.on&&p.uid!==E.pub.T.g&&(solo(E)||p.t===E.pub.T.t));
 function settle(E,ctx){if(E.pub.phase!=='pick')return;const g=gs(E,ctx);TG.ED.settle(E,g.length>0&&g.every(p=>E.eng.picks[p.uid]!=null))}
-function toPick(E,ctx,c){E.pub.T.clue=c;E.pub.phase='pick';ctx.setTimer(+E.pub.cfg.time||40,'pick')}
+function toPick(E,ctx,c){E.pub.T.clue=c;E.pub.phase='pick';if(!gs(E,ctx).length){ctx.log('ما فيه أحد متصل يخمّن');return reveal(E,ctx)}ctx.setTimer(+E.pub.cfg.time||40,'pick')}
 function reveal(E,ctx){ctx.clearTimer();const P=E.pub,tg=E.eng.target,ps={};for(const u in E.eng.picks)ps[u]=pt(Math.abs(E.eng.picks[u]-tg));
   const v=Object.values(ps),av=v.length?v.reduce((a,b)=>a+b,0)/v.length:0;let gp=0;
   if(solo(E)){gp=Math.round(av);for(const u in ps)P.ps[u]=(P.ps[u]||0)+ps[u];P.ps[P.T.g]=(P.ps[P.T.g]||0)+gp}else{gp=r1(av);P.score[P.T.t]=r1(P.score[P.T.t]+gp)}
@@ -35,7 +35,7 @@ TG.register({data:true,
       if(a.k==='ed'){if(E.eng.picks[u]==null)return;if(a.on)P.ed[u]=u;else delete P.ed[u];return settle(E,ctx)}
       if(a.k==='pick'&&a.no===P.T.no&&(E.eng.picks[u]==null||a.ed||P.ed[u]===u)){const v=Math.round(+a.v);if(!(v>=0&&v<=100))return;E.eng.picks[u]=v;P.picks[u]=1;delete P.ed[u];TG.ED.mine(E,[u],'m'+P.T.no,v,u);settle(E,ctx)}}},
   onPlayers(E,ctx){settle(E,ctx)},
-  onDrop(E,ctx){const P=E.pub;if(P.phase==='clue'&&P.T&&!ctx.players().some(p=>p.uid===P.T.g&&p.on)){ctx.log(ctx.name(P.T.g)+' طلع، الدور للي بعده');ctx.clearTimer();P.k--;start(E,ctx);return true}settle(E,ctx);return true},
+  onDrop(E,ctx){const P=E.pub;if(P.phase==='clue'&&P.T&&!ctx.players().some(p=>p.uid===P.T.g&&p.on)){ctx.log(ctx.name(P.T.g)+' طلع، الدور للي بعده');if(solo(E)&&!P.tb)ctx.rotBack('a',P.T.g);ctx.clearTimer();P.k--;start(E,ctx);return true}settle(E,ctx);return true},
   timeout(E,k,ctx){if(E.pub.phase==='clue')toPick(E,ctx,'(انتهى وقت التلميح)');else if(E.pub.phase==='pick')reveal(E,ctx)},
   bar(V){const P=V.pub;if(['ready','rev','tbready'].includes(P.phase))return [{c:'next',l:P.phase==='rev'&&P.k+1>=P.n?'🏁 النتيجة':P.phase==='ready'?'▶ ابدأ':'▶ الدور التالي'}];if(P.phase==='pick')return [{c:'next',l:'اكشف الآن'}];if(P.phase==='clue')return [{c:'next',l:'بدون تلميح'},{c:'newq',l:'⏭ مقياس ثاني',cls:''},{c:'chp',l:'🔄 تغيير لاعب',cls:''}];return []},
   view(V){const P=V.pub,T=P.T;
@@ -46,7 +46,7 @@ TG.register({data:true,
     if(P.phase==='clue'){if(H)return head+`<div class="card">${dial(T,{tg})}<p class="hint">المؤشر لازم يوقف في المنطقة الملونة. وش الشي اللي مكانه هنا بالضبط؟</p><div class="sgrow" data-qid="c"><input class="tin" data-k="mc-${T.no}" maxlength="30" placeholder="تلميحك (كلمة أو كلمتين)" autocomplete="off" enterkeyhint="send"><button class="btn p" data-direct data-mcl>أرسل</button></div></div>`;
       return head+`<div class="card">${dial(T,{})}</div>`+V.wait(`${esc(V.name(T.g))} يفكر بتلميح…`,'')}
     const n=Object.keys(P.picks||{}).length,tot=V.players().filter(p=>p.on&&p.uid!==T.g&&(V.solo||p.t===T.t)).length;const prog=`<p class="hint">حددوا ${n} من ${tot}</p>${V.edNote()}`;
-    if(P.phase==='pick'){if(!G)return head+`<div class="card">${dial(T,H?{tg}:{})}</div><p class="hint">${H?'لا تعلّق ولا تبيّن شي بوجهك 😶':'الفريق الثاني يحدد مكانه'}</p>`+prog;
+    if(P.phase==='pick'){if(!G)return head+`<div class="card">${dial(T,H?{tg}:{})}</div><p class="hint">${H?'لا تعلّق ولا تبيّن شي بوجهك 😶':V.solo?'الكل يحدد مكانه':V.role==='player'?'الفريق الثاني يحدد مكانه':esc(V.teams[T.t].n)+' يحدد مكانه'}</p>`+prog;
       const my=V.my('m'+T.no),ed=P.ed&&P.ed[V.me];
       if(P.picks[V.me]&&!ed)return head+`<div class="card">${dial(T,{v:my?my.v:null})}</div>`+V.sentBox(null,{t:'✓ ثبّت مكانك'})+prog;
       if(S.no!==T.no){S.no=T.no;S.v=50}if(ed&&my&&S.n!==my.n){S.n=my.n;S.v=my.v}

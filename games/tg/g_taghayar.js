@@ -11,6 +11,7 @@ const G=TGROUND({myTxt:(q,v)=>q.grid[v],cd:true,kind:'choice',each:true,teamAvg:
   score(E,subs,ctx){const a=E.eng.sec.cell;const ok=Object.entries(subs).filter(([k,s])=>+s.v===a).sort((x,y)=>x[1].ts-y[1].ts);const pts={};for(const k in subs)pts[k]=0;ok.forEach(([k],i)=>pts[k]=i===0?3:2);return {pts,ok:ok.map(x=>x[0])}},
   memView(V,q){return `<p class="hint" style="font-weight:800">احفظ الشبكة! 🧠</p>${grid(q,null,V)}`},
   inputView(V,q,my){return `<p class="hint">وش الخانة اللي تغيرت؟ اضغطها</p>${grid(q,'pick',V,my?+my.v:null)}`},
+  watchView(V,q){return grid(q,null,V)},
   qView(V,q){return ''},
   secretView(V){const s=V.eng&&V.eng.sec;return s?`الخانة ${s.cell+1}: ${s.old} ← ${s.nw}`:''},
   revView(V,q,r){const nm=k=>/^[01]$/.test(k)?`${V.teams[k].sh} ${V.esc(V.teams[k].n)}`:V.av(k)+V.esc(V.name(k));

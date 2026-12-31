@@ -23,8 +23,9 @@ const AR={
     s=s.replace(/[\u0660-\u0669]/g,d=>d.charCodeAt(0)-0x660).replace(/[\u06F0-\u06F9]/g,d=>d.charCodeAt(0)-0x6F0);
     s=s.replace(/[\u064B-\u065F\u0670\u0640]/g,'');            // تشكيل وتطويل
     s=s.replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي');
+    s=s.replace(/c\+\+/g,'cpp').replace(/([cf])#/g,'$1sharp').replace(/[\u060C\u061B\u061F\u066A-\u066D\u06D4]/g,' ');
     s=s.replace(/[^\u0600-\u06FFa-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
-    if(!keepAl)s=s.split(' ').map(w=>w.length>3&&w.startsWith('ال')?w.slice(2):w).join(' ');
+    if(!keepAl)s=s.split(' ').map(w=>{while(w.length>3&&w.startsWith('ال'))w=w.slice(2);return w}).join(' ');
     return s;
   },
   /* كلمات معروفة (إجابات ثانية في نفس البنك): لو كتب "غينيا" ما نقبلها على إنها غلطة إملائية من "كينيا" */
@@ -37,7 +38,7 @@ const AR={
     for(const a of acc||[]){let y=AR.norm(a,keepAl);if(noSp)y=y.replace(/ /g,'');if(!y)continue;if(x===y)return 'yes';if(/^[\d ]+$/.test(y)||/^[\d ]+$/.test(x))continue;const d=AR.lev(x,y);if(d<best){best=d;bl=y.length;ba=y}}
     /* auto: قبول تلقائي بدون حكم، فالكلمات القصيرة (4 حروف وأقل) لازم تطابق بالضبط عشان ما تنقبل كلمة ثانية مثل نمر/نهر */
     const lim=o.auto?(bl<=4?0:bl<=8?1:2):(bl<=4?1:bl<=8?2:3);
-    if(best<=lim&&!(o.auto&&AR.W&&ba.length===x.length&&AR.W.has(x))){AR.d=best;return 'near'}
+    if(best<=lim&&!(o.auto&&AR.W&&AR.W.has(x)&&!AR.same(x,ba))){AR.d=best;return 'near'}
     /* بدون مسافات: "ابوظبي" = "ابو ظبي" */
     const xs=x.replace(/ /g,'');for(const a of acc||[]){const ys=AR.norm(a,keepAl).replace(/ /g,'');if(ys&&ys===xs)return 'yes'}
     /* الكلمة المميزة من جواب بكلمتين: "نعناع" لـ"نعناع طائفي" (مو الكلمات العامة مثل كرة أو مدينة) */
@@ -45,6 +46,9 @@ const AR={
     return 'no';
   }
 };
+/* كلمتين معروفتين في البنك بس معناهم واحد: تنقبل وحدة بدل الثانية */
+AR.SM=[['نعامه','نعام'],['بسكويت','بسكوت'],['فراشه','فراش'],['سلم','سلالم']].map(g=>new Set(g));
+AR.same=(a,b)=>AR.SM.some(g=>g.has(a)&&g.has(b));
 /* كلمات تميّز بين شيئين (كوريا الجنوبية/الشمالية، غينيا/غينيا بيساو): ما نقبل نص الجواب فيها */
 AR.Q=new Set('جنوب شمال شرق غرب ديمقراطيه امريكيه بريطانيه فرنسيه جنوبيه شماليه شرقيه غربيه وسطي وسطى استوائيه بيساو جديده متحده عظمي كبري صغري الصغري الكبري الاولي الثانيه'.split(' ').map(w=>w));
 AR.GEN=new Set('كره كرة مدينه جزيره جبل نهر بحر برج قصر مسجد شارع سوق جامعه مطار ملعب حديقه متحف بنك شركه فريق نادي دوله مملكه امير ملك رئيس جهاز لعبه فيلم مسلسل سياره طياره قطار شجره زهره فاكهه عصير قهوه شاي كبير صغير جديد قديم ابيض اسود احمر اخضر ازرق اصفر عربي سعودي'.split(' ').map(w=>AR.norm(w)));
@@ -93,7 +97,10 @@ const IS_ENGINE=()=>engineUid()===ME;
 const V={pub:null,team:null,priv:null,sug:null,ready:false};
 let G=null;            // وحدة اللعبة
 let renderQ=false;
-function rerender(){if(renderQ)return;renderQ=true;const go=()=>{if(!renderQ)return;renderQ=false;render()};requestAnimationFrame(go);setTimeout(go,120)}
+/* ماوس: لو انرسمت الشاشة بين الضغطة ورفعها تضيع الضغطة، فننتظر الرفع */
+let mdown=0,mpend=false;document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')mdown=Date.now()},true);
+['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,()=>{mdown=0;if(mpend){mpend=false;setTimeout(rerender,0)}},true));
+function rerender(){if(mdown&&Date.now()-mdown<1500){if(!mpend){mpend=true;setTimeout(()=>{if(mpend){mpend=false;mdown=0;rerender()}},1500)}return}if(renderQ)return;renderQ=true;const go=()=>{if(!renderQ)return;renderQ=false;render()};requestAnimationFrame(go);setTimeout(go,120)}
 
 /* ========== المحرك ========== */
 /* تحويل رقم مكتوب بأي صيغة: ١٢٣، 1,000,000، 2,5، 3٫5 */
@@ -120,7 +127,7 @@ const ctx={
   clearTimer(){ENG.E.pub.tm=null;ENG.E.pub.hpause=false},
   timeLeft(){const tm=ENG.E.pub.tm;if(!tm)return 0;return tm.run?Math.max(0,(tm.end-R.now())/1000):tm.left},
   snap(label){const e=clone(ENG.E);if(e.pub.tm&&e.pub.tm.run)e.pub.tm.left=ctx.timeLeft();ENG.snaps.push({label,E:e});if(ENG.snaps.length>12)ENG.snaps.shift();ENG.E.pub.und=ENG.snaps.length},
-  log(txt){const E=ENG.E;E.pub.log=(E.pub.log||[]).concat([{t:txt,at:R.now()}]).slice(-30)},
+  log(txt){const E=ENG.E;/* طلب ما تنفّذ: المضيف يشوف السبب مباشرة بدل السجل */if(/^ما (فيه|بق)/.test(txt)&&isHost())try{tgToast(txt)}catch(e){}E.pub.log=(E.pub.log||[]).concat([{t:txt,at:R.now()}]).slice(-30)},
   /* الإرسال التلقائي: أكثر اقتراح عليه 👍، وفي الأرقام الوسيط */
   topSug(t,qid,kind){const S=ENG.sug[t]||{};const l=Object.values(S).filter(x=>x&&x.q===qid&&x.v!==''&&x.v!=null);if(!l.length)return null;
     if(kind==='num'){const v=l.map(x=>+x.v).filter(n=>!isNaN(n)).sort((a,b)=>a-b);if(!v.length)return null;const m=Math.floor(v.length/2);const md=(v[m-1]+v[m])/2;return v.length%2?v[m]:v.every(Number.isInteger)?Math.round(md):Math.round(md*100)/100}
@@ -143,6 +150,9 @@ const ctx={
   /* تغيير لاعب: يلعب اللي بعده بداله، واللي تغيّر يبقى دوره محفوظ وياخذه بعده */
   rotSwap(key,pool,cur,cap){const r=(ENG.E.eng.rot||{})[key];if(!r)return null;r.c=r.c||{};const on=pool.map(p=>p.uid||p).filter(u=>u!==cur);const n=r.o.length,j=r.o.indexOf(cur);if(j<0)return null;
     for(const lim of cap?[cap,0]:[0])for(let s=1;s<n;s++){const k=(j+s)%n,u=r.o[k];if(on.includes(u)&&(!lim||(r.c[u]||0)<lim)){r.o[j]=u;r.o[k]=cur;r.c[u]=(r.c[u]||0)+1;r.c[cur]=Math.max(0,(r.c[cur]||0)-1);r.i=(j+1)%n;return u}}return null},
+  /* صاحب الدور انقطع قبل ما يلعب: دوره ما ينحسب عليه، ويرجع له إذا دخل */
+  rotBack(key,u){const x=((ENG.E.eng.rot||{})[key]||{}).c;if(x&&x[u]>0)x[u]--},
+  li:s=>/^ال/.test(s)?'لل'+String(s).slice(2):'لـ'+s,
   rotLeft(key,pool,cap){const r=(ENG.E.eng.rot||{})[key]||{};const c=r.c||{};return pool.map(p=>p.uid||p).reduce((a,u)=>a+Math.max(0,cap-(c[u]||0)),0)},
   /* عدد الأدوار: رقم، أو "دور لكل لاعب" (p1 / p2 / p3) */
   rnd:v=>{const m=/^p(\d)$/.exec(String(v||''));return m?{pp:+m[1]}:{n:+v||0}},
@@ -240,7 +250,7 @@ function handleAct(u,a){const E=ENG.E;if(!E)return;const host=meta().host;
   if(a.k==='vote'){const vt=E.pub.vote,j=E.pub.judge;if(!vt||vt.id!==a.id||!j)return;if(u===j.by)return;delete vt.y[u];delete vt.n[u];(a.v?vt.y:vt.n)[u]=1;flush();return}
   if(E.pub.holdAt&&typeof a._ts==='number'&&a._ts>E.pub.holdAt)a._ts=E.pub.holdAt;
   G.act(E,u,a,ctx);flush()}
-function loadData(){return new Promise(ok=>{if(window['TG_DATA_'+GID]||!G.data){ok();return}const s=document.createElement('script');s.src='data/'+GID+'.js?v=1798723734';s.onload=ok;s.onerror=()=>{console.error('data');ok()};document.head.appendChild(s)})}
+function loadData(){return new Promise(ok=>{if(window['TG_DATA_'+GID]||!G.data){ok();return}const s=document.createElement('script');s.src='data/'+GID+'.js?v=1798728008';s.onload=ok;s.onerror=()=>{console.error('data');ok()};document.head.appendChild(s)})}
 
 /* ---- تعديل الجواب بعد الإرسال: P.ed = من يعدّل الحين، P.gr = مهلة الخمس ثواني قبل الكشف ---- */
 const EDX={
@@ -277,7 +287,9 @@ const VIEW={
   name:u=>ctx.name(u),av:u=>window.JX?JX.av(ctx.name(u),'jxi'):'',players,
   act(o){R.act(o)},
   ctl(c,extra){R.act({k:'ctl',c,...(extra||{})})},
-  now:()=>R.now(),
+  now:()=>R.now(),li:s=>ctx.li(s),
+  /* وقت السؤال: يوقف مع الإيقاف المؤقت والحكم */
+  qnow(){return (V.pub&&V.pub.holdAt)||R.now()},
   left(){const tm=V.pub&&V.pub.tm;if(!tm)return null;return tm.run&&!(V.pub.paused)?Math.max(0,(tm.end-R.now())/1000):tm.left},
   teamChip(t,score,big){const T=teamsInfo()[t];return `<span class="tchip ${big?'big':''}" style="--tc:${T.c}"><i>${T.sh}</i>${esc(T.n)}${score!=null?`<b>${fmtN(score)}</b>`:''}</span>`},
   pChip(u,extra){const p=players().find(x=>x.uid===u);if(!p)return '';const T=p.t>=0?teamsInfo()[p.t]:null;return `<span class="pchip" ${T?`style="--tc:${T.c}"`:''}>${window.JX?JX.av(p.name,'jxi'):''}${esc(p.name)}${extra||''}</span>`},
@@ -311,7 +323,7 @@ function sugPanel(o){
     h+=cap?`<p class="hint">${o.pick!=null?'':'اضغط خيار، وبعدها أرسل'}</p><button class="btn p send" data-send ${capPick[qid]==null?'disabled':''}>أرسل${capPick[qid]!=null?' — '+esc(o.opts[capPick[qid]]):''}</button>`:`<p class="hint">اختيارك يطلع لفريقك كاقتراح، والكابتن ${esc(ctx.name(V.pub.cap&&V.pub.cap[t]))} هو اللي يرسل</p>`;
     return `<div class="sug" style="--tc:${T.c}">${h}</div>`;
   }
-  const inp=`<div class="sgrow"><input class="tin" data-k="sg-${qid}" ${kind==='num'?'inputmode="numeric" pattern="[0-9]*"':''} placeholder="${kind==='num'?'اكتب رقم':'اكتب اقتراحك'}" autocomplete="off" enterkeyhint="send"><button class="btn s" data-sgadd>${cap?'اختار':'اقترح'}</button></div>`;
+  const inp=`<div class="sgrow"><input class="tin" data-k="sg-${qid}" ${kind==='num'?'inputmode="decimal"':''} placeholder="${kind==='num'?'اكتب رقم':'اكتب اقتراحك'}" autocomplete="off" enterkeyhint="send"><button class="btn s" data-sgadd>${cap?'اختار':'اقترح'}</button></div>`;
   h+=inp;
   h+=`<div class="sgl">${list.length?list.map(s=>`<div class="sgi ${capPick[qid]===s.v?'cap':''}"><span class="who">${esc(ctx.name(s.u))}</span><b>${esc(kind==='num'?fmtN(s.v):s.v)}</b><button class="lk ${s.mine?'on':''}" data-lk="${s.u}" ${s.u===ME?'disabled':''}>👍 ${s.lk||''}</button>${cap?`<button class="use" data-use="${esc(String(s.v))}">اختار</button>`:''}</div>`).join(''):`<p class="hint">ما فيه اقتراحات للحين</p>`}</div>`;
   if(cap){const v=capPick[qid];h+=`<button class="btn p send" data-send ${v==null||v===''?'disabled':''}>أرسل${v!=null&&v!==''?' — '+esc(kind==='num'?fmtN(v):v):''}</button>`}
@@ -348,11 +360,11 @@ function render(){
   const jb=judgeBlock();
   const top=topBar(P||{});
   const bar=hostBar(P||{});
-  const ak=P?(P.phase||'')+'|'+((P.q&&P.q.qid)||'')+'|'+((P.turn&&P.turn.no)||'')+(P.i||''):'';const anim=ak!==render._ak;render._ak=ak;
-  app.innerHTML=`${myRole()==='org'?'<div class="orgband">لوحة المنظم — أنت الحكم وتشوف كل شي</div>':''}${top}<main id="main" class="main ${anim?'anim':''}">${jb}${body}${P&&P.phase==='rev'&&myRole()!=='screen'&&REPG.includes(GID)?JX.repBtn(GID+(P.i||0)+((P.q&&P.q.qid)||'')):''}</main>${bar}`;
+  const ak=P?(P.phase||'')+'|'+((P.q&&P.q.qid)||'')+'|'+((P.turn&&P.turn.no)||'')+(P.i||''):'';const anim=ak!==render._ak;render._ak=ak;if(P&&P.phase==='end'){if(!render._end)render._end=Date.now()}else render._end=0;const paused=!!(P&&P.hpause&&P.tm&&P.phase!=='end');
+  app.innerHTML=`${myRole()==='org'?'<div class="orgband">لوحة المنظم — أنت الحكم وتشوف كل شي</div>':''}${top}<main id="main" class="main ${anim?'anim':''} ${paused?'hp':''}">${paused?`<div class="hpz"><b>⏸</b><h3>المضيف وقّف اللعبة</h3><p>${isHost()?'اضغط «▶ كمّل» من الشريط تحت':'لحظات ونكمل من نفس المكان'}</p></div>`:''}${jb}${body}${P&&P.phase==='rev'&&myRole()!=='screen'&&REPG.includes(GID)?JX.repBtn(GID+(P.i||0)+((P.q&&P.q.qid)||'')):''}</main>${bar}`;
   $$('#app input[data-k]').forEach(i=>{if(keep.has(i.dataset.k))i.value=keep.get(i.dataset.k)});
   if(fk){const i=$(`#app input[data-k="${fk}"]`);if(i){i.focus({preventScroll:true});try{i.setSelectionRange(sel[0],sel[1])}catch(e){}}}
-  if($('#main'))$('#main').scrollTop=sc;
+  if($('#main')&&!anim)$('#main').scrollTop=sc;
   {/* شريط المضيف ما يغطي آخر المحتوى مهما كان ارتفاعه */const hb=$('.hostbar'),mn=$('#main');if(hb&&mn)mn.style.paddingBottom=(hb.offsetHeight+30)+'px'}
   G.after&&G.after(VIEW);
   tickTimer();
@@ -388,21 +400,26 @@ function judgeBlock(){
   const P=V.pub||{},j=P.judge;if(!j)return '';const T=teamsInfo()[j.team]||{c:'#888',n:''};
   const amJudge=j.judge===ME;const vt=P.vote;
   if(j.stage==='vote'&&vt){const left=Math.max(0,Math.ceil((vt.end-R.now())/1000));const voted=vt.y[ME]?'y':vt.n[ME]?'n':'';const canVote=ME!==j.by&&myRole()!=='screen';
-    return `<div class="judge"><h3>تصويت على الإجابة (${left})</h3><p>"${esc(j.ans)}" — ${esc(T.n)}</p><p class="hint">نقبلها؟ الأغلبية تحكم، ولو تعادلوا تنقبل</p>${canVote?`<div class="row2"><button class="btn ok ${voted==='y'?'on':''}" data-vote="1">نقبلها ✓ (${Object.keys(vt.y).length})</button><button class="btn no ${voted==='n'?'on':''}" data-vote="0">نرفضها ✗ (${Object.keys(vt.n).length})</button></div>`:''}</div>`}
+    return `<div class="judge"><h3>${GID==='taboo'?'تصويت على الاعتراض':'تصويت على الإجابة'} (${left})</h3><p>${GID==='taboo'?esc(j.ans):`"${esc(j.ans)}"`} — ${esc(T.n)}</p><p class="hint">${GID==='taboo'?'نلغي الحرق؟ الأغلبية تحكم، ولو تعادلوا ينلغي':'نقبلها؟ الأغلبية تحكم، ولو تعادلوا تنقبل'}</p>${canVote?`<div class="row2"><button class="btn ok ${voted==='y'?'on':''}" data-vote="1">${GID==='taboo'?'نلغيه':'نقبلها'} ✓ (${Object.keys(vt.y).length})</button><button class="btn no ${voted==='n'?'on':''}" data-vote="0">${GID==='taboo'?'يبقى':'نرفضها'} ✗ (${Object.keys(vt.n).length})</button></div>`:''}</div>`}
   if(j.stage==='ruled'){const mine=VIEW.myT===j.team;return `<div class="judge"><h3>الحكم رفض الإجابة</h3><p>"${esc(j.ans)}"</p>${mine&&myRole()!=='screen'?`<button class="btn s" data-object>نعترض! نبي تصويت</button>`:'<p class="hint">ننتظر لو فيه اعتراض…</p>'}</div>`}
   if(amJudge){const exp=(V.priv&&V.priv.judge&&V.priv.judge.exp)||(IS_ENGINE()&&ENG.E&&ENG.E.eng.judgeExp)||[];
     return `<div class="judge me"><h3>⚖️ أنت الحكم</h3><p>إجابة ${esc(T.n)}: <b>"${esc(j.ans)}"</b></p>${exp.length?VIEW.secret('الجواب المعتمد: '+exp.slice(0,4).map(esc).join(' / ')):''}<p class="hint">قريبة من الجواب الصحيح، تقبلها؟</p><div class="row2"><button class="btn ok" data-jd="1">أقبلها ✓</button><button class="btn no" data-jd="0">أرفضها ✗</button></div></div>`}
   const hostOv=meta().host===ME&&myRole()!=='screen';
   return `<div class="judge"><div class="spin"></div><h3>بانتظار الحكم…</h3><p>إجابة ${esc(T.n)}: "${esc(j.ans)}"</p><p class="hint">الحكم: ${esc(ctx.name(j.judge))}</p>${hostOv?`<p class="hint">تأخر الحكم؟ تقدر تحسمها أنت كمضيف:</p><div class="row2"><button class="btn ok" data-ctl="jok">أقبلها ✓</button><button class="btn no" data-ctl="jno">أرفضها ✗</button></div>`:''}</div>`;
 }
+/* آخر لحظة: اللي كاتب جواب وما ضغط أرسل، ينرسل عنه بدل ما يضيع */
+let autoT=null;setInterval(()=>{const P=V.pub;if(!P||!P.tm||!P.tm.run||P.paused||P.hpause||myRole()!=='player')return;const l=VIEW.left();if(l>.8||l<=0||autoT===P.tm.end)return;autoT=P.tm.end;
+  if($('.edbar'))return;const i=[...$$('#main input.tin')].find(x=>x.value.trim()&&x.offsetParent);const row=i&&i.closest('.sgrow');const b=row&&row.querySelector('button');if(b&&!b.disabled)b.click()},150);
 let tI=null,lastBeep=-1;
 function tickTimer(){clearInterval(tI);const up=()=>{const P=V.pub;const b=$('#tmrt'),c=$('#tmrc');if(!P||!P.tm||!b){return}const l=VIEW.left();const n=Math.ceil(l);b.textContent=n>=60?`${Math.floor(n/60)}:${String(n%60).padStart(2,'0')}`:String(n);
   if(c){c.style.strokeDashoffset=String(119.4*(1-l/(P.tm.dur||1)))}const low=l<=5&&l>0;$('#tmr').classList.toggle('low',low);if(low&&n!==lastBeep&&P.tm.run&&!P.paused){lastBeep=n;SND.tick()}
-  const jv=P.vote;if(jv){const h=$('.judge h3');if(h)h.textContent=`تصويت على الإجابة (${Math.max(0,Math.ceil((jv.end-R.now())/1000))})`}};up();tI=setInterval(up,200)}
+  const jv=P.vote;if(jv){const h=$('.judge h3');if(h)h.textContent=`${GID==='taboo'?'تصويت على الاعتراض':'تصويت على الإجابة'} (${Math.max(0,Math.ceil((jv.end-R.now())/1000))})`}};up();tI=setInterval(up,200)}
 
 /* ========== ضغطات عامة ========== */
+let tapN=0;const endFresh=()=>render._end&&Date.now()-render._end<1200;
 document.addEventListener('click',e=>{
-  const c=e.target.closest('[data-ctl]');if(c){SND.tap();const v=c.dataset.ctl;if(v==='menu'){openMenu();return}VIEW.ctl(v,c.dataset.x?JSON.parse(c.dataset.x):null);return}
+  const c=e.target.closest('[data-ctl]');if(c){SND.tap();const v=c.dataset.ctl;if(v==='menu'){openMenu();return}
+    /* ضغطتين ورا بعض على زر التقدّم: الثانية ما تنحسب على الشاشة الجديدة */if(v==='next'){const n=Date.now();if(n-(tapN||0)<700)return;tapN=n}VIEW.ctl(v,c.dataset.x?JSON.parse(c.dataset.x):null);return}
   if(e.target.closest('[data-how]')){showHow(true);return}
   if(e.target.closest('[data-mute]')){SND.on=!SND.on;rerender();return}
   const jd=e.target.closest('[data-jd]');if(jd){const j=V.pub&&V.pub.judge;if(!j)return;VIEW.act({k:'judge',id:j.id,ok:jd.dataset.jd==='1'});jd.disabled=true;return}
@@ -413,6 +430,7 @@ document.addEventListener('click',e=>{
   {const ht=e.target.closest('[data-howtab]');if(ht){howTab=ht.dataset.howtab;showHow(true);TG.SND.tap();return}}
   if(e.target.closest('[data-menux]')){$('#menu').hidden=true;return}
   const ad=e.target.closest('[data-adj]');if(ad){const [t,d]=ad.dataset.adj.split(',');VIEW.ctl('adj',{t:+t,d:+d});SND.tap();return}
+  if(e.target.closest('.hostbar [data-again],.hostbar [data-lobby]')&&endFresh())return;
   if(e.target.closest('[data-again]')){R.again&&R.again();return}
   if(e.target.closest('[data-lobby]')){R.backToLobby();return}
   {const sg=e.target.closest('[data-setgoal]');if(sg){TGV.ctl('setgoal',{v:sg.dataset.setgoal});$('#menu').hidden=true;return}}
@@ -445,7 +463,7 @@ function showHow(on){const h=$('#how');if(!on){h.hidden=true;try{sessionStorage.
 function confetti(){try{const C=['#ff4d6d','#ffd43b','#51cf66','#339af0','#cc5de8','#ff922b'];const box=document.createElement('div');box.className='cfx';
   for(let i=0;i<70;i++){const d=document.createElement('i');d.style.cssText=`left:${Math.random()*100}%;background:${C[i%C.length]};animation-delay:${Math.random()*.6}s;animation-duration:${2+Math.random()*1.6}s;transform:rotate(${Math.random()*360}deg);width:${6+Math.random()*7}px;height:${8+Math.random()*10}px`;box.appendChild(d)}
   document.body.appendChild(box);setTimeout(()=>box.remove(),4200)}catch(e){}}
-function tgToast(m){let t=document.getElementById('tgtoast');if(!t){t=document.createElement('div');t.id='tgtoast';t.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:99;background:#1d1a22;color:#fff;font-weight:700;padding:10px 18px;border-radius:12px;max-width:86vw;text-align:center;transition:opacity .2s';document.body.appendChild(t)}t.textContent=m;t.style.opacity=1;clearTimeout(t._h);t._h=setTimeout(()=>t.style.opacity=0,2200)}
+function tgToast(m){let t=document.getElementById('tgtoast');if(!t){t=document.createElement('div');t.id='tgtoast';t.style.cssText='pointer-events:none;position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:99;background:#1d1a22;color:#fff;font-weight:700;padding:10px 18px;border-radius:12px;max-width:86vw;text-align:center;transition:opacity .2s';document.body.appendChild(t)}t.textContent=m;t.style.opacity=1;clearTimeout(t._h);t._h=setTimeout(()=>t.style.opacity=0,2200)}
 window.TG={ED:EDX,
   register(g){G=g;boot()},
   ctx,VIEW,AR,SND,num:parseNum,toast:tgToast

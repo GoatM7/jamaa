@@ -24,7 +24,7 @@ function reveal(E,ctx){ctx.clearTimer();const P=E.pub,O=E.eng.opts,pts={},by=O.m
   for(const u in E.eng.picks){const i=E.eng.picks[u];by[i].push(u);if(O[i].ok)pts[u]=(pts[u]||0)+2;
     else O[i].by.forEach(a=>{if(solo(E)||ctx.teamOf(a)!==ctx.teamOf(u))pts[a]=(pts[a]||0)+1})}
   let tp=null;if(solo(E)){for(const u in pts)P.ps[u]=(P.ps[u]||0)+pts[u]}
-  else{tp=[0,1].map(t=>{const m=ctx.active(t);return Math.round(m.reduce((s,p)=>s+(pts[p.uid]||0),0)/Math.max(1,m.length)*10)/10});tp.forEach((v,t)=>P.score[t]=Math.round((P.score[t]+v)*10)/10)}
+  else{tp=[0,1].map(t=>{const m=ctx.team(t).filter(p=>p.on||E.eng.picks[p.uid]!=null||E.eng.lies[p.uid]!=null);return Math.round(m.reduce((s,p)=>s+(pts[p.uid]||0),0)/Math.max(1,m.length)*10)/10});tp.forEach((v,t)=>P.score[t]=Math.round((P.score[t]+v)*10)/10)}
   P.rev={o:O.map((o,i)=>({t:o.t,by:o.by,ok:o.ok?1:0,p:by[i]})),pts,tp,src:E.eng.it.src};P.phase='rev'}
 function finish(E,ctx){E.eng.tbN=E.eng.tbN||0;const P=E.pub;
   if(solo(E)){const a=ctx.rankAll(P.ps);if(a.length>1&&a[0][1]===a[1][1]&&E.eng.tbN<999){E.eng.tbN++;P.tb=true;P.tbT=a.filter(x=>x[1]===a[0][1]).map(x=>x[0]);P.k=P.n-1;P.n++;P.phase='tbready';return}
@@ -57,7 +57,7 @@ TG.register({data:true,
     if(P.phase==='write'){if(!pl)return head+(V.role==='org'&&V.eng&&V.eng.it?V.secret('الجواب: '+esc(V.eng.it.a[0])):'')+prog;const my=V.my(q.qid);
       if(P.done[V.me]&&!ed)return head+V.sentBox(my&&my.v,{t:'🤥 كذبتك'})+prog;
       const w=V.priv.warn&&V.priv.warn.q===q.qid;
-      return head+(ed?V.edBar():'')+(w?`<div class="kwarn">😅 هذا هو الجواب الصحيح! اكتب كذبة غيره، وخله سر عندك</div>`:'')+`<div class="sgrow" data-qid="${q.qid}"><input class="tin" data-k="${ed&&my?'l'+my.n:'l'}-${q.qid}" ${ed&&my?`value="${esc(my.v)}"`:''} maxlength="40" placeholder="اكتب كذبة تنصدّق" autocomplete="off" enterkeyhint="send"><button class="btn p" data-direct data-lie>أرسل</button></div><p class="hint">خلها قصيرة وتشبه الجواب الحقيقي. كل واحد يصدّقها يعطيك نقطة</p>`+prog}
+      return head+(ed?V.edBar():'')+(w?`<div class="kwarn">😅 هذا هو الجواب الصحيح! اكتب كذبة غيره، وخله سر عندك</div>`:'')+`<div class="sgrow" data-qid="${q.qid}"><input class="tin" data-k="${ed&&my?'l'+my.n:'l'}-${q.qid}" ${ed&&my?`value="${esc(my.v)}"`:''} maxlength="40" placeholder="اكتب كذبة تنصدّق" autocomplete="off" enterkeyhint="send"><button class="btn p" data-direct data-lie>أرسل</button></div><p class="hint">خلها قصيرة وتشبه الجواب الحقيقي. كل ${V.solo?'واحد':'خصم'} يصدّقها يعطيك نقطة</p>`+prog}
     if(P.phase==='pick'){if(!pl)return head+`<div class="chs">${P.opts.map((o,i)=>`<div class="ch"><span>${i+1}</span><b>${esc(o)}</b></div>`).join('')}</div>`+prog;const my=V.my(q.qid+'p');
       if(P.done[V.me]&&!ed)return head+V.sentBox(my?P.opts[my.v]:'',{t:'✓ اخترت'})+prog;
       return head+(ed?V.edBar():'')+`<p class="hint">أي واحد هو الجواب الصحيح؟</p><div class="chs">${P.opts.map((o,i)=>`<button class="ch ${my&&my.v===i?'on':''}" ${V.priv.own===i?'disabled':`data-kpk="${i}"`}><span>${i+1}</span><b>${esc(o)}</b>${V.priv.own===i?'<em>كذبتك 🤫</em>':''}</button>`).join('')}</div>`+prog}

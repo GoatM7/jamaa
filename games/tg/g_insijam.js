@@ -13,7 +13,7 @@ const G=TGROUND({teamAvg:true,kind:'text',each:true,icon:'🧠',vetoable:true,mk
     for(const u in subs){if(vt[u])continue;const key=(solo||dif?'':ctx.teamOf(u)+'|')+root(E.eng.mg,mkey(subs[u].v));(groups[key]=groups[key]||[]).push(u)}
     const pts={};for(const u in vt)if(subs[u])pts[u]=0;for(const g in groups){const m=groups[g];m.forEach(u=>pts[u]=dif?(m.length>1?0:1):(m.length>1?m.length-1:0))}
     let team=null;if(!solo&&!dif){/* اتفقوا بالفرق: 3 إذا الفريق كله تطابق، 2 إذا أكثر من النص، 1 إذا اثنين أو أكثر */team={0:0,1:0};
-      const mem=E.eng.tn2||(E.eng.tn2={0:Math.max(1,ctx.active(0).length),1:Math.max(1,ctx.active(1).length)});
+      const mem=E.eng.tn2||(E.eng.tn2={0:Math.max(1,ctx.team(0).filter(p=>p.on||subs[p.uid]).length),1:Math.max(1,ctx.team(1).filter(p=>p.on||subs[p.uid]).length)});
       [0,1].forEach(t=>{const sent=Object.keys(subs).filter(u=>ctx.teamOf(u)===t&&!vt[u]);const n=mem[t];let mx=0,best=null;
         for(const g in groups){if(!g.startsWith(t+'|'))continue;if(groups[g].length>mx){mx=groups[g].length;best=groups[g]}}
         const p=mx<2?0:mx===n?3:mx>n/2?2:1;team[t]=p;sent.forEach(u=>pts[u]=0);if(best&&p)best.forEach(u=>pts[u]=p)})}

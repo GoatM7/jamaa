@@ -1,6 +1,6 @@
 /* البرق — فردي أو فريقين */
 (function(){
-let mineC=null;
+let mineC=null,mineQ=null;
 const SH=['أ','ب','ج','د'],COL=['#6c2bd9','#c79500','#1098ad','#d6336c'];
 const css=`.kq{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .kb{min-height:96px;border-radius:18px;color:#fff;font-weight:700;font-size:17px;display:grid;grid-template-rows:auto 1fr;justify-items:center;align-items:center;padding:8px;border:var(--ol);box-shadow:var(--hs3);text-align:center;overflow-wrap:anywhere;transition:transform .1s,opacity .2s}
@@ -92,10 +92,10 @@ TG.register({
       const mine=P.ans&&P.ans[V.me];
       const btns=q.opts.map((o,i)=>`<button class="kb" style="background:${COL[i]}" ${canAns&&!mine?`data-k="${i}"`:'disabled'}><i>${SH[i]}</i><span>${esc(o)}</span></button>`).join('');
       const sec=role==='org'&&V.eng&&V.eng.cur?V.secret(`الصح: ${SH[V.eng.cur.a]} ${esc(q.opts[V.eng.cur.a])}`):'';
-      return `<div class="card">${progress}<p class="qt">${esc(q.text)}</p></div>${sec}${mine?`<div class="tg-wait"><h3>✓ تم! اخترت ${esc(q.opts[mineC]??'')}</h3><p>بانتظار الباقين (${answered}/${tot})</p></div>`:`<div class="kq">${btns}</div>`}${!canAns?`<p class="hint">جاوب ${answered} من ${tot}</p>`:''}`;
+      return `<div class="card">${progress}<p class="qt">${esc(q.text)}</p></div>${sec}${mine?`<div class="tg-wait"><h3>✓ تم!${mineC!=null&&mineQ===q.qid?' اخترت '+esc(q.opts[mineC]??''):''}</h3><p>بانتظار الباقين (${answered}/${tot})</p></div>`:`<div class="kq">${btns}</div>`}${!canAns?`<p class="hint">جاوب ${answered} من ${tot}</p>`:''}`;
     }
     if(P.phase==='rev'){const r=P.rev;const my=r.pts[V.me];
-      const btns=q.opts.map((o,i)=>`<div class="kb ${i===r.a?'right':'dim'}" style="background:${COL[i]}"><i>${SH[i]}</i><span>${esc(o)}</span><span class="ct">${r.dist[i]}</span></div>`).join('');
+      const btns=q.opts.map((o,i)=>`<div class="kb ${i===r.a?'right':'dim'}" style="background:${COL[i]}"><i>${SH[i]}</i><span>${esc(o)}</span><span class="ct">${mineQ===q.qid&&mineC===i?'اختيارك • ':''}${r.dist[i]}</span></div>`).join('');
       const me=canAns?(my==null?`<div class="kres no"><b>ما جاوبت</b><span class="pts">0</span></div>`:`<div class="kres ${my>0?'ok':'no'}"><b>${my>0?'صح! 🎉':'خطأ'}</b><span class="pts">+${V.fmtN(my)}</span></div>`):'';
       const avg=solo?'':`<div class="avg">${[0,1].map(t=>`<div style="--tc:${V.teams[t].c}">${V.teams[t].sh} ${esc(V.teams[t].n)}<b>+${V.fmtN(r.tavg[t]||0)}</b></div>`).join('')}</div>`;
       return `<div class="card">${progress}<p class="qt">${esc(q.text)}</p></div><div class="kq">${btns}</div>${me}${avg}${r.fast?`<p class="hint">⚡ الأسرع: ${esc(V.name(r.fast.u))} (${r.fast.s} ثانية)</p>`:''}${ordView(V,r)}${r.src?`<p class="hint">المصدر: ${esc(r.src)}</p>`:''}${board(V)}`;
@@ -104,7 +104,7 @@ TG.register({
   },
   after(V){}
 });
-document.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b||b.disabled)return;const P=TGV.pub;if(P.phase!=='q')return;mineC=+b.dataset.k;TGV.act({k:'ans',c:mineC,qid:P.q.qid});TG.SND.pop();TGV.vib(30);document.querySelectorAll('.kb').forEach(x=>x.disabled=true);b.style.outline='4px solid #1d1630'});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b||b.disabled)return;const P=TGV.pub;if(P.phase!=='q')return;mineC=+b.dataset.k;mineQ=P.q.qid;TGV.act({k:'ans',c:mineC,qid:P.q.qid});TG.SND.pop();TGV.vib(30);document.querySelectorAll('.kb').forEach(x=>x.disabled=true);b.style.outline='4px solid #1d1630'});
 function ordView(V,r){const o=r.ord||[];if(!o.length)return '';const esc=V.esc;
   return `<details class="kord"><summary>⚡ ترتيب الأسرع في هذا السؤال</summary><div class="rank">${o.map(([u,t,ok,p],i)=>`<div class="${ok?'':'kx'}"><span>${t==null?'—':i+1}</span><span>${V.av(u)}${esc(V.name(u))}<small>${t==null?'ما جاوب':(ok?'✓ ':'✗ ')+t+' ث'}</small></span><b>+${V.fmtN(p)}</b></div>`).join('')}</div></details>`}
 function board(V){const P=V.pub;if(!V.solo)return `<div class="card"><b style="text-align:center">النقاط</b><div class="scores" style="justify-content:center">${V.teamChip(0,(P.score||{})[0],1)}${V.teamChip(1,(P.score||{})[1],1)}</div></div>`;const arr=Object.entries(P.ps||{}).sort((a,b)=>b[1]-a[1]).slice(0,30);if(!arr.length)return '';

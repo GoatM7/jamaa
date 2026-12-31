@@ -2,12 +2,12 @@
 (function(){
 const fmt=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:2,useGrouping:Math.abs(n)>=10000});
 const Dt=()=>window.TG_DATA_qadir||{q:[]};
-const isYear=(a,u,q)=>Number.isInteger(a)&&a>0&&a<=2100&&(/^(سنة|عام|السنة|هجرية|هـ)$/.test(String(u||'').trim())||/^في أي (عام|سنة)/.test(String(q||'').trim()));
+/* "كم سنة…" مدة مو تاريخ: تنحسب بالنسبة */const isYear=(a,u,q)=>!/^كم/.test(String(q||'').trim())&&Number.isInteger(a)&&a>0&&a<=2100&&(/^(سنة|عام|السنة|هجرية|هـ)$/.test(String(u||'').trim())||/^في أي (عام|سنة)/.test(String(q||'').trim()));
 const YT=[[0,5],[2,4],[5,3],[10,2],[25,1]],PT=[[0,5],[5,4],[15,3],[30,2],[50,1]],MT=[[0,5],[1,4],[3,3],[7,2],[15,1]];
 function tier(d,a,yr,mt){if(d===0)return 5;if(yr){for(const [m,p] of YT)if(d<=m)return p;return 0}
   const r=d/Math.max(Math.abs(a),1)*100;for(const [m,p] of (mt?MT:PT))if(m&&r<=m)return p;return 0}
 const legend=(yr,mt)=>mt?'حساب ذهني: بالضبط 5 · فرق 1% أربع · 3% ثلاث · 7% نقطتين · 15% نقطة':yr?'بالضبط 5 · فرق سنتين 4 · 5 سنين 3 · 10 سنين 2 · 25 سنة 1':'بالضبط 5 · فرق 5% 4 · 15% 3 · 30% 2 · 50% 1 · أبعد 0';
-const G=TGROUND({kind:'num',icon:'🎯',
+const G=TGROUND({kind:'num',myTxt:(q,v)=>fmt(v),icon:'🎯',
   pool(ctx){const c=ctx.cfg();let p=Dt().q;if(c.cats&&c.cats.length)p=p.filter(x=>c.cats.includes(x.c));else p=p.filter(x=>x.c!=='qmath');if(c.diff&&c.diff!=='mix')p=p.filter(x=>x.d===({easy:1,mid:2,hard:3})[c.diff]);return p},
   prep(E,it){return {pub:{text:it.q,unit:it.u||''},secret:{a:it.a,u:it.u||'',src:it.src||'',q:it.q,c:it.c}}},
   /* نقاط حسب القرب: السنوات بالفرق بالسنين، وباقي الأرقام بنسبة الخطأ */

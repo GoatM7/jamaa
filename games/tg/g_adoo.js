@@ -12,8 +12,8 @@ TG.register({
   act(E,u,a,ctx){const P=E.pub;if(P.phase!=='play'||a.k!=='say')return;if(!arena(E,ctx).some(p=>p.uid===u))return;
     const ts=typeof a._ts==='number'?a._ts:ctx.now();const win=+P.cfg.win||700;
     if(P.last&&P.last.u===u&&ts-P.last.ts<win)return;
-    if(P.n>0&&ts-E.eng.lastTs<win&&P.last&&P.last.u!==u){/* تصادم */P.bump={a:P.last.u,b:u,n:P.n+1,at:ctx.now()};P.tries++;E.pub.cx={...(E.pub.cx||{}),[u]:((E.pub.cx||{})[u]||0)+1,[P.last.u]:((E.pub.cx||{})[P.last.u]||0)+1};P.n=0;P.last=null;E.eng.lastTs=0;ctx.log(`تصادم عند ${P.bump.n}: ${ctx.name(P.bump.a)} و${ctx.name(u)}`);return}
-    if(P.last&&P.last.u===u){/* نفس الشخص مرتين متتالية = خطأ */P.bump={a:u,b:u,n:P.n,at:ctx.now(),self:1};P.tries++;P.n=0;P.last=null;E.eng.lastTs=0;return}
+    if(P.n>0&&ts-E.eng.lastTs<win&&P.last&&P.last.u!==u){/* تصادم */P.bump={a:P.last.u,b:u,n:P.n+1,at:ctx.now()};P.tries++;E.pub.cx={...(E.pub.cx||{}),[u]:((E.pub.cx||{})[u]||0)+1,[P.last.u]:((E.pub.cx||{})[P.last.u]||0)+1};P.n=0;P.hist=[];P.last=null;E.eng.lastTs=0;ctx.log(`تصادم عند ${P.bump.n}: ${ctx.name(P.bump.a)} و${ctx.name(u)}`);return}
+    if(P.last&&P.last.u===u){/* نفس الشخص مرتين متتالية = خطأ */P.bump={a:u,b:u,n:P.n,at:ctx.now(),self:1};P.tries++;P.n=0;P.hist=[];P.last=null;E.eng.lastTs=0;return}
     P.n++;P.last={u,ts,at:ctx.now()};P.hist=(P.hist||[]).concat([[P.n,u]]).slice(-6);E.eng.lastTs=ts;P.best=Math.max(P.best||0,P.n);if(team(E))P.tbest={...(P.tbest||{}),[P.cur]:Math.max((P.tbest||{})[P.cur]||0,P.n)};
     if(P.n>=P.goal){ctx.clearTimer();if(team(E)){P.score[P.cur]+=1}else P.won=true;P.phase='rev';P.done1=true}},
   timeout(E,k,ctx){if(k==='play'&&E.pub.phase==='play'){const P=E.pub;if(team(E)){P.score[P.cur]+=0}P.phase='rev'}},
@@ -29,7 +29,7 @@ TG.register({
         ${bump?`<p class="cnt">💥</p><p class="big" style="font-size:22px">${P.bump.self?`${esc(V.name(P.bump.a))} قال رقمين ورا بعض!`:`${esc(V.name(P.bump.a))} و${esc(V.name(P.bump.b))} قالوا ${P.bump.n} مع بعض!`}</p><p class="hint">نرجع للصفر 😅</p>`:`<p class="cnt" id="cntn">${P.n||'؟'}</p><p class="adw">${P.last?esc(V.name(P.last.u)):'ابدأوا من 1'}</p>`}
         <div class="adh">${(P.hist||[]).slice(0,-1).slice(-5).map(([n,u])=>`<span><b>${n}</b>${esc(V.name(u))}</span>`).join('')}</div>
         ${!bump&&P.last?`<div class="adz ${danger?'on':''}" id="adz"><i style="animation-duration:${win}ms;animation-delay:-${Math.min(since,win)}ms"></i><span>${danger?'⚠️ لحظة… لو ضغط أحد الحين = تصادم':'✓ الحين اللي يبي يقول '+(P.n+1)}</span></div>`:''}</div>
-      ${playing&&V.role==='player'?`<button class="adb ${P.last&&P.last.u===V.me?'me':''}" data-say ${P.last&&P.last.u===V.me?'disabled':''}><b>${P.last&&P.last.u===V.me?'✋':P.n+1}</b><small>${P.last&&P.last.u===V.me?'قلت آخر رقم، خل غيرك':'اضغط وقل '+(P.n+1)+' بصوت'}</small></button>`:'<p class="hint">تفرّج 👀 دور الفريق الثاني</p>'}`}
+      ${playing&&V.role==='player'?`<button class="adb ${P.last&&P.last.u===V.me?'me':''}" data-say ${P.last&&P.last.u===V.me?'disabled':''}><b>${P.last&&P.last.u===V.me?'✋':P.n+1}</b><small>${P.last&&P.last.u===V.me?'قلت آخر رقم، خل غيرك':'اضغط وقل '+(P.n+1)+' بصوت'}</small></button>`:`<p class="hint">تفرّج 👀${tm?' دور '+esc(V.teams[P.cur].n):''}</p>`}`}
 });
 let lastN=-1,lastB=0;setInterval(()=>{const P=TGV.pub;if(!P||P.phase!=='play')return;if(P.n!==lastN){if(P.n>0){TG.SND.pop();try{if(P.cfg.speak&&window.speechSynthesis){const u=new SpeechSynthesisUtterance(String(P.n));u.lang='ar-SA';speechSynthesis.cancel();speechSynthesis.speak(u)}}catch(e){}}lastN=P.n}
   if(P.bump&&P.bump.at!==lastB){lastB=P.bump.at;TG.SND.bad();TGV.flash('#ef3b3b');TGV.vib([80,40,80])}},120);

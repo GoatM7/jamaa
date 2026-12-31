@@ -14,7 +14,7 @@ window.TGROUND=function(D){
   function start(E,ctx,tb){
     let item;
     if(tb){const r=ctx.pick(D.pool(ctx,E),1);item=r[0];E.pub.tb=true}
-    else{E.pub.i++;if(E.pub.i>=E.pub.n)return finish(E,ctx);item=E.eng.list[E.pub.i]}
+    else{E.pub.i++;if(E.pub.i>=E.pub.n)return finish(E,ctx);item=E.eng.list[E.pub.i]||(D.subject?ctx.pick(D.pool(ctx,E),1)[0]:null)}
     if(!item)return finish(E,ctx,true);
     begin(E,ctx,item,tb)}
   /* المضيف يغيّر السؤال: نفس الجولة بسؤال ثاني */
@@ -35,21 +35,25 @@ window.TGROUND=function(D){
     openQ(E,ctx)}
   function openQ(E,ctx){E.pub.phase='q';E.pub.q.start=ctx.now();if(D.onOpen)D.onOpen(E,ctx);const t=D.qtime?D.qtime(E):(+E.pub.cfg.time||0);if(t)ctx.setTimer(t,'q');else ctx.clearTimer()}
   function allIn(E,ctx){if(D.isDone)return D.isDone(E,ctx,who(E,ctx));const w=who(E,ctx);return w.length&&w.every(k=>E.eng.subs[k]!=null)}
+  /* عدد أعضاء الفريق في المتوسط: المتصلين، ومعهم اللي أرسل وانقطع */
+  const cntT=(E,ctx,t)=>Math.max(1,ctx.team(t).filter(p=>p.uid!==E.pub.subj&&(p.on||E.eng.subs[p.uid]!=null)).length);
   /* الكل أرسل: مهلة 5 ثواني للتعديل ثم الكشف (الحروف المبعثرة تنكشف على طول لأن الجواب صح) */
   const okEd=E=>(k,u)=>!/^[01]$/.test(k)||D.any||E.pub.cap[k]===u;
   function settle(E,ctx){if(E.pub.phase!=='q')return;const all=!!allIn(E,ctx);if(D.retry){if(all)reveal(E,ctx);return}TG.ED.settle(E,all,okEd(E))}
   function reveal(E,ctx){
-    if(E.pub.phase!=='q')return;ctx.clearTimer();
-    if(!each(E)){[0,1].forEach(t=>{if(E.eng.subs[t]==null){const v=ctx.topSug(t,E.pub.q.qid,D.kind==='num'?'num':D.kind==='choice'?'choice':'text');if(v!=null){E.eng.subs[t]={v,ts:ctx.now(),auto:1};ctx.log('انتهى الوقت: انرسل أكثر اقتراح عليه 👍 لـ'+ctx.teams()[t].n)}}})}
-    E.eng.veto={};E.eng.mg={};const R=D.score(E,E.eng.subs,ctx)||{pts:{}};applyR(E,ctx,R,1);
+    if(E.pub.phase!=='q')return;
+    if(!each(E)){[0,1].forEach(t=>{if(E.eng.subs[t]==null){const v=ctx.topSug(t,E.pub.q.qid,D.kind==='num'?'num':D.kind==='choice'?'choice':'text');if(v!=null){E.eng.subs[t]={v,ts:ctx.now(),auto:1};ctx.log((ctx.timeLeft()>0?'انكشف الجواب':'انتهى الوقت')+': انرسل أكثر اقتراح عليه 👍 '+ctx.li(ctx.teams()[t].n))}}})}
+    ctx.clearTimer();E.eng.veto={};E.eng.mg={};const R=D.score(E,E.eng.subs,ctx)||{pts:{}};applyR(E,ctx,R,1);
     const subs={};for(const k in E.eng.subs)subs[k]=E.eng.subs[k].v;
-    E.pub.rev={...R,subs,ans:E.eng.sec,mk:D.mkeys?D.mkeys(E,E.eng.subs):null,ver:verdicts(E,R)};E.pub.phase='rev';stat(E,R)}
+    E.pub.rev={...R,...dbl(E,R),subs,ans:E.eng.sec,mk:D.mkeys?D.mkeys(E,E.eng.subs):null,ver:verdicts(E,R)};E.pub.phase='rev';stat(E,R)}
+  /* سؤال الذهب: النقاط المعروضة دبل مثل اللي تنضاف */
+  function dbl(E,R){if(!(E.pub.q&&E.pub.q.gold))return {};const p={};for(const k in R.pts||{})p[k]=R.pts[k]*2;return {pts:p,...(R.tp?{tp:{0:R.tp[0]*2,1:R.tp[1]*2}}:{})}}
   function applyR(E,ctx,R,sg){if(E.pub.q&&E.pub.q.gold)sg*=2;
-    if(solo(E)){E.pub.ps=E.pub.ps||{};const tbP=E.pub.tb&&E.pub.tbP;for(const u in R.pts){if(tbP&&!tbP.includes(u))continue;E.pub.ps[u]=(E.pub.ps[u]||0)+sg*R.pts[u]}}
+    if(solo(E)){E.pub.ps=E.pub.ps||{};const tbP=E.pub.tb&&E.pub.tbP;for(const u in R.pts){if(tbP&&!tbP.includes(u))continue;E.pub.ps[u]=Math.round(((E.pub.ps[u]||0)+sg*R.pts[u])*10)/10}}
     else{const tp={0:0,1:0};
       if(D.each){for(const u in R.pts){const t=ctx.teamOf(u);if(t>=0)tp[t]+=R.pts[u]}
         /* الفرق غير متساوية العدد: نقاط الفريق = متوسط أعضائه (عشان الفريق الأكبر ما ياخذ أفضلية) */
-        if(D.teamAvg&&!R.team){const n=E.eng.tn||(E.eng.tn={0:Math.max(1,ctx.active(0).filter(p=>p.uid!==E.pub.subj).length),1:Math.max(1,ctx.active(1).filter(p=>p.uid!==E.pub.subj).length)});[0,1].forEach(t=>tp[t]=Math.round(tp[t]/n[t]*10)/10)}}
+        if(D.teamAvg&&!R.team){const n=E.eng.tn||(E.eng.tn={0:cntT(E,ctx,0),1:cntT(E,ctx,1)});[0,1].forEach(t=>tp[t]=Math.round(tp[t]/n[t]*10)/10)}}
       else{for(const k in R.pts)tp[k]+=R.pts[k]}
       if(R.team){tp[0]=R.team[0];tp[1]=R.team[1]}
       [0,1].forEach(t=>E.pub.score[t]=Math.round(((E.pub.score[t]||0)+sg*tp[t])*10)/10);R.tp=tp}}
@@ -57,7 +61,7 @@ window.TGROUND=function(D){
   /* المضيف يعدّل بعد الكشف: يلغي جواب، أو يدمج جوابين بنفس المعنى، وتنحسب النقاط من جديد */
   function rescore(E,ctx,mut){const P=E.pub;
     const old=D.score(E,E.eng.subs,ctx)||{pts:{}};applyR(E,ctx,old,-1);mut();
-    const R=D.score(E,E.eng.subs,ctx)||{pts:{}};applyR(E,ctx,R,1);const subs={};for(const k in E.eng.subs)subs[k]=E.eng.subs[k].v;P.rev={...P.rev,...R,subs,veto:{...(E.eng.veto||{})},mg:{...(E.eng.mg||{})},mk:D.mkeys?D.mkeys(E,E.eng.subs):null,ver:verdicts(E,R)}}
+    const R=D.score(E,E.eng.subs,ctx)||{pts:{}};applyR(E,ctx,R,1);const subs={};for(const k in E.eng.subs)subs[k]=E.eng.subs[k].v;P.rev={...P.rev,...R,...dbl(E,R),subs,veto:{...(E.eng.veto||{})},mg:{...(E.eng.mg||{})},mk:D.mkeys?D.mkeys(E,E.eng.subs):null,ver:verdicts(E,R)}}
   function editable(E,u){const P=E.pub;return P.phase==='rev'&&D.vetoable&&E.eng.subs&&E.eng.subs[u]!=null}
   function veto(E,ctx,u){if(!editable(E,u))return;rescore(E,ctx,()=>{E.eng.veto=E.eng.veto||{};if(E.eng.veto[u])delete E.eng.veto[u];else E.eng.veto[u]=1})}
   function merge(E,ctx,c,u){if(!editable(E,u)||!D.mkey)return;const P=E.pub,mg=E.eng.mg=E.eng.mg||{};
@@ -100,7 +104,7 @@ window.TGROUND=function(D){
     data:true,
     /* لاعب طلع: صاحب الدور ينتقل للي بعده، ولو الباقين كلهم جاوبوا نكشف */
     onDrop(E,ctx){const P=E.pub;
-      if(P.phase==='subj'&&D.subject&&P.subj&&!ctx.players().some(p=>p.uid===P.subj&&p.on)){ctx.log(ctx.name(P.subj)+' طلع، الدور للي بعده');const su=D.subject(E,ctx);if(su==null){if(!P.tb)P.n=P.i;finish(E,ctx,!!P.tb);return true}P.subj=su;return true}
+      if(P.phase==='subj'&&D.subject&&P.subj&&!ctx.players().some(p=>p.uid===P.subj&&p.on)){ctx.log(ctx.name(P.subj)+' طلع، الدور للي بعده');if(solo(E)&&!P.tb)ctx.rotBack('a',P.subj);const su=D.subject(E,ctx);if(su==null){if(!P.tb)P.n=P.i;finish(E,ctx,!!P.tb);return true}P.subj=su;return true}
       if(P.phase==='q'&&allIn(E,ctx)){settle(E,ctx);return true}return false},
     init(E,cfg,ctx){const RR=ctx.rnd(cfg.rounds||10);let n=RR.n||10;if(RR.pp&&D.subject){const so=solo(E);const on=ctx.players().filter(p=>p.on&&(so||p.t>=0));n=(so?on.length:2*Math.max(ctx.active(0).length,ctx.active(1).length))*RR.pp;E.eng.pp=so?RR.pp:0}const list=ctx.pick(D.pool(ctx,E),n);E.eng.list=list;E.pub.n=list.length;E.pub.i=-1;E.pub.ps={};E.pub.phase='ready';if(String(cfg.gold)!=='0'&&list.length>=5)E.eng.gold=1+Math.floor(Math.random()*(list.length-1));
       if(!list.length)ctx.log('ما فيه محتوى يناسب اختيارك');else if(list.length<n)ctx.log(`المتاح في اختيارك ${list.length} بس`)},
@@ -141,7 +145,7 @@ window.TGROUND=function(D){
       /* q */
       if(P.tb&&isSolo(V)&&P.tbP&&!P.tbP.includes(V.me)&&P.subj!==V.me)return head+`<div class="sentbox">⚔️ جولة الحسم بين ${P.tbP.map(u=>esc(V.name(u))).join(' و')}، تابع معهم 👀</div>`;
       const iAmSubj=P.subj===V.me;if(iAmSubj){const my=V.my(q.qid);return head+(P.ed&&P.ed.subj===V.me?V.edBar()+D.subjView(V,q):V.sentBox(my&&q.opts?q.opts[my.v]:null,{t:'جوابك',no:!my})+'<p class="hint">الكل يحاول يتوقع جوابك… 👀</p>')+progress(V)}
-      if(V.role!=='player'||(!isSolo(V)&&V.myT<0))return head+progress(V)+(V.role==='org'&&D.secretView?V.secret(D.secretView(V)):'');
+      if(V.role!=='player'||(!isSolo(V)&&V.myT<0))return head+watch(V,q)+progress(V)+(V.role==='org'&&D.secretView?V.secret(D.secretView(V)):'');
       if(eachV(V)&&D.lockWrong){const lk=isSolo(V)?V.me:'t'+V.myT;const mine=P.done&&P.done[V.me];const teamGot=!isSolo(V)&&P.done&&P.done[lk];const lock=P.lock&&P.lock[lk];return head+(mine?`<div class="sentbox">✓ صح! ${isSolo(V)?'ننتظر الباقين':'جبتها لفريقك'}</div>`:teamGot?`<div class="sentbox">✓ فريقك جابها</div>`:lock?`<div class="sentbox" style="background:#ffe3e3">🔒 ${isSolo(V)?'جوابك غلط، تنتظر نهاية الجولة':'فريقكم جاوب غلط، تنتظرون نهاية الجولة'}</div>`:input(V,q))+progress(V)}
       if(eachV(V)){const done=P.done&&P.done[V.me];const wr=P.wrong&&P.wrong[V.me];return head+(wr&&!done?`<p class="hint" style="color:var(--no);font-weight:800">✗ غلط (${wr}) جرّب مرة ثانية</p>`:'')+(done?(!D.retry&&P.ed&&P.ed[V.me]===V.me?V.edBar()+input(V,q,1):V.sentBox(myTxt(V,q),{no:!!D.retry}))+progress(V):input(V,q))}
       if(D.any){const t=V.myT,my=V.my(q.qid),d2=P.done&&P.done[t];return head+(d2?(P.ed&&P.ed[t]===V.me?V.edBar()+input(V,q,1):V.sentBox(myTxt(V,q),{t:'✓ جواب فريقك'+(my&&my.by!==V.me?' ('+esc(V.name(my.by))+')':''),no:!!(P.ed&&P.ed[t])})):input(V,q)+'<p class="hint">جواب واحد للفريق، وأي واحد منكم يقدر يرسله أو يعدّله</p>')+progress(V)}
@@ -150,6 +154,8 @@ window.TGROUND=function(D){
       return head+`${ced?V.edBar():''}<div data-qid="${q.qid}" ${ced?'data-ed="1"':''} data-kind="${D.kind==='num'?'num':D.kind==='choice'?'choice':'text'}">${V.sugPanel({edit:1,sentTxt:myTxt(V,q),qid:q.qid,kind:D.kind==='num'?'num':D.kind==='choice'?'choice':'text',opts:q.opts,label:i=>LBL[i],done:!!dn})}</div>`+progress(V)}
   };
   const isSolo=V=>V.solo||!!D.soloOnly;
+  /* الشاشة والمنظم والمتفرج: يشوفون السؤال كامل بدون أزرار */
+  function watch(V,q){if(D.watchView)return D.watchView(V,q);if(D.kind==='choice'&&q.opts)return `<div class="chs">${q.opts.map((o,i)=>`<div class="ch"><span>${LBL[i]}</span><b>${esc(o)}</b></div>`).join('')}</div>`;if(D.kind==='order'&&q.items)return orderList(q,[],true);return ''}
   function eachV(V){return isSolo(V)||!!D.each}
   function progress(V){const P=V.pub,d=Object.keys(P.done||{}).filter(k=>!/^t[01]$/.test(k)).length;const tot=eachV(V)?V.players().filter(p=>p.on&&p.uid!==P.subj&&(isSolo(V)||p.t>=0)).length:2;return `<p class="hint">أرسل ${d} من ${tot}</p>${D.retry?'':V.edNote()}`}
   /* نص جوابي المرسل */
@@ -160,7 +166,7 @@ window.TGROUND=function(D){
   function cdView(V,q){const left=Math.max(1,Math.ceil(((q.cdEnd||0)-V.now())/1000));return `<div class="cdw ${q.gold?'gold':''}">${q.gold?'<p class="cdg">⭐ سؤال الذهب ⭐<small>النقاط دبل</small></p>':''}<p class="hint">${V.pub.tb?'جولة الحسم':`جولة ${V.pub.i+1} من ${V.pub.n}`}</p><div class="cdn" id="cdn">${left}</div><p class="hint">استعدوا…</p></div>`}
   function ovrView(V,r){const L=r&&r.ver;if(!L||!L.length)return '';const H=V.isHost;if(!H&&!D.showTries)return '';
     const nm=k=>/^[01]$/.test(k)?`${V.teams[k].sh} ${esc(V.teams[k].n)}`:V.av(k)+esc(V.name(k));
-    return `<div class="card ovr"><h3>${H?'⚖️ تصحيح المضيف':'إجابات الكل'}</h3>${H?'<p class="hint">إجابة صحيحة وانحسبت غلط (أو العكس)؟ غيّرها، والنقاط تنحسب من جديد حسب وقت إجابته</p>':''}<div class="ovl">${L.map(o=>`<div class="ovi ${o.ok?'ok':'no'}"><span>${nm(o.k)}${o.s!=null?`<small>بعد <bdi>${o.s}</bdi> ث${D.ovrPts?' • لو صح: '+D.ovrPts(V.pub.q,o):''}</small>`:''}</span><b>"${esc(o.v)}"</b>${H?`<button class="ovb" data-ctl="ovr" data-x='${esc(JSON.stringify({kk:o.k,ok:o.ok?0:1}))}'>${o.ok?'✓ صح':'✗ غلط'}<small>${o.ok?'خلّها غلط':'خلّها صح'}</small></button>`:`<i>${o.ok?'✓':'✗'}</i>`}</div>`).join('')}</div></div>`}
+    return `<div class="card ovr"><h3>${H?'⚖️ تصحيح المضيف':'إجابات الكل'}</h3>${H?'<p class="hint">إجابة صحيحة وانحسبت غلط (أو العكس)؟ غيّرها، والنقاط تنحسب من جديد حسب وقت إجابته</p>':''}<div class="ovl">${L.map(o=>`<div class="ovi ${o.ok?'ok':'no'}"><span>${nm(o.k)}${o.s!=null?`<small>بعد <bdi>${o.s}</bdi> ث${D.ovrPts?' • لو صح: '+D.ovrPts(V.pub.q,o)+(V.pub.q.gold?' ×2':''):''}</small>`:''}</span><b>"${esc(o.v)}"</b>${H?`<button class="ovb" data-ctl="ovr" data-x='${esc(JSON.stringify({kk:o.k,ok:o.ok?0:1}))}'>${o.ok?'✓ صح':'✗ غلط'}<small>${o.ok?'خلّها غلط':'خلّها صح'}</small></button>`:`<i>${o.ok?'✓':'✗'}</i>`}</div>`).join('')}</div></div>`}
   function statsView(V){const st=V.pub.stats;if(!st||!st.length)return '';return `<div class="card stx"><h3>📊 لقطات اللعبة</h3>${st.map(([ic,t,n,v])=>`<div class="sti"><span>${ic}</span><div><small>${esc(t)}</small><b>${esc(n)}</b></div><em>${esc(v)}</em></div>`).join('')}</div>`}
   /* ---- أدوات الإدخال ---- */
   let ord=[];let ordQ=null;
@@ -179,13 +185,15 @@ window.TGROUND=function(D){
     const o=e.target.closest('[data-ord]');if(o){const i=+o.dataset.ord;const k=ord.indexOf(i);if(k>=0)ord.splice(k);else ord.push(i);TG.SND.tap();TGV.rerender();return}
     if(e.target.closest('[data-ordx]')){ord=[];TGV.rerender();return}
     if(e.target.closest('[data-ordsend]')){if(ord.length<q.items.length)return;TGV.act({k:'submit',qid:q.qid,v:ord.join(','),...edF()});TG.SND.ok();return}
-    const d=e.target.closest('[data-direct]');if(d){const inp=d.parentNode.querySelector('input');let v=(inp.value||'').trim();if(!v)return;if(D.kind==='num'){v=TG.num(v);if(isNaN(v)){TG.toast('اكتب رقم صحيح، مثل 1500 أو 2.5');return}}TGV.act({k:'submit',qid:q.qid,v,...edF()});TG.SND.ok();inp.value='';d.disabled=true}});
+    const d=e.target.closest('[data-direct]');if(d){const inp=d.parentNode.querySelector('input');let v=(inp.value||'').trim();if(!v)return;if(D.kind==='num'){v=TG.num(v);if(isNaN(v)){TG.toast('اكتب رقم صحيح، مثل 1500 أو 2.5');return}}else if(D.kind==='text'&&!TG.AR.norm(v)){TG.toast('اكتب جواب بالحروف');return}TGV.act({k:'submit',qid:q.qid,v,...edF()});TG.SND.ok();inp.value='';d.disabled=true}});
   document.getElementById('gamecss').textContent+=`.ordl{display:grid;gap:8px}.ordi{display:grid;grid-template-columns:38px 1fr;align-items:center;gap:10px;min-height:56px;padding:6px 10px;border:var(--ol);border-radius:14px;background:#fff;box-shadow:var(--hs3);text-align:start;font-weight:700}.ordi span{width:34px;height:34px;border-radius:10px;border:2px dashed var(--ink);display:grid;place-items:center;font:800 18px var(--fd)}.ordi.on{background:var(--lime)}.ordi.on span{background:var(--ink);color:#fff;border-style:solid}.ordi:disabled{opacity:1}
 .rv{display:grid;gap:8px}.rvi{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:8px 10px;font-weight:600}.rvi b{font-family:var(--fd);direction:ltr}.rvi em{font-style:normal;font:800 14px var(--fd);background:var(--lime);border:2px solid var(--ink);border-radius:8px;padding:0 8px;direction:ltr}.rvi em.z{background:#eee}
 .cdw{text-align:center;display:grid;gap:6px;justify-items:center;padding:20px 0}.cdn{font:800 clamp(110px,40vw,170px)/1 var(--fd);color:var(--gc,#6c2bd9);-webkit-text-stroke:3px var(--ink);text-shadow:6px 6px 0 var(--ink);animation:cdp 1s ease-out infinite}@keyframes cdp{0%{transform:scale(1.35);opacity:0}25%{transform:scale(1);opacity:1}85%{opacity:1}100%{transform:scale(.8);opacity:.2}}.cdg{font:800 26px var(--fd);background:linear-gradient(135deg,#ffd43b,#fab005);border:var(--ol);border-radius:16px;padding:8px 18px;box-shadow:var(--hs3);animation:rise .5s}.cdg small{display:block;font-size:15px}.tag.gold{background:#ffd43b;color:#1d1630;margin-inline-start:6px}
 .ovr h3{margin:0 0 4px;text-align:center;font-size:18px}.ovl{display:grid;gap:7px}.ovi{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;border:2px solid var(--ink);border-radius:12px;padding:7px 9px;background:#fff}.ovi.ok{background:#ebfbee}.ovi.no{background:#fff5f5}.ovi span{font-weight:700;font-size:14px}.ovi span small{display:block;color:var(--mut);font-weight:600;font-size:12px}.ovi b{font-weight:700;overflow-wrap:anywhere}.ovi i{font-style:normal;font:800 18px var(--fd)}.ovb{border:2px solid var(--ink);border-radius:10px;padding:3px 8px;font:800 14px var(--fd);background:#fff;display:grid;line-height:1.1}.ovb small{font:600 11px var(--fb,inherit);color:var(--mut)}.ovi.ok .ovb{color:var(--ok)}.ovi.no .ovb{color:var(--no)}
 .stx h3{margin:0;text-align:center;font-size:18px}.sti{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;border-top:2px dashed #e3def0;padding-top:8px}.sti>span{font-size:26px}.sti small{display:block;color:var(--mut);font-weight:600}.sti b{font:800 18px var(--fd)}.sti em{font-style:normal;font:800 15px var(--fd);background:var(--lime);border:2px solid var(--ink);border-radius:10px;padding:2px 9px;max-width:42vw;overflow-wrap:anywhere}
 .ansbox{text-align:center;background:var(--lime);border:var(--ol);border-radius:16px;box-shadow:var(--hs);padding:12px}.ansbox small{display:block;font-weight:700;color:var(--ink);opacity:.7}.ansbox b{font:800 clamp(26px,8vw,40px)/1.2 var(--fd);overflow-wrap:anywhere}`;
+  /* الترتيب اللي ما انرسل: ينرسل آخر لحظة مثل نسخة الجوال الواحد */
+  let oT=null;if(D.kind==='order')setInterval(()=>{const P=TGV.pub;if(!P||P.phase!=='q'||!P.tm||!P.tm.run||P.hpause||!P.q||ordQ!==P.q.qid||!ord.length)return;const l=TGV.left();if(l>.8||l<=0||oT===P.tm.end)return;if(TGV.role!=='player'||(P.done&&P.done[TGV.solo?TGV.me:TGV.myT])||(!TGV.solo&&!TGV.isCap))return;oT=P.tm.end;TGV.act({k:'submit',qid:P.q.qid,v:ord.join(',')})},150);
   setInterval(()=>{const P=TGV.pub;if(!P||P.phase!=='cd'||!P.q)return;const el=document.getElementById('cdn');if(!el)return;const n=String(Math.max(1,Math.ceil(((P.q.cdEnd||0)-TGV.now())/1000)));if(el.textContent!==n){el.textContent=n;TG.SND.tick();TGV.vib(20)}},100);
   G.util={esc,LBL,solo,orderList};
   TG.register(G);return G};

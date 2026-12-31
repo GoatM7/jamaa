@@ -25,7 +25,7 @@ function settle(E,ctx){const g=guessers(E,ctx);TG.ED.settle(E,g.length>0&&g.ever
 function reveal(E,ctx){ctx.clearTimer();const tg=E.eng.target,ps={},sc={0:0,1:0};let near=0;
   for(const u in E.eng.picks){const d=dist(+E.eng.picks[u],tg);const p=d===0?3:d===1?2:d===2?1:0;ps[u]=p;if(d<=1)near++;
     if(solo(E)){if(!(E.pub.tb&&E.pub.tbP&&!E.pub.tbP.includes(u)))E.pub.ps[u]=(E.pub.ps[u]||0)+p}else{const t=ctx.teamOf(u);if(t>=0)sc[t]+=p}}
-  const gp=Math.min(3,near);if(solo(E)){if(!(E.pub.tb&&E.pub.tbP&&!E.pub.tbP.includes(E.pub.T.g)))E.pub.ps[E.pub.T.g]=(E.pub.ps[E.pub.T.g]||0)+gp}else{/* متوسط نقاط أعضاء كل فريق (عشان الفريق الأكبر ما ياخذ أفضلية) + نقاط الملمّح لفريقه */const cnt={0:0,1:0};for(const u in E.eng.picks){const t=ctx.teamOf(u);if(t>=0)cnt[t]++}[0,1].forEach(t=>{const n=Math.max(1,ctx.active(t).filter(p=>p.uid!==E.pub.T.g).length);sc[t]=Math.round(sc[t]/n*10)/10});sc[E.pub.T.t]+=gp;[0,1].forEach(t=>E.pub.score[t]=Math.round((E.pub.score[t]+sc[t])*10)/10)}
+  const gp=Math.min(3,near);if(solo(E)){if(!(E.pub.tb&&E.pub.tbP&&!E.pub.tbP.includes(E.pub.T.g)))E.pub.ps[E.pub.T.g]=(E.pub.ps[E.pub.T.g]||0)+gp}else{/* متوسط نقاط أعضاء كل فريق (عشان الفريق الأكبر ما ياخذ أفضلية) + نقاط الملمّح لفريقه */[0,1].forEach(t=>{const n=Math.max(1,ctx.team(t).filter(p=>p.uid!==E.pub.T.g&&(p.on||E.eng.picks[p.uid]!=null)).length);sc[t]=Math.round(sc[t]/n*10)/10});sc[E.pub.T.t]+=gp;[0,1].forEach(t=>E.pub.score[t]=Math.round((E.pub.score[t]+sc[t])*10)/10)}
   if(E.priv[E.pub.T.g])delete E.priv[E.pub.T.g].target;
   E.pub.rev={tg,ps,gp,picks:{...E.eng.picks}};E.pub.phase='rev'}
 function finish(E,ctx){const tbN=E.eng.tbN||0;
@@ -46,7 +46,7 @@ TG.register({
   onPlayers(E,ctx){if(E.pub.phase==='pick')settle(E,ctx)},
   /* اللي عليه الدور طلع: الدور ينتقل مباشرة للي بعده بدون ما تنحسب جولة */
   onDrop(E,ctx){const P=E.pub;const on=u=>ctx.players().some(p=>p.uid===u&&p.on);
-    if(P.phase==='clue'&&P.T&&!on(P.T.g)){ctx.log(ctx.name(P.T.g)+' طلع، الدور للي بعده');if(E.priv[P.T.g])delete E.priv[P.T.g].target;P.k--;start(E,ctx);return true}
+    if(P.phase==='clue'&&P.T&&!on(P.T.g)){ctx.log(ctx.name(P.T.g)+' طلع، الدور للي بعده');if(solo(E)&&!P.tb)ctx.rotBack('a',P.T.g);if(E.priv[P.T.g])delete E.priv[P.T.g].target;P.k--;start(E,ctx);return true}
     if(P.phase==='pick'){const g=guessers(E,ctx);if(g.length&&g.every(p=>E.eng.picks[p.uid]!=null)){settle(E,ctx);return true}}return false},
   timeout(E,k,ctx){if(k==='clue'&&E.pub.phase==='clue'){E.pub.T.clue='(انتهى وقت التلميح)';E.pub.phase='pick';ctx.setTimer(+E.pub.cfg.time||40,'pick')}else if((k==='pick'||k==='grace')&&E.pub.phase==='pick')reveal(E,ctx)},
   bar(V){const P=V.pub;if(P.phase==='ready'||P.phase==='rev'||P.phase==='tbready')return [{c:'next',l:P.phase==='rev'&&P.k+1>=P.n?'🏁 النتيجة':P.phase==='ready'?'▶ ابدأ':'▶ التالي'}];if(P.phase==='pick')return [{c:'next',l:'اكشف'}];if(P.phase==='clue')return [{c:'next',l:'بدون تلميح'},{c:'newq',l:'⏭ لون ثاني',cls:''},{c:'chp',l:'🔄 تغيير لاعب',cls:''}];return []},
@@ -55,7 +55,7 @@ TG.register({
     if(P.phase==='tbready')return `<div class="card" style="text-align:center"><div class="hic">⚔️</div><p class="big" style="font-size:30px">تعادل!</p><p class="hint">${V.solo?(P.tbT?'تعادل بين '+P.tbT.map(u=>esc(V.name(u))).join(' و')+'. دور زيادة والكل يلعب':'دور زيادة والكل يلعب'):'دورين زيادة'}، ونكمل لين يطلع فايز</p></div>`;
     if(P.phase==='ready')return `<div class="card" style="text-align:center"><div class="hic">${window.TG_ART?`<div class="hart">${window.TG_ART}</div>`:'🎨'}</div><p class="big" style="font-size:30px">${P.n===1?'دور واحد':P.n===2?'دورين':P.n+(P.n<=10?' أدوار':' دور')}</p>${grid(null,null)}<p class="hint">${V.isHost?'اضغط ابدأ تحت':'ننتظر المضيف'}</p></div>`;
     const head=`<div class="card" style="text-align:center"><span class="tag">الدور ${T.no} من ${P.n}</span><p class="hint">اللي يلمّح: <b>${V.av(T.g)}${esc(V.name(T.g))}</b></p>${T.clue?`<p class="big" style="font-size:38px">"${esc(T.clue)}"</p>`:''}</div>`;
-    if(P.phase==='clue'){if(V.me===T.g){const tg=V.priv.target;return head+`<div class="card"><p class="hint">هذا لونك السري، لمّح له بكلمة أو كلمتين (بدون اسم اللون الصريح أحسن)</p><div class="sw" style="background:${tg!=null?col(tg%C,Math.floor(tg/C)):'#ccc'}"></div><div class="sgrow"><input class="tin" data-k="lc" placeholder="تلميحك" autocomplete="off"><button class="btn p" data-lc>أرسل</button></div></div>`+grid(null,tg)}
+    if(P.phase==='clue'){if(V.me===T.g){const tg=V.priv.target;return head+`<div class="card"><p class="hint">هذا لونك السري، لمّح له بكلمة أو كلمتين (بدون اسم اللون الصريح أحسن)</p><div class="sw" style="background:${tg!=null?col(tg%C,Math.floor(tg/C)):'#ccc'}"></div><div class="sgrow" data-qid="c"><input class="tin" data-lci data-k="lc-${T.no}" maxlength="24" placeholder="تلميحك (كلمة أو كلمتين)" autocomplete="off" enterkeyhint="send"><button class="btn p" data-direct data-lc>أرسل</button></div></div>`+grid(null,tg)}
       return head+V.wait(`${esc(V.name(T.g))} يفكر بتلميح…`,'جهز عيونك 👀')}
     if(P.phase==='pick'){let head2='';const n=Object.keys(P.picks||{}).length;if(V.me===T.g)return head+`<div class="sentbox">ننتظر اختياراتهم (${n})</div>`+V.edNote();
       if(V.role!=='player'||(!V.solo&&V.myT<0))return head+`<p class="hint">اختاروا ${n}</p>`+grid(null,null);
