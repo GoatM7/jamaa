@@ -8,7 +8,7 @@ window.NET=(function(){
   const mode=q.get('net')==='host'?'host':'player';
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const PCOL=['#4b3fd9','#10bfa4','#ff5f45','#8b5cf6','#f59e0b','#0ea5e9','#e2489f','#16a34a','#ef4444','#6366f1','#14b8a6','#a855f7','#d97706','#0891b2','#be185d','#65a30d'];
-  const N={R,mode,ns:()=>N_ns,host:mode==='host',player:mode==='player',me:R.me,esc,PCOL,privOn:false,_ap:[],_pv:[],_pb:[]};
+  const N={R,mode,ns:()=>N_ns,host:mode==='host',player:mode==='player',tv:q.get('tv')==='1',me:R.me,esc,PCOL,privOn:false,_ap:[],_pv:[],_pb:[]};
   document.documentElement.classList.add('net',mode==='host'?'net-host':'net-player');
   /* جوال اللاعب ما يحفظ حالة اللعبة (عشان ما يخرّب لعبته المحفوظة على جواله) */
   if(mode==='player'){window.addEventListener('storage',e=>e.stopImmediatePropagation(),true);const si=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(this===window.localStorage&&!/^jm_/.test(k))return;return si.call(this,k,v)}}

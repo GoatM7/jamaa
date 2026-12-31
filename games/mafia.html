@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><script src="../jx.js?v=1798721074"></script>
+<meta charset="utf-8"><script src="../jx.js?v=1798721513"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>المافيا</title>
 <meta name="claude:search" content="لعبة المافيا الجماعية على جوال واحد يمر على الكل: كل لاعب يشوف دوره بسرية، وبالليل تختار المافيا ضحية والدكتور يحمي والمحقق يكشف، وبالنهار نقاش بمؤقت وتصويت. أدوار اختيارية مثل الجوكر والقنّاص والعرّاب والعمدة، وشاشة عامة للتلفزيون. تصميم فاتح بشخصية رجل مافيا كرتوني. تشبه Werewolf و Mafia.">
@@ -351,7 +351,7 @@ body.night .stars{opacity:1}
 <div class="sheet" id="sheet" hidden></div>
 <div class="toast" id="toast" role="status"></div>
 <div class="flash" id="flash"></div>
-<script src="net.js?v=1798721074"></script>
+<script src="net.js?v=1798721513"></script>
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -1152,14 +1152,14 @@ N.onPriv(m=>{
 
 if(N.player){
   let lastH='';
-  try{const r=JSON.parse(localStorage.getItem('jm_role'+N.ns())||'null');if(r&&r.gs===new URLSearchParams(location.search).get('gs'))N.setPeek('دوري',roleHTML(r.ri))}catch(e){}
+  if(!N.tv)try{const r=JSON.parse(localStorage.getItem('jm_role'+N.ns())||'null');if(r&&r.gs===new URLSearchParams(location.search).get('gs'))N.setPeek('دوري',roleHTML(r.ri))}catch(e){}
   renderPlayer=function(){
     if(PRIV)return;const p=PUBS;
-    if(!p||p.v==='_idle'){N.timer(null);lastH='';document.body.classList.remove('night');N.cover(N.waitHTML({title:'المضيف يجهّز اللعبة',sub:'أول ما تتوزع الأدوار بيطلع دورك هنا'}));return}
+    if(!p||p.v==='_idle'){N.timer(null);lastH='';document.body.classList.remove('night');N.cover(N.waitHTML({title:'المضيف يجهّز اللعبة',sub:N.tv?'الأدوار السرية تطلع في جوالاتكم بس':'أول ما تتوزع الأدوار بيطلع دورك هنا'}));return}
     N.cover(null);document.body.classList.toggle('night',!!p.night);
     const app=$('#app');if(p.html!==lastH||app.hasAttribute('data-npriv')){lastH=p.html;app.innerHTML=p.html;app.setAttribute('data-mirror','');app.removeAttribute('data-npriv');app.scrollTop=0;requestAnimationFrame(()=>$$('.fl').forEach(x=>x.style.width=x.dataset.w+'%'))}
     N.timer(p.tm||null);if(p.over)N.setPeek(null);
-    if(p.rv&&p.rv.id!==rvLast&&N.now()-(p.rv.t||0)<30000){rvLast=p.rv.id;showReveal(p.rv.evs,{})}else if(p.rv)rvLast=p.rv.id;
+    if(p.rv&&p.rv.id!==rvLast&&N.now()-(p.rv.t||0)<30000){rvLast=p.rv.id;showReveal(p.rv.evs,{tv:N.tv})}else if(p.rv)rvLast=p.rv.id;
   };
   N.pass.push('rvgo');
   render=function(){renderPlayer()};
