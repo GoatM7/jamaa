@@ -120,7 +120,7 @@ window.NET=(function(){
 
   /* مؤقت محلي للاعبين: spec={end,run,left,dur,sel,ring,circ,fmt,low} */
   let tmI=null,tmS=null;
-  N.timer=spec=>{tmS=spec;clearInterval(tmI);if(!spec)return;const up=()=>{const s=tmS;if(!s)return;const left=s.run?Math.max(0,(s.end-N.now())/1000):Math.max(0,s.left||0);const el=document.querySelector(s.sel);if(!el)return;const n=Math.ceil(left);el.textContent=s.fmt==='mm:ss'?`${Math.floor(n/60)}:${String(n%60).padStart(2,'0')}`:s.fmt==='s'?n+'s':String(n);if(s.ring){const r=document.querySelector(s.ring);if(r&&s.dur)r.style.strokeDashoffset=String((s.circ||326.7)*(1-left/s.dur))}if(s.lowCls){const lc=document.querySelector(s.lowCls.sel);if(lc)lc.classList.toggle(s.lowCls.c,left<=s.lowCls.at&&left>0)}};up();tmI=setInterval(up,250)};
+  N.timer=spec=>{tmS=spec;clearInterval(tmI);if(!spec)return;const up=()=>{const s=tmS;if(!s)return;const left=s.run?Math.max(0,(s.end-N.now())/1000):Math.max(0,s.left||0);const el=document.querySelector(s.sel);if(!el)return;const n=Math.ceil(left);el.textContent=s.fmt==='mm:ss'?`${Math.floor(n/60)}:${String(n%60).padStart(2,'0')}`:s.fmt==='s'?n+'s':String(n);if(s.ring){const r=document.querySelector(s.ring);if(r&&s.dur)r.style.strokeDashoffset=String((s.circ||326.7)*(1-left/s.dur))}if(s.fast!=null){const q=document.querySelector('#t-fast');if(q&&!q.hidden){const k=Math.ceil(left-s.fast),sv=q.querySelector('svg');q.className='catp '+(k>0?'on':'off');q.textContent=k>0?' نقطة سرعة: '+k:' راحت نقطة السرعة';if(sv)q.prepend(sv)}}if(s.lowCls){const lc=document.querySelector(s.lowCls.sel);if(lc)lc.classList.toggle(s.lowCls.c,left<=s.lowCls.at&&left>0)}};up();tmI=setInterval(up,250)};
   N.srvEnd=localEnd=>localEnd+(N.now()-Date.now());
 
 

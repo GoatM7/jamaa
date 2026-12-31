@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><script src="../jx.js?v=1798723734"></script>
+<meta charset="utf-8"><script src="../jx.js?v=1798728008"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>المافيا</title>
 <meta name="claude:search" content="لعبة المافيا الجماعية على جوال واحد يمر على الكل: كل لاعب يشوف دوره بسرية، وبالليل تختار المافيا ضحية والدكتور يحمي والمحقق يكشف، وبالنهار نقاش بمؤقت وتصويت. أدوار اختيارية مثل الجوكر والقنّاص والعرّاب والعمدة، وشاشة عامة للتلفزيون. تصميم فاتح بشخصية رجل مافيا كرتوني. تشبه Werewolf و Mafia.">
@@ -351,7 +351,7 @@ body.night .stars{opacity:1}
 <div class="sheet" id="sheet" hidden></div>
 <div class="toast" id="toast" role="status"></div>
 <div class="flash" id="flash"></div>
-<script src="net.js?v=1798723734"></script>
+<script src="net.js?v=1798728008"></script>
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -410,7 +410,7 @@ god:'رئيس المافيا. تقتل مع فريقك كل ليلة، وإذا 
 doc:'كل ليلة تختار شخص تحميه. إذا هاجمته المافيا يعيش.'+(c.docSelf?' تقدر تحمي نفسك.':' ما تقدر تحمي نفسك.')+' وما تقدر تحمي نفس الشخص ليلتين ورا بعض.',
 det:'كل ليلة تختار شخص وتعرف هل هو مافيا أو لا. ساعد المدينة بدون ما تكشف نفسك.',
 jok:'أنت لحالك! تفوز إذا طلّعوك بالتصويت. وإذا قتلتك المافيا تخسر.',
-sni:'مع المدينة. إذا متّ بأي طريقة، تاخذ معك شخص بطلقة أخيرة.',
+sni:'مع المدينة. إذا قتلتك المافيا أو طلعت بالتصويت، تاخذ معك شخص بطلقة أخيرة.',
 may:c.vote==='hand'?'مع المدينة. صوتك بصوتين في التصويت، بشرط تكشف نفسك وقت التصويت.':'مع المدينة. صوتك في التصويت السري يُحسب بصوتين.',
 cit:'ما عندك قدرة خاصة. ناقش وشكّ وصوّت عشان تكشفون المافيا.'}[k]}
 const isM=p=>R[p.role].team==='m';
@@ -678,7 +678,7 @@ function resolveNight(){
   if(n.kill!=null){
     if(n.save===n.kill){const t=`المافيا هاجمت ${PL(n.kill).name}… والدكتور أنقذ الموقف!`;g.ev.push({k:'save',i:n.kill,t,name:PL(n.kill).name});addLog(t)}
     else kill(n.kill,'night');
-  }
+  }else{const t='ليلة هادية، المافيا ما اختارت أحد';g.ev.push({k:'none',t});addLog(t)}
   g.phase='ann';g.annNew=true;save();render();
 }
 function tally(){
@@ -744,7 +744,7 @@ function vNightAct(p,f){
     const mates=g.ps.map((q,i)=>({q,i})).filter(x=>x.i!==me&&isM(x.q)&&x.q.alive);
     opts=al.filter(i=>!isM(PL(i))).map(i=>({i}));
     if(f.sel==null&&g.night.kill!=null)f.sel=g.night.kill;
-    note=mates.length?(g.night.kill!=null?`<div class="note">زميلك اختار <b>${esc(PL(g.night.kill).name)}</b>. تقدر توافق أو تغيّر، وآخر اختيار هو المعتمد.</div>`:`<div class="note">فريقك: <b>${mates.map(x=>esc(x.q.name)).join('، ')}</b>. أنت أول واحد يختار، وزميلك بيشوف اختيارك.</div>`):'';
+    note=mates.length?(g.night.kill!=null?`<div class="note">زميلك اختار <b>${esc(PL(g.night.kill).name)}</b>. تقدر توافق أو تغيّر، وآخر اختيار هو المعتمد.</div>`:`<div class="note">فريقك: <b>${mates.map(x=>esc(x.q.name)).join('، ')}</b>. ما أحد اختار للحين، وزميلك بيشوف اختيارك.</div>`):'';
   }else if(p.role==='doc'){
     h='مين تحمي الليلة؟';
     {const base=al.filter(i=>i!==me||g.cfg.docSelf);const ok=base.filter(i=>i!==g.lastSave);opts=(ok.length?ok:base).map(i=>({i,tag:i===me?'(أنت)':''}));
@@ -948,7 +948,7 @@ document.addEventListener('click',e=>{
   case'log':logSheet();break;
   case'snd':S.cfg.sound=!S.cfg.sound;if(g)g.cfg.sound=S.cfg.sound;save();menu();break;
   case'gohome':S.view='home';save();render();break;
-  case'quit':sheet(`<h3>تنهي اللعبة؟</h3><p class="hint">بيطلع لكم كشف الأدوار والنتيجة تنلغي.</p><button class="btn p" data-a="quitok">إيه، أنهها</button><button class="btn s" data-a="close">لا، كمّل</button>`);break;
+  case'quit':sheet(`<h3>تنهي اللعبة؟</h3><p class="hint">بترجعون لشاشة البداية، وما تنحسب نتيجة.</p><button class="btn p" data-a="quitok">إيه، أنهها</button><button class="btn s" data-a="close">لا، كمّل</button>`);break;
   case'quitok':S.g=null;S.view='home';stopTick();save();render();break;
   case'peekpick':peekPick();break;
   case'peek':{const i=+b.dataset.v;g.peek={phase:g.phase,flow:g.flow};g.phase='peek';g.flow={kind:'peek',list:[i],i:0,cover:true};save();render();break}
@@ -1055,6 +1055,7 @@ if(N.host){
   const sync=()=>{const g=G();if(g&&g.active&&g.phase!=='over')return;const rp=N.players(),old=S.players;
     S.players=rp.map(p=>({name:p.name,c:p.c,uid:p.uid}));LS.set('mafia1',S)};
   sync();
+  {const _sg=startGame;startGame=function(){sync();const e=setupErr();if(e){toast(e);return}return _sg()}}
   function dropGone(){const g=G();if(!g||!g.active||g.phase==='over'||S.view!=='game')return;const live=new Set(N.players().map(p=>p.uid));let ch=false;
     g.ps.forEach((p,i)=>{if(!p.alive)return;const u=uidOf(i);if(u&&live.has(u))return;p.alive=false;p.how='kick';p.dd=g.day;ch=true;const t=p.name+' طلع من اللعبة';addLog(t);toast(t);
       if(g.flow&&g.flow.net&&g.flow.list.includes(i))g.flow.net.done[i]=1;if(g.cand)g.cand=g.cand.filter(j=>j!==i);if(g.tie)g.tie=g.tie.filter(j=>j!==i)});
@@ -1084,19 +1085,20 @@ if(N.host){
   function htmlFor(f,i){const g=G(),p=PL(i);const pf=pfOf(f.kind,i,f.net&&f.net.st&&f.net.st[i]);
     if(f.kind==='reveal'||f.kind==='peek')return vRole(p,pf);if(f.kind==='night')return vNightAct(p,pf);if(f.kind==='vote'){const h=vVoteAct(p,pf);return g.vEnd?h.replace('data-end="'+g.vEnd+'"','data-end="'+N.srvEnd(g.vEnd)+'"'):h}return vSniperAct(p,pf)}
   function sendTo(f,i){const u=uidOf(i);if(!u)return;const m={k:'mf',rid:f.net.rid,kind:f.kind,html:htmlFor(f,i),night:f.kind==='night'};if(f.kind==='reveal')m.ri=roleInfo(i);if(f.net.res&&f.net.res[i]!=null)m.res=f.net.res[i];N.deliver(u,m)}
+  const offI=i=>{const u=uidOf(i),m=u&&N.byUid(u);return !m||!!m.off};
   function waitBody(f){const g=G(),n=f.list.length,d=f.list.filter(i=>f.net.done[i]).length,t=TT[f.kind];
-    const list=f.kind==='night'?[]:f.list.map(i=>({name:PL(i).name,c:PL(i).c,done:!!f.net.done[i],off:!uidOf(i)}));
-    return {title:t[0],sub:(f.kind==='night'?`خلص ${d} من ${n}`:t[1]),list}}
+    const list=f.kind==='night'?[]:f.list.map(i=>({name:PL(i).name,c:PL(i).c,done:!!f.net.done[i],off:offI(i)}));const of=f.kind==='night'?f.list.filter(i=>!f.net.done[i]&&offI(i)).map(i=>N.esc(PL(i).name)):[];
+    return {title:t[0],sub:(f.kind==='night'?`خلص ${d} من ${n}${of.length?' • منقطع: '+of.join('، '):''}`:t[1]),list}}
   function waitView(f,force){const g=G(),b=waitBody(f);const head=f.kind==='night'?'الليلة '+g.day:f.kind==='vote'?'التصويت':f.kind==='reveal'?'توزيع الأدوار':'القنّاص';
     return `<section class="view">${gTop(head,!!force)}<div class="grow" style="display:grid">${N.waitHTML({...b,force:!!force,forceT:f.kind==='night'?'كمّل الليل بدون اللي ما خلصوا':'كمّل بدون اللي ما خلصوا'})}</div></section>`}
   function netFlow(){
     const g=G(),f=g.flow;
     if(f.kind==='peek'){finishFlow();return}
-    if(!f.net){f.net={rid:N.rid(),done:{},st:{},res:{}};N.clearPrivs();LS.set('mafia1',S);
+    if(!f.net){f.net={rid:N.rid(),done:{},st:{},res:{},...(f.keep||{})};delete f.keep;N.clearPrivs();LS.set('mafia1',S);
       /* إعادة التصويت لها دقيقة وحدة: إذا خلص الوقت نحسب اللي صوتوا بس */
       if(f.kind==='vote'&&g.vEnd){const rid=f.net.rid;setTimeout(()=>{const g2=G();if(g2&&g2.flow&&g2.flow.net&&g2.flow.net.rid===rid){toast('خلص وقت التصويت');completeFlow()}},Math.max(0,g.vEnd-Date.now())+400)}
-      f.list.filter(i=>uidOf(i)!==N.me).forEach(i=>sendTo(f,i));
-      if(f.list.some(i=>uidOf(i)===N.me))f.list.filter(i=>uidOf(i)===N.me).forEach(i=>sendTo(f,i))}
+      f.list.filter(i=>uidOf(i)!==N.me&&!f.net.done[i]).forEach(i=>sendTo(f,i));
+      if(f.list.some(i=>uidOf(i)===N.me))f.list.filter(i=>uidOf(i)===N.me&&!f.net.done[i]).forEach(i=>sendTo(f,i))}
     document.body.classList.toggle('night',f.kind==='night');
     lastWait=waitView(f,false);
     if(!N.privOn){$('#app').innerHTML=waitView(f,true);$('#app').removeAttribute('data-npriv')}
@@ -1125,7 +1127,7 @@ if(N.host){
     if(u!==N.me)N.clearPriv(u);
     if(f.list.every(j=>f.net.done[j]))completeFlow();else{LS.set('mafia1',S);netFlow()}
   });
-  setTimeout(()=>{const g=G();if(S.view==='game'&&g&&g.flow&&g.flow.net){g.flow.net=null}render()},0);
+  setTimeout(()=>{const g=G();if(S.view==='game'&&g&&g.flow&&g.flow.net){/* المضيف حدّث الصفحة: اللي خلصوا ما يعيدون */const{done,st,res}=g.flow.net;g.flow.keep={done:done||{},st:st||{},res:res||{}};g.flow.net=null}render()},0);
 }
 
 /* ===== شاشاتي الخاصة ===== */
