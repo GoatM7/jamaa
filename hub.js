@@ -1,7 +1,7 @@
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {getAuth,signInAnonymously,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import {getDatabase,ref,get,set,update,remove,onValue,onDisconnect,serverTimestamp,runTransaction} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
-import {firebaseConfig} from './firebase-config.js?v=1798723734';
+import {firebaseConfig} from './firebase-config.js?v=1798728008';
 
 const AS=(new URLSearchParams(location.search).get('as')||'').replace(/\W/g,'').slice(0,8);
 const app=AS?initializeApp(firebaseConfig,'t_'+AS):initializeApp(firebaseConfig),auth=getAuth(app),db=getDatabase(app);
@@ -236,7 +236,7 @@ function openGame(id,gs){
   tgSubs.forEach(u=>u());tgSubs=new Set();gameSubs=new Set();actCbs=new Set();
   curGame=id;curGs=gs;curMode=isHost()?'host':'player';
   const tv=!tg&&isScreen();
-  frame.src=g.file+(tg?'?g='+id+'&':'?')+'net='+curMode+'&gs='+gs+(tv?'&tv=1':'')+(AS?'&as='+AS:'')+'&v=1798723734';stage.style.background=g.bg;stage.classList.add('on');hub.classList.add('off');tvFit(tv);
+  frame.src=g.file+(tg?'?g='+id+'&':'?')+'net='+curMode+'&gs='+gs+(tv?'&tv=1':'')+(AS?'&as='+AS:'')+'&v=1798728008';stage.style.background=g.bg;stage.classList.add('on');hub.classList.add('off');tvFit(tv);
 }
 /* شاشة العرض للألعاب الأربع الأصلية: نفس الصفحة العامة اللي تطلع في كل الجوالات (بدون أي دور أو كلمة سرية)، مكبّرة على قد الشاشة */
 let tvT=null;function tvFit(on){clearInterval(tvT);tvT=null;if(!on){JX.frameZ(1);JX.sizeApply();return}let key='',k=1;
