@@ -8,7 +8,7 @@ d.innerHTML='<div style="max-width:340px;width:100%;text-align:center"><div styl
 document.body.appendChild(d);var i=d.querySelector('#jmlk');function go(){var v=(i.value||'').replace(/[٠-٩]/g,function(c){return '٠١٢٣٤٥٦٧٨٩'.indexOf(c)});if(h('jamaa-solo:'+v)===H){try{localStorage.setItem(K,H)}catch(e){}d.remove()}else{d.querySelector('#jmle').textContent='الرمز غلط';i.value='';i.focus()}}
 d.querySelector('#jmlb').onclick=go;i.onkeydown=function(e){if(e.key==='Enter')go()};setTimeout(function(){i.focus()},50)}
 if(document.body)show();else document.addEventListener('DOMContentLoaded',show)})();</script>
-<meta charset="utf-8"><script src="../jx.js?v=1798723734"></script>
+<meta charset="utf-8"><script src="../jx.js?v=1798728008"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#eaf4ff">
 <title>وش اللي تغيّر</title>
@@ -24,6 +24,8 @@ button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;touch-action:manipulation;padding:0}
 :focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 [hidden]{display:none!important}
+/* اللعبة موقفة: الصورة اللي تنحفظ تختفي عشان ما ينحسب وقت زيادة */
+.kpz .dbd,.kpz .dph,.kpz #v-g>.grid{visibility:hidden}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* الخلفية */
@@ -202,7 +204,7 @@ button{cursor:pointer;border:0;background:none;touch-action:manipulation;padding
 .opt.dim{opacity:.4}
 .inp{width:100%;height:60px;border:var(--ol);border-radius:16px;padding:0 16px;background:var(--card);font-size:22px;font-weight:700;text-align:center;outline:0;box-shadow:var(--hs2)}
 .inp:focus{box-shadow:0 0 0 3px var(--acc2),var(--hs2)}
-.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;background:var(--ink);color:#fff;padding:10px 18px;border-radius:14px;font-weight:600;animation:vin .25s;max-width:90%}
+.toast{pointer-events:none;position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;background:var(--ink);color:#fff;padding:10px 18px;border-radius:14px;font-weight:600;animation:vin .25s;max-width:90%}
 .flash{position:fixed;inset:0;z-index:40;pointer-events:none;animation:fl .5s forwards}
 @keyframes fl{from{opacity:.5}to{opacity:0}}
 .reveal{display:grid;gap:8px}
@@ -310,6 +312,10 @@ K.hub=()=>{try{parent.__hub.home()}catch(e){}};
 /* الشاشات */
 let curView=null;
 K.show=function(id){if(id==='v-home'&&K.G&&$('#v-home').innerHTML)buildHome();if(curView==='v-win'&&id!=='v-win')$$('.conf').forEach(c=>c.remove());$$('.view').forEach(v=>{const on=v.id===id;v.hidden=!on;if(on){v.classList.remove('in');void v.offsetWidth;v.classList.add('in');v.scrollTop=0}});curView=id};
+/* إعادة رسم نفس الشاشة: بدون حركة ولا رجوع لفوق */
+K.re=id=>{if($('#'+id).hidden)K.show(id)};
+/* سؤال 3 من 8، وبعد التعادل: سؤال زيادة */
+K.rd=(l,i,n)=>i<n?`${l} ${i+1} من ${n}`:l+' زيادة';
 K.toast=function(t,ms){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),ms||2000)};
 K.flash=function(c){const d=document.createElement('div');d.className='flash';d.style.background=c;document.body.appendChild(d);setTimeout(()=>d.remove(),520)};
 K.confetti=function(n){const c=document.createElement('div');c.className='conf';const cols=[getComputedStyle(document.documentElement).getPropertyValue('--acc'),getComputedStyle(document.documentElement).getPropertyValue('--acc2'),'#3bb8ff','#7b5cff','#12b886','#ff4d6d'];c.innerHTML=Array.from({length:n||70},(_,i)=>`<i style="left:${Math.random()*100}%;background:${cols[i%cols.length]};animation-duration:${2.2+Math.random()*2.2}s;animation-delay:${Math.random()*.8}s;transform:rotate(${Math.random()*360}deg)"></i>`).join('');document.body.appendChild(c);setTimeout(()=>c.remove(),5200)};
@@ -345,7 +351,7 @@ K.openSettings=function(){const S=K.G.settings||[];
 /* الشرح حسب الوضع المختار: كل خطوة إما للكل أو معلّمة s/t/c */
 K.openHow=function(then,md){const G=K.G,ms=G.modes||['teams'];let m=md||(ms.includes(K.mode)?K.mode:null)||ls.get('jm_solo_mode_'+G.id,ms[0]);if(!ms.includes(m))m=ms[0];const cd={solo:'s',teams:'t',coop:'c'}[m];
   const LB={solo:'👤 كل واحد لحاله',teams:'👥 فريقين',coop:'🤝 كلنا فريق واحد',...(G.modeLbl||{})};const tie=m==='coop'||G.noTie?null:['التعادل',m==='teams'?(G.tieTxt||'لو تعادل الفريقين نلعب زيادة ونكمل لين يتقدم فريق.'):'لو تعادل الأول مع أحد نلعب جولة زيادة والكل يلعب، ونكمل لين يتقدم واحد.'];
-  const L=G.how.filter(h=>(!h[2]||h[2]===cd)&&!(String(K.cfg.dbl)==='0'&&/الجولة الدبل/.test(h[0]))).concat(tie?[tie]:[]);const s=K.sheet('طريقة اللعب',`${!then&&ms.length>1?`<div class="chips howt">${ms.map(x=>`<button class="chip ${x===m?'on':''}" data-hm="${x}">${LB[x]}</button>`).join('')}</div>`:`<p class="howm">${LB[m]}</p>`}<ol class="steps">${L.map((h,i)=>`<li><b>${i+1}</b><div><h4>${esc(h[0])}</h4><p>${esc(h[1])}</p></div></li>`).join('')}</ol><div class="foot"><button class="btn" data-close>${then?'فهمنا، يلا نبدأ':'فهمت'}</button></div>`,{onClose:then||null});
+  const L=G.how.filter(h=>(!h[2]||h[2]===cd)&&(!h[3]||h[3](K.cfg))&&!(String(K.cfg.dbl)==='0'&&/الجولة الدبل/.test(h[0]))).concat(tie?[tie]:[]);const s=K.sheet('طريقة اللعب',`${!then&&ms.length>1?`<div class="chips howt">${ms.map(x=>`<button class="chip ${x===m?'on':''}" data-hm="${x}">${LB[x]}</button>`).join('')}</div>`:`<p class="howm">${LB[m]}</p>`}<ol class="steps">${L.map((h,i)=>`<li><b>${i+1}</b><div><h4>${esc(h[0])}</h4><p>${esc(h[1])}</p></div></li>`).join('')}</ol><div class="foot"><button class="btn" data-close>${then?'فهمنا، يلا نبدأ':'فهمت'}</button></div>`,{onClose:then||null});
   s.querySelectorAll('[data-hm]').forEach(b=>b.onclick=()=>{snd('tap');s.remove();K.openHow(null,b.dataset.hm)})};
 
 /* الرئيسية */
@@ -469,9 +475,11 @@ K.startTimer=function(secs,onEnd,onTick){K.stopTimer();const t={secs,left:secs*1
     if(s!==t.last){t.last=s;if(s<=5&&s>0){snd('tick');vib(20)}t.onTick&&t.onTick(s)}
     if(left<=0){T=null;snd('alarm');vib([200,80,200]);t.onEnd&&t.onEnd();return}t.raf=setTimeout(t.step,100)};
   t.step()};
-K.stopTimer=function(){if(T){clearTimeout(T.raf);T=null}};
-K.pauseTimer=function(){if(T&&!T.paused){T.paused=true;clearTimeout(T.raf);T.left=Math.max(0,T.end-Date.now());return true}return false};
-K.resumeTimer=function(){if(T&&T.paused){T.paused=false;T.end=Date.now()+T.left;T.step()}};
+K.stopTimer=function(){K.pz=0;document.body.classList.remove('kpz');if(T){clearTimeout(T.raf);T=null}};
+K.pauseTimer=function(){if(T&&!T.paused){T.paused=true;clearTimeout(T.raf);K.pz=Date.now();document.body.classList.add('kpz');T.left=Math.max(0,T.end-Date.now());return true}return false};
+/* الصورة المقرّبة توقف مع الوقت وتكمل من مكانها */
+const unpz=()=>{if(!K.pz)return;const d=Date.now()-K.pz;K.pz=0;document.body.classList.remove('kpz');$$('canvas.zc').forEach(c=>c.dataset.st=+c.dataset.st+d)};
+K.resumeTimer=function(){if(T&&T.paused){unpz();T.paused=false;T.end=Date.now()+T.left;T.step()}};
 K.running=()=>!!T&&!T.paused;
 K.timeLeftMs=()=>T?Math.max(0,T.paused?T.left:T.end-Date.now()):0;
 K.timeLeft=()=>T?Math.ceil(T.left/1000):0;
@@ -514,7 +522,7 @@ K.pickUnits=function(title,note,cb,o){o=o||{};const U=(o.units||K.units()).filte
     if(e.target.closest('[data-ok]')){s.remove();cb([...sel])}})};
 
 /* مطابقة الأجوبة (للكتابة) */
-K.norm=s=>String(s||'').trim().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/^ال/,'').replace(/\s+/g,' ').toLowerCase();
+K.norm=s=>String(s||'').trim().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[\u0660-\u0669]/g,d=>d.charCodeAt(0)-0x660).replace(/[\u060C\u061B\u061F.,!?"'«»()\-_]/g,' ').trim().replace(/^ال/,'').replace(/\s+/g,' ').toLowerCase();
 
 /* تشغيل */
 K.init=function(G){K.G=G;document.title=G.name;K.loadCfg();
@@ -543,12 +551,12 @@ function nu(){return K.units().length}
 function start(){K.S.i=0;K.S.off=Math.floor(Math.random()*nu());next()}
 function resume(){next()}
 function next(){K.ckpt();const S=K.S;if(S.i>=nu()*(K.cfg.rounds+(S.xr||0))){if(K.tieMore())S.xr=(S.xr||0)+1;else return K.win()}S.u=(S.i+S.off)%nu();
-  K.pass(K.isTeams()?'فريق '+K.uname(S.u):K.uname(S.u),`دور ${Math.floor(S.i/nu())+1} من ${K.cfg.rounds}${K.S.xr?" + زيادة":""} • جهّز عيونك`,mem,{icon:'👀',btn:K.isTeams()?'جاهزين 👀':null,score:1,cur:S.u})}
+  K.pass(K.isTeams()?'فريق '+K.uname(S.u):K.uname(S.u),`${K.rd("دور",Math.floor(S.i/nu()),K.cfg.rounds)} • جهّز عيونك`,mem,{icon:'👀',btn:K.isTeams()?'جاهزين 👀':null,score:1,cur:S.u})}
 function mem(){const S=K.S;const [c,r]=DIM[K.cfg.size];const n=c*r;const ch=K.shuffle(EM).slice(0,n+1);S.g={cols:c,a:ch.slice(0,n),rep:ch[n],ch:Math.random()*n|0,phase:'mem'};draw();snd('riser');const g=S.g;K.startTimer(K.cfg.mem,()=>{if(K.S.g!==g||K.over)return;g.phase='blank';draw();snd('whoosh');K.startTimer(1,()=>{if(K.S.g!==g||K.over)return;g.phase='find';draw();K.startTimer(K.cfg.find,()=>pick(-1))})})}
 function cells(){const g=K.S.g;return g.a.map((e,i)=>i===g.ch&&g.phase!=='mem'?g.rep:e)}
 function draw(){const S=K.S,g=S.g;const v=$('#v-g');const arr=cells();
   const label=g.phase==='mem'?'احفظ الشبكة!':g.phase==='blank'?'…':g.phase==='find'?'وش اللي تغيّر؟':'';
-  v.innerHTML=`<div class="qtop">${g.phase==='mem'||g.phase==='find'?K.timerHTML(K.timeLeft()||(g.phase==='mem'?K.cfg.mem:K.cfg.find),66):''}<div class="grow"><b>${esc(K.uname(S.u))}</b><small class="lbl">دور ${Math.floor(S.i/nu())+1} من ${K.cfg.rounds}${K.S.xr?" + زيادة":""}</small></div>${K.exitBtn()}</div>
+  v.innerHTML=`<div class="qtop">${g.phase==='mem'||g.phase==='find'?K.timerHTML(K.timeLeft()||(g.phase==='mem'?K.cfg.mem:K.cfg.find),66):''}<div class="grow"><b>${esc(K.uname(S.u))}</b><small class="lbl">${K.rd("دور",Math.floor(S.i/nu()),K.cfg.rounds)}</small></div>${K.exitBtn()}</div>
   ${g.phase==='done'?K.scoreBar(S.u):`<div class="phase">${label}</div>`}
   <div class="grid" style="grid-template-columns:repeat(${g.cols},1fr)">${arr.map((e,i)=>g.phase==='blank'?'<div class="cover"></div>':`<button class="cell ${g.phase==='done'?(i===g.ch?'hit was':i===g.pk?'miss':''):''}" data-i="${i}" ${g.phase==='done'&&i===g.ch?`data-was="${g.a[i]}"`:''} ${g.phase!=='find'?'disabled':''}>${e}</button>`).join('')}</div>
   ${g.phase==='done'?`<div class="res ${g.got?'ok':'no'}"><b>${g.got?'&lrm;+'+g.got:g.pk===-1?'خلص الوقت':'غلط!'}</b>${g.got?'لقيته بـ'+g.sec+' ثانية':'الرمز اللي تغيّر عليه علامة خضراء، وفوقه اللي كان قبل'}</div><div class="foot"><button class="btn" id="gN">${S.i+1>=nu()*(K.cfg.rounds+(S.xr||0))?'النتيجة':'التالي'}</button></div>`:''}`;

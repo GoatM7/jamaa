@@ -8,7 +8,7 @@ d.innerHTML='<div style="max-width:340px;width:100%;text-align:center"><div styl
 document.body.appendChild(d);var i=d.querySelector('#jmlk');function go(){var v=(i.value||'').replace(/[٠-٩]/g,function(c){return '٠١٢٣٤٥٦٧٨٩'.indexOf(c)});if(h('jamaa-solo:'+v)===H){try{localStorage.setItem(K,H)}catch(e){}d.remove()}else{d.querySelector('#jmle').textContent='الرمز غلط';i.value='';i.focus()}}
 d.querySelector('#jmlb').onclick=go;i.onkeydown=function(e){if(e.key==='Enter')go()};setTimeout(function(){i.focus()},50)}
 if(document.body)show();else document.addEventListener('DOMContentLoaded',show)})();</script>
-<meta charset="utf-8"><script src="../jx.js?v=1798723734"></script>
+<meta charset="utf-8"><script src="../jx.js?v=1798728008"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f2efff">
 <title>تحداني</title>
@@ -24,6 +24,8 @@ button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;touch-action:manipulation;padding:0}
 :focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 [hidden]{display:none!important}
+/* اللعبة موقفة: الصورة اللي تنحفظ تختفي عشان ما ينحسب وقت زيادة */
+.kpz .dbd,.kpz .dph,.kpz #v-g>.grid{visibility:hidden}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* الخلفية */
@@ -202,7 +204,7 @@ button{cursor:pointer;border:0;background:none;touch-action:manipulation;padding
 .opt.dim{opacity:.4}
 .inp{width:100%;height:60px;border:var(--ol);border-radius:16px;padding:0 16px;background:var(--card);font-size:22px;font-weight:700;text-align:center;outline:0;box-shadow:var(--hs2)}
 .inp:focus{box-shadow:0 0 0 3px var(--acc2),var(--hs2)}
-.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;background:var(--ink);color:#fff;padding:10px 18px;border-radius:14px;font-weight:600;animation:vin .25s;max-width:90%}
+.toast{pointer-events:none;position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;background:var(--ink);color:#fff;padding:10px 18px;border-radius:14px;font-weight:600;animation:vin .25s;max-width:90%}
 .flash{position:fixed;inset:0;z-index:40;pointer-events:none;animation:fl .5s forwards}
 @keyframes fl{from{opacity:.5}to{opacity:0}}
 .reveal{display:grid;gap:8px}
@@ -327,6 +329,10 @@ K.hub=()=>{try{parent.__hub.home()}catch(e){}};
 /* الشاشات */
 let curView=null;
 K.show=function(id){if(id==='v-home'&&K.G&&$('#v-home').innerHTML)buildHome();if(curView==='v-win'&&id!=='v-win')$$('.conf').forEach(c=>c.remove());$$('.view').forEach(v=>{const on=v.id===id;v.hidden=!on;if(on){v.classList.remove('in');void v.offsetWidth;v.classList.add('in');v.scrollTop=0}});curView=id};
+/* إعادة رسم نفس الشاشة: بدون حركة ولا رجوع لفوق */
+K.re=id=>{if($('#'+id).hidden)K.show(id)};
+/* سؤال 3 من 8، وبعد التعادل: سؤال زيادة */
+K.rd=(l,i,n)=>i<n?`${l} ${i+1} من ${n}`:l+' زيادة';
 K.toast=function(t,ms){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),ms||2000)};
 K.flash=function(c){const d=document.createElement('div');d.className='flash';d.style.background=c;document.body.appendChild(d);setTimeout(()=>d.remove(),520)};
 K.confetti=function(n){const c=document.createElement('div');c.className='conf';const cols=[getComputedStyle(document.documentElement).getPropertyValue('--acc'),getComputedStyle(document.documentElement).getPropertyValue('--acc2'),'#3bb8ff','#7b5cff','#12b886','#ff4d6d'];c.innerHTML=Array.from({length:n||70},(_,i)=>`<i style="left:${Math.random()*100}%;background:${cols[i%cols.length]};animation-duration:${2.2+Math.random()*2.2}s;animation-delay:${Math.random()*.8}s;transform:rotate(${Math.random()*360}deg)"></i>`).join('');document.body.appendChild(c);setTimeout(()=>c.remove(),5200)};
@@ -362,7 +368,7 @@ K.openSettings=function(){const S=K.G.settings||[];
 /* الشرح حسب الوضع المختار: كل خطوة إما للكل أو معلّمة s/t/c */
 K.openHow=function(then,md){const G=K.G,ms=G.modes||['teams'];let m=md||(ms.includes(K.mode)?K.mode:null)||ls.get('jm_solo_mode_'+G.id,ms[0]);if(!ms.includes(m))m=ms[0];const cd={solo:'s',teams:'t',coop:'c'}[m];
   const LB={solo:'👤 كل واحد لحاله',teams:'👥 فريقين',coop:'🤝 كلنا فريق واحد',...(G.modeLbl||{})};const tie=m==='coop'||G.noTie?null:['التعادل',m==='teams'?(G.tieTxt||'لو تعادل الفريقين نلعب زيادة ونكمل لين يتقدم فريق.'):'لو تعادل الأول مع أحد نلعب جولة زيادة والكل يلعب، ونكمل لين يتقدم واحد.'];
-  const L=G.how.filter(h=>(!h[2]||h[2]===cd)&&!(String(K.cfg.dbl)==='0'&&/الجولة الدبل/.test(h[0]))).concat(tie?[tie]:[]);const s=K.sheet('طريقة اللعب',`${!then&&ms.length>1?`<div class="chips howt">${ms.map(x=>`<button class="chip ${x===m?'on':''}" data-hm="${x}">${LB[x]}</button>`).join('')}</div>`:`<p class="howm">${LB[m]}</p>`}<ol class="steps">${L.map((h,i)=>`<li><b>${i+1}</b><div><h4>${esc(h[0])}</h4><p>${esc(h[1])}</p></div></li>`).join('')}</ol><div class="foot"><button class="btn" data-close>${then?'فهمنا، يلا نبدأ':'فهمت'}</button></div>`,{onClose:then||null});
+  const L=G.how.filter(h=>(!h[2]||h[2]===cd)&&(!h[3]||h[3](K.cfg))&&!(String(K.cfg.dbl)==='0'&&/الجولة الدبل/.test(h[0]))).concat(tie?[tie]:[]);const s=K.sheet('طريقة اللعب',`${!then&&ms.length>1?`<div class="chips howt">${ms.map(x=>`<button class="chip ${x===m?'on':''}" data-hm="${x}">${LB[x]}</button>`).join('')}</div>`:`<p class="howm">${LB[m]}</p>`}<ol class="steps">${L.map((h,i)=>`<li><b>${i+1}</b><div><h4>${esc(h[0])}</h4><p>${esc(h[1])}</p></div></li>`).join('')}</ol><div class="foot"><button class="btn" data-close>${then?'فهمنا، يلا نبدأ':'فهمت'}</button></div>`,{onClose:then||null});
   s.querySelectorAll('[data-hm]').forEach(b=>b.onclick=()=>{snd('tap');s.remove();K.openHow(null,b.dataset.hm)})};
 
 /* الرئيسية */
@@ -486,9 +492,11 @@ K.startTimer=function(secs,onEnd,onTick){K.stopTimer();const t={secs,left:secs*1
     if(s!==t.last){t.last=s;if(s<=5&&s>0){snd('tick');vib(20)}t.onTick&&t.onTick(s)}
     if(left<=0){T=null;snd('alarm');vib([200,80,200]);t.onEnd&&t.onEnd();return}t.raf=setTimeout(t.step,100)};
   t.step()};
-K.stopTimer=function(){if(T){clearTimeout(T.raf);T=null}};
-K.pauseTimer=function(){if(T&&!T.paused){T.paused=true;clearTimeout(T.raf);T.left=Math.max(0,T.end-Date.now());return true}return false};
-K.resumeTimer=function(){if(T&&T.paused){T.paused=false;T.end=Date.now()+T.left;T.step()}};
+K.stopTimer=function(){K.pz=0;document.body.classList.remove('kpz');if(T){clearTimeout(T.raf);T=null}};
+K.pauseTimer=function(){if(T&&!T.paused){T.paused=true;clearTimeout(T.raf);K.pz=Date.now();document.body.classList.add('kpz');T.left=Math.max(0,T.end-Date.now());return true}return false};
+/* الصورة المقرّبة توقف مع الوقت وتكمل من مكانها */
+const unpz=()=>{if(!K.pz)return;const d=Date.now()-K.pz;K.pz=0;document.body.classList.remove('kpz');$$('canvas.zc').forEach(c=>c.dataset.st=+c.dataset.st+d)};
+K.resumeTimer=function(){if(T&&T.paused){unpz();T.paused=false;T.end=Date.now()+T.left;T.step()}};
 K.running=()=>!!T&&!T.paused;
 K.timeLeftMs=()=>T?Math.max(0,T.paused?T.left:T.end-Date.now()):0;
 K.timeLeft=()=>T?Math.ceil(T.left/1000):0;
@@ -531,7 +539,7 @@ K.pickUnits=function(title,note,cb,o){o=o||{};const U=(o.units||K.units()).filte
     if(e.target.closest('[data-ok]')){s.remove();cb([...sel])}})};
 
 /* مطابقة الأجوبة (للكتابة) */
-K.norm=s=>String(s||'').trim().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/^ال/,'').replace(/\s+/g,' ').toLowerCase();
+K.norm=s=>String(s||'').trim().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[\u0660-\u0669]/g,d=>d.charCodeAt(0)-0x660).replace(/[\u060C\u061B\u061F.,!?"'«»()\-_]/g,' ').trim().replace(/^ال/,'').replace(/\s+/g,' ').toLowerCase();
 
 /* تشغيل */
 K.init=function(G){K.G=G;document.title=G.name;K.loadCfg();
@@ -545,9 +553,9 @@ K.init=function(G){K.G=G;document.title=G.name;K.loadCfg();
 (function(){
 const {$,$$,esc,snd,shuffle}=K;const D=window.TG_DATA_tahadi;
 const ART=`<svg viewBox="0 0 240 220"><g transform="rotate(-6 120 120)"><rect x="20" y="118" width="60" height="40" rx="8" fill="#3b2fd9" stroke="#1a1446" stroke-width="5"/><rect x="160" y="118" width="60" height="40" rx="8" fill="#5a4ff0" stroke="#1a1446" stroke-width="5"/><text x="50" y="146" text-anchor="middle" font-size="20" fill="#fff" font-family="Rakkas,Arial">400</text><text x="190" y="146" text-anchor="middle" font-size="20" fill="#fff" font-family="Rakkas,Arial">600</text></g><path d="M78 40h84v34c0 32-18 54-42 54S78 106 78 74z" fill="#ffc93c" stroke="#1a1446" stroke-width="6" stroke-linejoin="round"/><path d="M78 50H58c0 26 12 40 26 42M162 50h20c0 26-12 40-26 42" fill="none" stroke="#1a1446" stroke-width="6" stroke-linecap="round"/><path d="M108 128h24v28h-24z" fill="#ffc93c" stroke="#1a1446" stroke-width="6"/><rect x="84" y="156" width="72" height="26" rx="6" fill="#3b2fd9" stroke="#1a1446" stroke-width="6"/><path d="M120 58l7 14 15 2-11 10 3 15-14-8-14 8 3-15-11-10 15-2z" fill="#fff" stroke="#1a1446" stroke-width="4" stroke-linejoin="round"/><circle cx="40" cy="44" r="6" fill="#ff4d6d"/><circle cx="204" cy="40" r="8" fill="#10bfa4" stroke="#1a1446" stroke-width="3"/><path d="M200 86l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="#ffc93c" stroke="#1a1446" stroke-width="3"/></svg>`;
-K.init({id:'tahadi',name:'تحداني',tag:'لوحة فئات وأسئلة… واللي يغلط يسرقونه منه',tieTxt:'لو تعادلتوا لما تخلص اللوحة يفوزون الفريقين.',art:ART,
+K.init({id:'tahadi',name:'تحداني',tag:'لوحة فئات وأسئلة… واللي يغلط يسرقونه منه',tieTxt:'لو تعادلتوا لما تخلص اللوحة، كل فريق ياخذ سؤال حسم من نفس الفئة والمستوى، ونكمل لين يتقدم فريق.',art:ART,
  bubbles:'<i class="bub bub1"></i><i class="bub bub2"></i>',modes:['teams'],minTeam:1,max:16,
- how:[["اختاروا الفئات", "كل فريق يختار فئاته، وتطلع لوحة فيها لكل فئة 6 أسئلة: 200 و400 و600 مرتين."], ["الدور يتبادل", "فريق الدور يختار أي سؤال من اللوحة، ويتشاورون ويقولون جوابهم قبل ما يخلص الوقت."], ["السرقة", "إذا غلطوا، الفريق الثاني يقول جوابه قبل الكشف. إذا صح ياخذ نص النقاط."], ["الكشف والحكم", "اكشفوا الجواب واضغطوا مين جاوب صح."], ["وسائل المساعدة", "لكل فريق مرة وحدة \"دبل\" (النقاط ×2) ومرة \"وقت زيادة\". وتنتهي اللعبة لما تخلص اللوحة."]],
+ how:[["اختاروا الفئات", "كل فريق يختار فئاته، وتطلع لوحة فيها لكل فئة 6 أسئلة: 200 و400 و600 مرتين."], ["الدور يتبادل", "فريق الدور يختار أي سؤال من اللوحة، ويتشاورون ويقولون جوابهم قبل ما يخلص الوقت."], ["السرقة", "إذا غلطوا، الفريق الثاني يقول جوابه قبل الكشف. إذا صح ياخذ نص النقاط.", null, c=>c.steal==='half'], ["السرقة", "إذا غلطوا، الفريق الثاني يقول جوابه قبل الكشف. إذا صح ياخذ كامل النقاط.", null, c=>c.steal==='full'], ["الكشف والحكم", "اكشفوا الجواب واضغطوا مين جاوب صح."], ["وسائل المساعدة", "لكل فريق مرة وحدة \"دبل\" (النقاط ×2) ومرة \"وقت زيادة\".", null, c=>c.helps], ["النهاية", "تنتهي اللعبة لما تخلص اللوحة."]],
  settings:[{k:'board',t:'seg',n:'حجم اللوحة',d:6,opts:[[4,'4 فئات (24 سؤال)'],[6,'6 فئات (36 سؤال)']]},
   {k:'time',t:'seg',n:'وقت الجواب',d:45,opts:[[0,'بدون'],[20,'20 ث'],[30,'30 ث'],[45,'45 ث'],[60,'60 ث'],[90,'90 ث']]},
   {k:'steal',t:'seg',n:'السرقة',d:'half',opts:[['half','نص النقاط'],['full','كامل النقاط'],['off','بدون سرقة']]},
@@ -575,23 +583,27 @@ function buildBoard(){const S=K.S;S.cats=[];for(let i=0;i<K.cfg.board/2;i++){S.c
   S.cats.forEach(c=>{[200,400,600].forEach(v=>{let p=D.q.filter(q=>q.c===c&&q.v===v);let f=shuffle(p.filter(q=>!seen.has(q.id)));if(f.length<2){const old=shuffle(p.filter(q=>seen.has(q.id)));p.forEach(q=>seen.delete(q.id));f=f.concat(old)}S.q[c+v+'0']=f[0];S.q[c+v+'1']=f[1]||f[0]})});
   K.ls.set('jm_used_tahadi',[...seen,...Object.values(S.q).map(q=>q.id)].slice(-30000))}
 function boardView(){K.ckpt();const S=K.S,t=S.turn%2;const total=S.cats.length*6,usedN=Object.keys(S.used).length;
-  if(usedN>=total)return K.win();
+  if(usedN>=total){if(!(S.tb>0)){if(!K.tieMore())return K.win();tbPick()}return tbAsk()}
   const v=$('#v-board');
   v.innerHTML=`<div class="top"><span class="pill">${usedN} من ${total}</span>${K.exitBtn()}</div>${K.scoreBar(t)}
   <div class="turnb" style="background:${K.ucol(t)}">دور فريق ${esc(K.teams[t].n)} يختار سؤال</div>
   ${S.last?`<button class="chip" id="bUndo" style="margin:0 auto 10px;display:flex">↶ تراجع عن آخر حكم</button>`:''}
   <div class="board">${S.cats.map(c=>{const ci=D.cats.find(x=>x.id===c);return `<div class="brow"><div class="cn"><span class="e">${ci.ic}</span>${esc(ci.n)}</div><div class="tiles">${[0,1].map(k=>[200,400,600].map(val=>{const key=c+val+k;const u=S.used[key];return `<button class="tile ${u!==undefined?'used '+(u===0?'a':u===1?'b':''):''}" data-k="${key}" ${u!==undefined?'disabled':''}>${val}</button>`}).join('')).join('')}</div></div>`}).join('')}</div>`;
   K.bindExit(v);$$('.tile:not(.used)',v).forEach(b=>b.onclick=()=>{snd('flip');S.last=null;openQ(b.dataset.k)});$('#bUndo')&&($('#bUndo').onclick=undoLast);K.show('v-board')}
+/* الحسم: سؤال لكل فريق من نفس الفئة والمستوى، بدون سرقة ولا مساعدات */
+function tbPick(){const S=K.S,seen=new Set(K.ls.get('jm_used_tahadi',[]).concat(Object.values(S.q).map(q=>q.id)));S.tbn=(S.tbn||0)+1;S.tb=2;let L=null;for(const fresh of [1,0]){for(const c of shuffle(S.cats)){const p=shuffle(D.q.filter(q=>q.c===c&&q.v===400&&(!fresh||!seen.has(q.id))));if(p.length>1){L=p;break}}if(L)break}
+  [1,2].forEach(i=>{S.q['tb'+S.tbn+'_400'+i]=L[i-1];seen.add(L[i-1].id)});K.ls.set('jm_used_tahadi',[...seen].slice(-30000))}
+function tbAsk(){const S=K.S,key='tb'+S.tbn+'_400'+S.tb;K.pass('فريق '+K.teams[S.turn%2].n,'سؤال حسم! لكل فريق سؤال من نفس الفئة والمستوى',()=>{S.tb--;openQ(key)},{icon:'⚔️',btn:'اطلع السؤال',score:1,cur:S.turn%2})}
 function openQ(key){const S=K.S;const q=S.q[key];S.cur={key,q,val:+key.match(/(200|400|600)/)[1],dbl:false,stage:'q',ord:q.t==='mc'?K.shuffle([0,1,2,3]):null};qView();if(K.cfg.time)K.startTimer(K.cfg.time,timeUp)}
 function timeUp(){const c=K.S.cur;if(!c||c.stage!=='q')return;K.toast('خلص الوقت!');toSteal()}
-function toSteal(){const c=K.S.cur;K.stopTimer();if(K.cfg.steal!=='off'){c.stage='steal';c.stole=true;qView();K.startTimer(K.cfg.stime,()=>{if(c.stage==='steal'){c.stage='ans';snd('whoosh');qView()}})}else{c.stage='ans';snd('whoosh');qView()}}
+function toSteal(){const c=K.S.cur;K.stopTimer();if(K.cfg.steal!=='off'&&!/^tb/.test(c.key)){c.stage='steal';c.stole=true;qView();K.startTimer(K.cfg.stime,()=>{if(c.stage==='steal'){c.stage='ans';snd('whoosh');qView()}})}else{c.stage='ans';snd('whoosh');qView()}}
 function qView(){const S=K.S,t=S.turn%2,c=S.cur,q=c.q,ci=D.cats.find(x=>x.id===q.c);const H=S.helps[t];const v=$('#v-q');
   const opts=q.t==='mc'?`<div class="opts" style="margin-top:14px">${c.ord.map((oi,k)=>`<div class="opt ${c.stage==='ans'?(oi===q.a?'right':'dim'):''}"><span class="k" style="background:var(--acc)">${k+1}</span>${esc(q.o[oi])}</div>`).join('')}</div>`:'';
   const ansTxt=q.t==='mc'?q.o[q.a]:q.acc[0];
   v.innerHTML=`<div class="qtop">${K.cfg.time&&c.stage==='q'?K.timerHTML(K.timeLeft()||K.cfg.time,70):c.stage==='steal'?K.timerHTML(K.timeLeft()||K.cfg.stime,70):''}<div class="grow"><b>${ci.ic} ${esc(ci.n)}</b><small class="lbl">يجاوب فريق ${esc(K.teams[t].n)}</small></div>${K.exitBtn()}</div>
   ${c.stage==='ans'?`<div class="ans" style="margin:0 0 12px"><small>الجواب</small><b>${esc(ansTxt)}</b>${q.acc&&q.acc.length>1?`<small>ويُقبل: ${esc(q.acc.slice(1).join('، '))}</small>`:''}</div>`:''}
   <div class="qcard"><span class="val"><bdi>${c.val*(c.dbl?2:1)}</bdi>${c.dbl?' <small>(دبل)</small>':''}</span><div class="qtext">${esc(q.q)}</div>${opts}</div>
-  ${c.stage==='q'&&K.cfg.helps?`<div class="helps"><button id="hD" class="${c.dbl?'on':''}" ${H.dbl||c.dbl?'':'disabled'}>✌️ دبل</button>${K.cfg.time?`<button id="hT" ${H.time?'':'disabled'}>⏱ +30 ثانية</button>`:''}</div>`:''}
+  ${c.stage==='q'&&K.cfg.helps&&!/^tb/.test(c.key)?`<div class="helps"><button id="hD" class="${c.dbl?'on':''}" ${H.dbl||c.dbl?'':'disabled'}>✌️ دبل</button>${K.cfg.time?`<button id="hT" ${H.time?'':'disabled'}>⏱ +30 ثانية</button>`:''}</div>`:''}
   ${c.stage==='steal'?`<div class="steal"><b>فرصة السرقة لفريق ${esc(K.teams[1-t].n)}</b><p class="note" style="margin:4px 0 0">تتوقعون جوابهم غلط؟ قولوا جوابكم الحين قبل الكشف</p></div>`:''}
   ${c.stage==='q'?`<p class="note" style="text-align:center">تشاوروا وقولوا جوابكم بصوت عالي، وبعدها اضغطوا "قالوا جوابهم"</p>`:''}
   <div class="foot">${c.stage==='q'?`<button class="btn" id="qA">قالوا جوابهم</button><button class="btn alt sm" id="qSk">⏭ سؤال ثاني</button>`:
@@ -608,7 +620,7 @@ function qView(){const S=K.S,t=S.turn%2,c=S.cur,q=c.q,ci=D.cats.find(x=>x.id===q
   $('#jN')&&($('#jN').onclick=()=>judge(-1,0));
   K.show('v-q')}
 function stealPts(){const c=K.S.cur;return K.cfg.steal==='full'?c.val:c.val/2}
-function judge(w,p){const S=K.S;if(S.cur.judged)return;S.cur.judged=true;K.stopTimer();if(w>=0){K.add(w,p);snd('ok');K.confetti(25)}else snd('bad');S.used[S.cur.key]=w;S.last={key:S.cur.key,w,p,dbl:S.cur.dbl,t:S.turn%2};S.turn++;setTimeout(boardView,w>=0?500:200)}
+function judge(w,p){const S=K.S;if(S.cur.judged)return;S.cur.judged=true;K.stopTimer();if(w>=0){K.add(w,p);snd('ok');K.confetti(25)}else snd('bad');S.used[S.cur.key]=w;S.last={key:S.cur.key,w,p,dbl:S.cur.dbl,t:S.turn%2};S.turn++;setTimeout(()=>{if(!K.over)boardView()},w>=0?500:200)}
 function undoLast(){const S=K.S,L=S.last;if(!L)return;if(L.w>=0)K.add(L.w,-L.p);if(L.dbl)S.helps[L.t].dbl=1;delete S.used[L.key];S.turn--;S.last=null;snd('skip');K.toast('رجعنا آخر حكم، والسؤال رجع للوحة');boardView()}
 })();
 </script>

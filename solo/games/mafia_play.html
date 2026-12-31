@@ -8,7 +8,7 @@ d.innerHTML='<div style="max-width:340px;width:100%;text-align:center"><div styl
 document.body.appendChild(d);var i=d.querySelector('#jmlk');function go(){var v=(i.value||'').replace(/[٠-٩]/g,function(c){return '٠١٢٣٤٥٦٧٨٩'.indexOf(c)});if(h('jamaa-solo:'+v)===H){try{localStorage.setItem(K,H)}catch(e){}d.remove()}else{d.querySelector('#jmle').textContent='الرمز غلط';i.value='';i.focus()}}
 d.querySelector('#jmlb').onclick=go;i.onkeydown=function(e){if(e.key==='Enter')go()};setTimeout(function(){i.focus()},50)}
 if(document.body)show();else document.addEventListener('DOMContentLoaded',show)})();</script>
-<meta charset="utf-8"><script src="../jx.js?v=1798723734"></script>
+<meta charset="utf-8"><script src="../jx.js?v=1798728008"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>المافيا</title>
 <meta name="claude:search" content="لعبة المافيا الجماعية على جوال واحد يمر على الكل: كل لاعب يشوف دوره بسرية، وبالليل تختار المافيا ضحية والدكتور يحمي والمحقق يكشف، وبالنهار نقاش بمؤقت وتصويت. أدوار اختيارية مثل الجوكر والقنّاص والعرّاب والعمدة، وشاشة عامة للتلفزيون. تصميم فاتح بشخصية رجل مافيا كرتوني. تشبه Werewolf و Mafia.">
@@ -416,7 +416,7 @@ god:'رئيس المافيا. تقتل مع فريقك كل ليلة، وإذا 
 doc:'كل ليلة تختار شخص تحميه. إذا هاجمته المافيا يعيش.'+(c.docSelf?' تقدر تحمي نفسك.':' ما تقدر تحمي نفسك.')+' وما تقدر تحمي نفس الشخص ليلتين ورا بعض.',
 det:'كل ليلة تختار شخص وتعرف هل هو مافيا أو لا. ساعد المدينة بدون ما تكشف نفسك.',
 jok:'أنت لحالك! تفوز إذا طلّعوك بالتصويت. وإذا قتلتك المافيا تخسر.',
-sni:'مع المدينة. إذا متّ بأي طريقة، تاخذ معك شخص بطلقة أخيرة.',
+sni:'مع المدينة. إذا قتلتك المافيا أو طلعت بالتصويت، تاخذ معك شخص بطلقة أخيرة.',
 may:c.vote==='hand'?'مع المدينة. صوتك بصوتين في التصويت، بشرط تكشف نفسك وقت التصويت.':'مع المدينة. صوتك في التصويت السري يُحسب بصوتين.',
 cit:'ما عندك قدرة خاصة. ناقش وشكّ وصوّت عشان تكشفون المافيا.'}[k]}
 const isM=p=>R[p.role].team==='m';
@@ -684,7 +684,7 @@ function resolveNight(){
   if(n.kill!=null){
     if(n.save===n.kill){const t=`المافيا هاجمت ${PL(n.kill).name}… والدكتور أنقذ الموقف!`;g.ev.push({k:'save',i:n.kill,t,name:PL(n.kill).name});addLog(t)}
     else kill(n.kill,'night');
-  }
+  }else{const t='ليلة هادية، المافيا ما اختارت أحد';g.ev.push({k:'none',t});addLog(t)}
   g.phase='ann';g.annNew=true;save();render();
 }
 function tally(){
@@ -750,7 +750,7 @@ function vNightAct(p,f){
     const mates=g.ps.map((q,i)=>({q,i})).filter(x=>x.i!==me&&isM(x.q)&&x.q.alive);
     opts=al.filter(i=>!isM(PL(i))).map(i=>({i}));
     if(f.sel==null&&g.night.kill!=null)f.sel=g.night.kill;
-    note=mates.length?(g.night.kill!=null?`<div class="note">زميلك اختار <b>${esc(PL(g.night.kill).name)}</b>. تقدر توافق أو تغيّر، وآخر اختيار هو المعتمد.</div>`:`<div class="note">فريقك: <b>${mates.map(x=>esc(x.q.name)).join('، ')}</b>. أنت أول واحد يختار، وزميلك بيشوف اختيارك.</div>`):'';
+    note=mates.length?(g.night.kill!=null?`<div class="note">زميلك اختار <b>${esc(PL(g.night.kill).name)}</b>. تقدر توافق أو تغيّر، وآخر اختيار هو المعتمد.</div>`:`<div class="note">فريقك: <b>${mates.map(x=>esc(x.q.name)).join('، ')}</b>. ما أحد اختار للحين، وزميلك بيشوف اختيارك.</div>`):'';
   }else if(p.role==='doc'){
     h='مين تحمي الليلة؟';
     {const base=al.filter(i=>i!==me||g.cfg.docSelf);const ok=base.filter(i=>i!==g.lastSave);opts=(ok.length?ok:base).map(i=>({i,tag:i===me?'(أنت)':''}));
@@ -954,7 +954,7 @@ document.addEventListener('click',e=>{
   case'log':logSheet();break;
   case'snd':S.cfg.sound=!S.cfg.sound;if(g)g.cfg.sound=S.cfg.sound;save();menu();break;
   case'gohome':S.view='home';save();render();break;
-  case'quit':sheet(`<h3>تنهي اللعبة؟</h3><p class="hint">بيطلع لكم كشف الأدوار والنتيجة تنلغي.</p><button class="btn p" data-a="quitok">إيه، أنهها</button><button class="btn s" data-a="close">لا، كمّل</button>`);break;
+  case'quit':sheet(`<h3>تنهي اللعبة؟</h3><p class="hint">بترجعون لشاشة البداية، وما تنحسب نتيجة.</p><button class="btn p" data-a="quitok">إيه، أنهها</button><button class="btn s" data-a="close">لا، كمّل</button>`);break;
   case'quitok':S.g=null;S.view='home';stopTick();save();render();break;
   case'peekpick':peekPick();break;
   case'peek':{const i=+b.dataset.v;g.peek={phase:g.phase,flow:g.flow};g.phase='peek';g.flow={kind:'peek',list:[i],i:0,cover:true};save();render();break}
