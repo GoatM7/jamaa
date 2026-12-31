@@ -1,7 +1,7 @@
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {getAuth,signInAnonymously,onAuthStateChanged,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import {getDatabase,ref,get,set,update,remove,onValue,onDisconnect,serverTimestamp,runTransaction} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
-import {firebaseConfig} from './firebase-config.js?v=1798718698';
+import {firebaseConfig} from './firebase-config.js?v=1798721074';
 
 const AS=(new URLSearchParams(location.search).get('as')||'').replace(/\W/g,'').slice(0,8);
 const app=AS?initializeApp(firebaseConfig,'t_'+AS):initializeApp(firebaseConfig),auth=getAuth(app),db=getDatabase(app);
@@ -230,7 +230,7 @@ function openGame(id,gs){
   curGame=id;curGs=gs;curMode=isHost()?'host':'player';
   if(!tg&&isScreen()){/* الشاشة ما تشارك في الألعاب الفردية القديمة */$('#scrnote').hidden=false;$('#scrnote').querySelector('b').textContent=GAMES.find(x=>x.id===id).name;return}
   $('#scrnote').hidden=true;
-  frame.src=g.file+(tg?'?g='+id+'&':'?')+'net='+curMode+'&gs='+gs+(AS?'&as='+AS:'')+'&v=1798718698';stage.style.background=g.bg;stage.classList.add('on');hub.classList.add('off');
+  frame.src=g.file+(tg?'?g='+id+'&':'?')+'net='+curMode+'&gs='+gs+(AS?'&as='+AS:'')+'&v=1798721074';stage.style.background=g.bg;stage.classList.add('on');hub.classList.add('off');
 }
 /* تحديث تلقائي: إذا نزل تحديث جديد يتطبق بنفسه في لحظة آمنة (بين الجولات أو في الغرفة) بدون ما تطلعون */
 const JV=window.__JV||'';let upPend=null,upBusy=false;
@@ -478,7 +478,7 @@ const RK=[10,7,5];const rkOf=(A,i)=>A.filter(x=>x[1]>A[i][1]).length;
 function tourPts(){const w=frame.contentWindow,pl=teamPlayers();const nm=u=>(members[u]||{}).name;let out=null;const byWin=(win,all)=>all.map(n=>[n,win.includes(n)?10:2]);
   const byScore=a=>{a=a.filter(x=>x[0]);if(!a.some(x=>x[1]>0))return a.map(x=>[x[0],2]);return a.map(x=>[x[0],x[1]>0?(RK[a.filter(y=>y[1]>x[1]).length]||2):2])};
   if(TGR().some(g=>g.id===curGame)){const P=w.TGV&&w.TGV.pub;if(!P||P.phase!=='end'||!P.end)return null;const r=P.end;
-    if(r.coop!=null||(P.cfg&&P.cfg.mode==='coop'))out=pl.map(p=>[p.name,5]);else if(r.rank&&r.w!==0&&r.w!==1)out=byScore(r.rank.map(([u,s])=>[nm(u),s]));else out=pl.filter(p=>p.t>=0).map(p=>[p.name,r.w===-1?7:p.t===r.w?10:2])}
+    if(r.coop!=null||(P.cfg&&P.cfg.mode==='coop'))out=pl.map(p=>[p.name,5]);else if(r.rank&&r.w!==0&&r.w!==1)out=byScore(r.rank.map(([u,s])=>[nm(u),s]));else out=pl.filter(p=>p.t>=0).map(p=>[p.name,r.both?10:r.w===-1?7:p.t===r.w?10:2])}
   else{const S=w.__S&&w.__S();if(!S)return null;
     if(curGame==='bara'){if(!pubV||pubV.v!=='win')return null;out=byScore(S.players.map(p=>[p.name,p.score]))}
     else if(curGame==='mafia'){const g=S.g;if(!g||g.phase!=='over')return null;const M=p=>p.role==='mafia'||p.role==='god',ok=p=>g.winner==='j'?p.role==='jok':g.winner==='m'?M(p):!M(p)&&p.role!=='jok';out=byWin(g.ps.filter(ok).map(p=>p.name),g.ps.map(p=>p.name))}
