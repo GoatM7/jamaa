@@ -27,7 +27,7 @@ window.TGROUND=function(D){
     E.pub.q={qid:'q'+(tb?'tb':E.pub.i)+'_'+ctx.now()%100000,...P.pub};if(!tb&&E.eng.gold===E.pub.i)E.pub.q.gold=1;
     TG.ED.reset(E);E.eng.subs={};E.pub.done={};E.pub.wrong={};E.pub.lock={};E.pub.lastWrong=null;E.pub.rev=null;ctx.clearSug();
     E.eng.tries=[];E.eng.force={};E.eng.rej={};E.eng.tn=null;
-    if((D.cd||E.pub.q.gold)&&!E.pub.q.cdDone){E.pub.phase='cd';E.pub.q.cdEnd=ctx.now()+3000;ctx.setTimer(3,'cd');return}
+    const f0=E.eng.noCd;delete E.eng.noCd;if((D.cd||E.pub.q.gold)&&!E.pub.q.cdDone&&!f0){E.pub.phase='cd';E.pub.q.cdEnd=ctx.now()+3000;ctx.setTimer(3,'cd');return}
     afterCd(E,ctx)}
   function afterCd(E,ctx){E.pub.q.cdDone=1;
     if(D.mem){E.pub.phase='mem';E.pub.q.memEnd=ctx.now()+D.mem(E)*1000;ctx.setTimer(D.mem(E),'mem');return}

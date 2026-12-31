@@ -5,9 +5,12 @@ const SZ={easy:[3,3],mid:[4,3],hard:[4,4]};
 const CORN=[['فوق يمين',0,1],['فوق يسار',0,0],['تحت يمين',1,1],['تحت يسار',1,0]];/* الشبكة تنعرض LTR: العمود الأول يسار */
 const rnd=n=>Math.floor(Math.random()*n);
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
-function numOpts(v,lo){const s=new Set([v]);let d=1;while(s.size<4){[v+d,v-d].forEach(x=>{if(s.size<4&&x>=(lo??0))s.add(x)});d++}return shuf([...s])}
+/* الخيارات أربع أرقام متتالية ومكان الصح بينها عشوائي (كان دايم ثاني أصغر رقم) */
+function numOpts(v,lo,hi){lo=lo??0;let s=v-rnd(4);if(hi!=null)s=Math.min(s,hi-3);s=Math.max(lo,s);return shuf([s,s+1,s+2,s+3])}
+/* عدد المربعات المليانة يتغير كل صورة (كان ثابت: 10 من 12) */
+const FILL={easy:[5,9],mid:[6,12],hard:[8,16]};
 function scene(diff){const [c,r]=SZ[diff]||SZ.mid;const n=c*r;const D=Dt();const types=shuf(D.items).slice(0,diff==='easy'?4:diff==='hard'?6:5);
-  const fill=Math.round(n*(diff==='easy'?.78:.8));const cells=Array(n).fill(null);const order=shuf([...Array(n).keys()]).slice(0,fill);
+  const [f0,f1]=FILL[diff]||FILL.mid,fill=f0+rnd(f1-f0+1);const cells=Array(n).fill(null);const order=shuf([...Array(n).keys()]).slice(0,fill);
   order.forEach((ci,k)=>{const t=k<types.length?types[k]:types[rnd(types.length)];cells[ci]={e:t[0],n:t[1],c:rnd(D.colors.length)}});
   return {cols:c,rows:r,cells,pal:D.colors.map(x=>x[0])}}
 function questions(sc){const D=Dt();const items=sc.cells.filter(Boolean);const by={};items.forEach(x=>{(by[x.e]=by[x.e]||{n:x.n,k:0,cols:[]}).k++;by[x.e].cols.push(x.c)});
@@ -20,7 +23,7 @@ function questions(sc){const D=Dt();const items=sc.cells.filter(Boolean);const b
   gens.push(()=>{const [lab,rr,cc]=CORN[rnd(4)];const row=rr?sc.rows-1:0;const col=cc?sc.cols-1:0;
     const x=sc.cells[row*sc.cols+col];const corr=x?x.e+' '+x.n:'كانت فاضية';const pool=shuf(present.filter(e=>!x||e!==x.e)).map(e=>e+' '+by[e].n);if(x)pool.push('كانت فاضية');const o=shuf([corr,...shuf(pool).slice(0,3)]);return {t:`وش كان في الزاوية ${lab}؟`,o,a:o.indexOf(corr)}});
   gens.push(()=>{const ci=rnd(D.colors.length);const v=items.filter(x=>x.c===ci).length;const o=numOpts(v,0);return {t:`كم مربع لونه ${D.colors[ci][1]}؟`,o:o.map(String),a:o.indexOf(v)}});
-  gens.push(()=>{const v=items.length;const o=numOpts(v,1);return {t:'كم شي كان في الصورة كلها؟',o:o.map(String),a:o.indexOf(v)}});
+  gens.push(()=>{const v=items.length;const n=sc.cells.length,em=Math.random()<.5,w=em?n-v:v;const o=numOpts(w,em?0:1,n);return {t:em?'كم مربع كان فاضي؟':'كم شي كان في الصورة كلها؟',o:o.map(String),a:o.indexOf(w)}});
   return shuf(gens).slice(0,3).map(g=>g())}
 const sel={};
 const G=TGROUND({myTxt:(q,v)=>String(v).split(',').map((x,i)=>q.qs[i].o[x]).join('، '),kind:'choice',each:true,icon:'🔎',

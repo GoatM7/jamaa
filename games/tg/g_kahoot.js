@@ -34,6 +34,7 @@ function nextQ(E,ctx,tb){
   const gold=!tb&&E.eng.gold===E.pub.i;
   E.eng.pend={qid:'k'+(E.pub.tb?'tb':E.pub.i)+'_'+ctx.now()%100000,text:item.q,opts:order.map(k=>item.o[k]),dur,gold:gold?1:0};
   E.pub.ans={};E.eng.ans={};E.pub.rev=null;E.pub.q=null;E.pub.phase='cd';E.pub.cd={end:ctx.now()+3000,gold:gold?1:0};
+  if(E.eng.noCd){delete E.eng.noCd;return openQ(E,ctx)}/* أول سؤال: عدّ البداية يكفي */
   ctx.setTimer(3,'cd');
 }
 function openQ(E,ctx){if(E.pub.phase!=='cd'||!E.eng.pend)return;E.pub.q={...E.eng.pend,start:ctx.now()};E.eng.pend=null;E.pub.cd=null;E.pub.phase='q';ctx.setTimer(E.pub.q.dur,'q')}

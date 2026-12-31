@@ -213,7 +213,7 @@ async function startEngine(){
       if(j.stage==='ruled'&&nw>(j.until||j.at+8000)+300){judgeDone(false);flush();return}
       const vt=E.pub.vote;if(j.stage==='vote'&&vt&&nw>vt.end+400){judgeDone(Object.keys(vt.y).length>=Object.keys(vt.n).length);flush();return}
       if(j.stage==='judge'&&j.judge&&!players().some(p=>p.uid===j.judge&&p.on)&&j.judge!==meta().host){j.judge=meta().host;flush()}}
-    if(E.pub.go&&R.now()>=E.pub.go.at){E.pub.go=null;try{G.ctl&&G.ctl(E,'next',{},ctx)}catch(e){console.error(e)}flush();return}
+    if(E.pub.go&&R.now()>=E.pub.go.at){E.pub.go=null;E.eng.noCd=1;/* أول جولة بدون عدّ ثاني */try{G.ctl&&G.ctl(E,'next',{},ctx)}catch(e){console.error(e)}flush();return}
     if(!E.pub.tm||!E.pub.tm.run||E.pub.paused)return;if(R.now()>=E.pub.tm.end){const k=E.pub.tm.key;E.pub.tm=null;try{G.timeout(E,k,ctx)}catch(e){console.error(e)}flush()}},200);
   flush();
 }
@@ -225,9 +225,9 @@ function handleAct(u,a){const E=ENG.E;if(!E)return;const host=meta().host;
     else if(c==='adj'){const t=+a.t,d=+a.d;if((t===0||t===1)&&Math.abs(d)<=1000){ctx.snap('تعديل نقاط');E.pub.score[t]=(E.pub.score[t]||0)+d;ctx.log(`تعديل يدوي: ${teamsInfo()[t].n} ${d>0?'+':''}${d}`)}}
     else if(c==='adjp'){if(E.pub.ps&&a.u in E.pub.ps){ctx.snap('تعديل نقاط');E.pub.ps[a.u]+=+a.d;ctx.log(`تعديل يدوي: ${ctx.name(a.u)} ${a.d>0?'+':''}${a.d}`)}}
     else if(c==='jok'||c==='jno'){if(E.pub.judge)judgeDone(c==='jok')}
-    /* بداية اللعبة: عدّ تنازلي 3-2-1 عند الكل قبل ما تبدأ فعليًا */
+    /* بداية اللعبة: عدّ تنازلي 5 ثواني عند الكل قبل ما تبدأ فعليًا */
     else if(c==='setgoal'&&(a.v==='agree'||a.v==='differ')&&E.pub.cfg){E.pub.cfg.goal=a.v;ctx.log('المضيف غيّر الهدف إلى '+(a.v==='differ'?'🙅 اختلفوا':'🤝 اتفقوا'))}
-    else if(c==='next'&&E.pub.phase==='ready'&&GID!=='kahoot'){if(!E.pub.go)E.pub.go={at:R.now()+(window.top.__mockFast?400:3600)}}
+    else if(c==='next'&&E.pub.phase==='ready'){if(!E.pub.go)E.pub.go={at:R.now()+(window.top.__mockFast?400:5000)}}
     else G.ctl&&G.ctl(ENG.E,c,a,ctx);
     flush();return}
   if(a.k==='judge'){const j=E.pub.judge;if(!j||j.id!==a.id||u!==j.judge||j.stage!=='judge')return;
@@ -240,17 +240,20 @@ function handleAct(u,a){const E=ENG.E;if(!E)return;const host=meta().host;
   if(a.k==='vote'){const vt=E.pub.vote,j=E.pub.judge;if(!vt||vt.id!==a.id||!j)return;if(u===j.by)return;delete vt.y[u];delete vt.n[u];(a.v?vt.y:vt.n)[u]=1;flush();return}
   if(E.pub.holdAt&&typeof a._ts==='number'&&a._ts>E.pub.holdAt)a._ts=E.pub.holdAt;
   G.act(E,u,a,ctx);flush()}
-function loadData(){return new Promise(ok=>{if(window['TG_DATA_'+GID]||!G.data){ok();return}const s=document.createElement('script');s.src='data/'+GID+'.js?v=1798719928';s.onload=ok;s.onerror=()=>{console.error('data');ok()};document.head.appendChild(s)})}
+function loadData(){return new Promise(ok=>{if(window['TG_DATA_'+GID]||!G.data){ok();return}const s=document.createElement('script');s.src='data/'+GID+'.js?v=1798721074';s.onload=ok;s.onerror=()=>{console.error('data');ok()};document.head.appendChild(s)})}
 
 /* ---- تعديل الجواب بعد الإرسال: P.ed = من يعدّل الحين، P.gr = مهلة الخمس ثواني قبل الكشف ---- */
 const EDX={
   reset(E){E.pub.ed={};E.pub.gr=0;E.eng.g0=null},
   busy(E,ok){const on=new Set(players().filter(p=>p.on).map(p=>p.uid));return Object.entries(E.pub.ed||{}).some(([k,u])=>on.has(u)&&(!ok||ok(k,u)))},
+  /* مؤقت المهلة والرجوع: يحافظ على الإيقاف المؤقت وعلى مدة السؤال الأصلية (عشان الدائرة ما ترجع كاملة) */
+  tmr(E,sec,key,dur){const P=E.pub,tm=P.tm,off=tm?!tm.run:!!P.hpause,by=tm&&tm.byJudge,hp=P.hpause,ha=P.holdAt,hq=P.holdQ;ctx.setTimer(sec,key);if(!P.tm)return;P.tm.dur=dur||sec;
+    if(off){P.tm.run=false;P.tm.left=sec;if(by)P.tm.byJudge=true;P.hpause=hp;if(ha){P.holdAt=ha;P.holdQ=hq}}},
   /* all: الكل أرسل. بدون أحد يعدّل تبدأ المهلة، وإذا أحد ضغط عدّل يرجع الوقت الأصلي */
   settle(E,all,ok){const P=E.pub,busy=EDX.busy(E,ok);
-    if(all&&!busy){if(P.gr)return;P.gr=1;const tm=P.tm;if(tm&&ctx.timeLeft()<=5){E.eng.g0=null;return}E.eng.g0=tm?{l:ctx.timeLeft(),k:tm.key}:{l:0,k:null};ctx.setTimer(5,'grace');return}
-    if(P.gr){P.gr=0;const g=E.eng.g0;E.eng.g0=null;if(g){const used=Math.max(0,5-ctx.timeLeft());if(g.k&&(g.k!=='grace'||busy))ctx.setTimer(Math.max(1,g.l-used),g.k);else ctx.clearTimer()}}
-    if(all&&busy&&!P.tm)ctx.setTimer(30,'grace')},
+    if(all&&!busy){if(P.gr)return;P.gr=1;const tm=P.tm;if(tm&&ctx.timeLeft()<=5){E.eng.g0=null;return}E.eng.g0=tm?{l:ctx.timeLeft(),k:tm.key,d:tm.dur}:{l:0,k:null};EDX.tmr(E,5,'grace');return}
+    if(P.gr){P.gr=0;const g=E.eng.g0;E.eng.g0=null;if(g){const used=Math.max(0,5-ctx.timeLeft());if(g.k&&(g.k!=='grace'||busy))EDX.tmr(E,Math.max(1,g.l-used),g.k,g.d);else ctx.clearTimer()}}
+    if(all&&busy&&!P.tm)EDX.tmr(E,30,'grace')},
   mine(E,uids,q,v,by){uids.forEach(u=>{const o=E.priv[u]&&E.priv[u].my;E.priv[u]={...(E.priv[u]||{}),my:{q,v,by,n:((o&&o.n)||0)+1}}})}
 };
 
