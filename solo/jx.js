@@ -140,6 +140,99 @@ function openReports(){const o=document.createElement('div');o.className='jxov';
   o.addEventListener('click',async e=>{const b=e.target.closest('button');if(e.target===o||(b&&'x' in b.dataset)){o.remove();return}if(!b)return;if('cp' in b.dataset){const t=txt();try{await navigator.clipboard.writeText(t);b.textContent='✓ انتسخت'}catch(x){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();let k=false;try{k=document.execCommand('copy')}catch(y){}a.remove();b.textContent=k?'✓ انتسخت':'ما ضبط النسخ'}}
     else if(b.dataset.sure){ls.set('jm_reports',[]);window.dispatchEvent(new Event('jxrep'));draw()}else{b.dataset.sure=1;b.textContent='متأكد؟ اضغط مرة ثانية'}});document.body.appendChild(o)}
 
+/* ================= سجل الأبطال وبطولة الجوال الواحد والفلتر ================= */
+const RK=[10,7,5];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function toast(t){document.querySelectorAll('.jxtst').forEach(x=>x.remove());const d=document.createElement('div');d.className='jxtst';d.setAttribute('role','status');d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2400)}
+/* الليلة تبدأ 6 الصبح، عشان اللعب بعد نص الليل ينحسب لنفس السهرة */
+const nightOf=t=>{const d=new Date((t||Date.now())-216e5);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const hall=()=>{const h=ls.get('jm_hall',[]);return Array.isArray(h)?h:[]};
+/* w: [الاسم، عدد الفوز] ، c: كم لعبة ، t: أبطال البطولات */
+function hallNight(d,f){const H=hall();let n=H.find(x=>x.d===d);if(!n){n={d,w:[],c:0,t:[]};H.push(n);H.sort((a,b)=>a.d<b.d?-1:1)}f(n);ls.set('jm_hall',H.slice(-300))}
+function hallAdd(wn,at){hallNight(nightOf(at),n=>{n.c++;[...new Set(wn||[])].forEach(p=>{const x=n.w.find(y=>y[0]===p);x?x[1]++:n.w.push([p,1])})})}
+function hallTour(names,at){hallNight(nightOf(at),n=>{n.t=(n.t||[]).concat([names])})}
+/* الأونلاين: المضيف ينقل جدول السهرة لسجله، وكل فوز ينحسب مرة وحدة */
+function hallSync(list){const ids=ls.get('jm_hall_ids',[]);let ch=false;(list||[]).forEach(x=>{if(!x||!x.at||!(x.wn||[]).length)return;const k=x.g+'_'+x.at;if(ids.includes(k))return;ids.push(k);ch=true;hallAdd(x.wn,x.at)});if(ch)ls.set('jm_hall_ids',ids.slice(-500))}
+const tonight=()=>hall().find(x=>x.d===nightOf());
+const wins=k=>k===1?'فوز واحد':k===2?'فوزين':k<=10?k+' انتصارات':k+' فوز';
+function champHTML(w,lab){const a=(w||[]).slice().sort((x,y)=>y[1]-x[1]);if(!a.length)return '';const top=a[0][1],k=a.filter(x=>x[1]===top);
+  return `<div class="champ"><span>👑</span><div><small>${k.length>1?lab[1]:lab[0]}</small><b>${k.map(x=>esc(x[0])).join(' و')}</b></div><em>${wins(top)}</em></div><div class="chl">${a.slice(0,10).map(([n,c])=>`<span>${['🥇','🥈','🥉'][new Set(a.map(x=>x[1]).filter(v=>v>c)).size]||''} ${esc(n)} <b>${c}</b></span>`).join('')}</div>`}
+const TK='jm_solo_tour';
+const tourGet=()=>{const t=ls.get(TK,null);return t&&Array.isArray(t.L)?t:null};
+const tourOn=()=>{const t=tourGet();return !!t&&t.st==='on'};
+const byScore=a=>a.some(x=>x[1]>0)?a.map(x=>[x[0],x[1]>0?(RK[a.filter(y=>y[1]>x[1]).length]||2):2]):a.map(x=>[x[0],2]);
+/* نتيجة لعبة من الجوال الواحد. o: {g,name, rows:[[اسم،نقاط]] أو teams:[{s,m}] أو coop+all أو win+all} */
+function soloResult(o){let p=[],wn=[],tp=null;
+  if(o.coop)p=o.all.map(n=>[n,5]);
+  else if(o.win){wn=o.win;p=o.all.map(n=>[n,wn.includes(n)?10:2])}
+  else if(o.teams){const T=o.teams,mx=Math.max(...T.map(t=>t.s)),W=T.filter(t=>t.s===mx),tie=W.length>1;p=T.flatMap(t=>t.m.map(n=>[n,t.s!==mx?2:tie?7:10]));if(!tie)wn=W[0].m;if(T.length===2&&!o.old)tp=T.map((t,i)=>[i,t.s===mx?10:7])}
+  else{p=byScore(o.rows);const mx=Math.max(...o.rows.map(r=>r[1]));if(mx>0)wn=o.rows.filter(r=>r[1]===mx).map(r=>r[0])}
+  if(wn.length)hallAdd(wn);
+  const t=tourGet();if(t&&t.st==='on'&&t.go===o.g){
+    if(t.md==='teams'){if(!tp){const av=[0,1].map(i=>{const m=p.filter(x=>((t.tm||[])[i]||[]).includes(x[0]));return m.length?m.reduce((s,x)=>s+x[1],0)/m.length:0});tp=[[0,av[0]>=av[1]?10:7],[1,av[1]>=av[0]?10:7]]}p=tp}
+    if(t.gt)durAdd(o.g,t.gt);t.gt=null;t.H=(t.H||[]).concat([{id:o.g,p}]);t.i=(t.i||0)+1;t.go=null;ls.set(TK,t)}
+  try{parent.__hub&&parent.__hub.tour&&parent.__hub.tour()}catch(e){}}
+/* قائمة لاعبي البطولة للألعاب الأربع الأصلية (كل وحدة لها قائمتها) */
+function tourSeed(g){const t=tourGet();if(!t||t.st!=='on'||t.go!==g||t.sd===t.i)return null;t.sd=t.i;ls.set(TK,t);return {P:t.P||[],tm:t.tm||[[],[]],tn:t.tn||[]}}
+
+/* فلتر الألعاب: m = {id:{solo,teams,coop,max}} والرقم أقل عدد لاعبين لهذا الوضع. o: {key, m, n:()=>العدد أو null إذا يختارونه، root} */
+function filter(box,o){const st=Object.assign({on:false,n:4,md:''},ls.get(o.key,{}));
+  const fits=x=>{if(!x)return true;const ms=['solo','teams','coop'].filter(k=>x[k]&&(!st.md||st.md===k));if(!ms.length)return false;if(!st.on)return true;const n=o.n?o.n():st.n;return n<=(x.max||99)&&ms.some(k=>n>=x[k])};
+  const draw=()=>{const n=o.n?o.n():st.n;box.className='jxflt';
+    box.innerHTML=`<div class="jxfr"><button type="button" class="jxfc ${st.on?'on':''}" data-f="on" aria-pressed="${st.on}">👥 ${o.n?`يناسب عددنا (${n})`:'حسب عددنا'}</button>${!o.n&&st.on?`<span class="jxfn"><button type="button" data-f="-" aria-label="أقل">−</button><b>${n}</b><button type="button" data-f="+" aria-label="أكثر">+</button></span>`:''}</div><div class="jxfr">${[['','كل الأوضاع'],['solo','فردي'],['teams','فرق'],['coop','تعاوني']].map(([k,l])=>`<button type="button" class="jxfc ${st.md===k?'on':''}" data-m="${k}" aria-pressed="${st.md===k}">${l}</button>`).join('')}</div><p role="status"></p>`;apply()};
+  const apply=()=>{let a=0,s=0;o.cards().forEach(c=>{const y=fits(o.m[c.dataset.id||c.dataset.tg]);c.classList.toggle('jxhid',!y);a++;if(y)s++});const p=box.querySelector('p');p.hidden=s===a;p.textContent=s?`${s} من ${a} لعبة`:'ما فيه لعبة تناسب اختياركم، غيّروا الوضع أو العدد'};
+  box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const f=b.dataset.f;if(f==='on')st.on=!st.on;else if(f)st.n=Math.max(1,Math.min(30,st.n+(f==='+'?1:-1)));else st.md=b.dataset.m;ls.set(o.key,st);draw()});
+  draw();return {draw,apply,fits:(id,n)=>{const x=o.m[id];return !x||n<=(x.max||99)&&['solo','teams','coop'].some(k=>x[k]&&n>=x[k])},setN:n=>{st.n=n;ls.set(o.key,st);draw()}}}
+
+/* ================= الفئات الخاصة (تنحفظ على الجهاز، وتطلع في النسختين) ================= */
+const custNorm=c=>{const L=Array.isArray(c)?c:c&&Array.isArray(c.L)?c.L:c&&Array.isArray(c.w)?[{id:'custom',n:c.n,w:c.w}]:[];return L.filter(x=>x&&x.id&&Array.isArray(x.w)&&x.w.length>=5).map(x=>({id:String(x.id),n:String(x.n||'فئتنا'),w:x.w.map(String)}))};
+const cust=()=>custNorm(ls.get('jm_cust',[]));
+/* داخل اللعبة: الأونلاين ياخذها من الغرفة، والجوال الواحد من الجهاز */
+function custCats(){try{const R=parent!==window&&parent.__room;if(R)return custNorm((R.meta()||{}).custom)}catch(e){}return cust()}
+const custItems=L=>L.flatMap(c=>c.w.map(w=>({id:c.id+'_'+w,c:c.id,cn:c.n,w,d:1,b:[],alt:[]})));
+/* كلمات الحروف المبعثرة: كلمة قصيرة تنكتب بحروف بس */
+const custHuruf=L=>custItems(L).filter(x=>{const n=Array.from(x.w.replace(/\s/g,'')).length;return n>=3&&n<=12&&/^[\u0621-\u064A\s]+$/.test(x.w)});
+function custSheet(cb){const o=document.createElement('div');o.className='jxov jxcu';let ed=null;const put=L=>{ls.set('jm_cust',L);cb&&cb(L)};
+  const wc=k=>k+(k<=10?' كلمات':' كلمة');
+  const draw=()=>{const L=cust();o.innerHTML=ed?`<div class="jxbox"><h3>⭐ ${ed.id?'عدّل الفئة':'فئة جديدة'}</h3><input class="jxin" data-n maxlength="20" aria-label="اسم الفئة" placeholder="اسم الفئة (مثال: شلة الاستراحة)" value="${esc(ed.n)}"><textarea class="jxin" data-w rows="8" aria-label="الكلمات" placeholder="اكتب الكلمات، كل كلمة في سطر أو بينها فاصلة (5 كلمات على الأقل)">${esc(ed.w.join('\n'))}</textarea><button type="button" class="jxb" data-sv>احفظ الفئة</button><button type="button" class="jxb lt" data-bk>رجوع</button></div>`
+    :`<div class="jxbox"><h3>⭐ فئاتكم الخاصة</h3><p class="jxnt">أسماء ربعكم أو مواضيعكم. تنحفظ على هذا الجوال، وتلقونها بين الفئات في إعدادات: برا السالفة، مثّلها، شفرة، الكلمة الممنوعة، كلمة وحدة، والحروف المبعثرة</p><div class="jxrl">${L.map((c,i)=>`<div class="jxcr2"><span><b>⭐ ${esc(c.n)}</b><small>${wc(c.w.length)}</small></span><button type="button" class="jxb alt" data-e="${i}">✏️ عدّل</button><button type="button" class="jxb alt" data-d="${i}" aria-label="احذف ${esc(c.n)}">🗑</button></div>`).join('')||'<p class="jxnt">ما عندكم فئات للحين</p>'}</div>${L.length<10?'<button type="button" class="jxb" data-new>+ فئة جديدة</button>':'<p class="jxnt">وصلتوا الحد: 10 فئات</p>'}<button type="button" class="jxb lt" data-x>إغلاق</button></div>`};draw();
+  o.addEventListener('click',e=>{const b=e.target.closest('button');if(!ed&&e.target===o||(b&&'x' in b.dataset)){o.remove();return}if(!b)return;const d=b.dataset,L=cust();
+    if('new' in d)ed={n:'',w:[]};else if('e' in d)ed={...L[+d.e]};else if('bk' in d)ed=null;
+    else if('d' in d){if(!d.sure){d.sure=1;b.textContent='متأكد؟';return}L.splice(+d.d,1);put(L)}
+    else if('sv' in d){const n=o.querySelector('[data-n]').value.trim().slice(0,20)||'فئتنا',raw=[...new Set(o.querySelector('[data-w]').value.split(/[\n,،]+/).map(x=>x.trim().replace(/\s+/g,' ').replace(/[\/|"'<>`\\]/g,'').slice(0,30)).filter(Boolean))],w=raw.slice(0,200);
+      if(w.length<5){toast('اكتب 5 كلمات على الأقل');return}const i=ed.id?L.findIndex(c=>c.id===ed.id):-1,c={id:ed.id||'cu'+Date.now().toString(36),n,w};i>=0?L[i]=c:L.push(c);put(L);toast(raw.length>200?'انحفظت أول 200 كلمة ⭐':'انحفظت الفئة ⭐ ('+wc(w.length)+')');ed=null}
+    draw()});document.body.appendChild(o)}
+
+/* ================= سجل أبطال الجمعات ================= */
+const dayN=d=>{const x=new Date(d+'T12:00');return (x.getDay()===5?'الجمعة':x.toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{weekday:'long'}))+' '+x.toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{day:'numeric',month:'long',year:'numeric'})};
+function hallSheet(){const o=document.createElement('div');o.className='jxov';
+  const draw=()=>{const H=hall().slice().reverse(),T={},K={};H.forEach(n=>{(n.w||[]).forEach(([p,c])=>T[p]=(T[p]||0)+c);const mx=Math.max(0,...(n.w||[]).map(x=>x[1]));(n.w||[]).filter(x=>x[1]===mx).forEach(([p])=>K[p]=(K[p]||0)+1)});
+    const all=Object.entries(T).sort((a,b)=>(K[b[0]]||0)-(K[a[0]]||0)||b[1]-a[1]);
+    o.innerHTML=`<div class="jxbox"><h3>👑 سجل أبطال الجمعات</h3><p class="jxnt">محفوظ على هذا الجوال بس. كل فوز لحالك أو مع فريقك ينحسب، والليلة تنتهي 6 الصبح</p>${all.length?`<div class="jxht"><div class="h"><span>اللاعب</span><i>ليالي بطل</i><i>كل الفوز</i></div>${all.slice(0,30).map(([p,c])=>`<div><span>${av(p,'jxi')}${esc(p)}</span><i>${K[p]||0}</i><i>${c}</i></div>`).join('')}</div>`:''}<div class="jxrl">${H.map(n=>{const w=(n.w||[]).slice().sort((a,b)=>b[1]-a[1]),k=w.filter(x=>x[1]===w[0][1]);return `<div><b>${esc(dayN(n.d))}</b><p>👑 ${k.map(x=>esc(x[0])).join(' و')} (${wins(k.length?k[0][1]:0)})</p>${(n.t||[]).map(t=>`<small>🏆 بطل البطولة: ${t.map(esc).join(' و')}</small>`).join('')}<small>${n.c===1?'لعبة وحدة':n.c===2?'لعبتين':n.c<=10?n.c+' ألعاب':n.c+' لعبة'}</small><button type="button" class="jxb lt" data-d="${n.d}">احذف هذي الليلة</button></div>`}).join('')||'<p class="jxnt">ما فيه أبطال للحين. أول لعبة تخلصونها بفايز تنكتب هنا</p>'}</div><button type="button" class="jxb lt" data-x>إغلاق</button></div>`};draw();
+  o.addEventListener('click',e=>{const b=e.target.closest('button');if(e.target===o||(b&&'x' in b.dataset)){o.remove();return}if(!b||!b.dataset.d)return;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='متأكد؟ اضغط مرة ثانية';return}ls.set('jm_hall',hall().filter(n=>n.d!==b.dataset.d));draw()});document.body.appendChild(o)}
+
+/* ================= سهرة جاهزة ================= */
+/* تقدير الدقائق من الإعدادات الافتراضية: [ثابت، لكل لاعب]. وبعد ما تلعبون يحل محله وقتكم الفعلي على هذا الجهاز */
+const EST={bara:[15,0],mathalha:[15,0],shifra:[15,0],mafia:[20,0],tahadi:[25,0],taboo:[3,1.5],kahoot:[8,0],qadir:[8,0],rattib:[9,0],jawib:[1,1],insijam:[8,0],hints:[9,0],huruf:[9,0],taghayar:[7,0],kalima:[1,2],mazad:[2,2],lawn:[1,1.3],adoo:[4,0],zoom:[7,0],daqqiq:[10,0],top10:[12,0],feud:[12,0],insan:[12,0],kithba:[10,0],mawja:[1,1.3]};
+function durAdd(id,from){const m=(Date.now()-from)/6e4;if(!(m>=1&&m<=90))return;const d=ls.get('jm_dur',{});d[id]=(d[id]||[]).concat([Math.round(m)]).slice(-5);ls.set('jm_dur',d)}
+function est(id,n){const a=(ls.get('jm_dur',{})[id]||[]).slice().sort((x,y)=>x-y);if(a.length)return a[Math.floor(a.length/2)];const e=EST[id]||[10,0];return Math.round(e[0]+e[1]*n)}
+const estSum=(L,n)=>L.reduce((s,x)=>s+est(x.id,n),0);
+const estTxt=m=>m<60?m+' دقيقة':(h=>(h===1?'ساعة':h===2?'ساعتين':h+' ساعات')+(m%60?' و'+(m%60)+' دقيقة':''))(Math.floor(m/60));
+/* ألعاب عشوائية تناسب العدد ونوع البطولة، لين يقرب الوقت المطلوب */
+function plan(M,n,md,min){const ok=Object.keys(M).filter(id=>{const x=M[id];if(n>(x.max||99))return false;return md==='teams'?x.teams&&n>=x.teams:(x.solo&&n>=x.solo)||(x.teams&&n>=x.teams)});
+  let left=min;const L=[];shuf(ok).forEach(id=>{const e=est(id,n);if(e<=left+(L.length?0:5)){L.push({id});left-=e}});return L}
+const PLANS=[[30,'نص ساعة'],[60,'ساعة'],[90,'ساعة ونص'],[120,'ساعتين']];
+
+/* ================= حجم الخط ================= */
+/* اللعبة تنعرض كأن الشاشة أصغر، فيكبر كل شي مع بعض. ما ينزل العرض عن 300 عشان ما يخرب الترتيب */
+const SZ=[1,1.12,1.25];const size=()=>{const z=+ls.get('jm_size',1);return SZ.includes(z)?z:1};
+function sizeApply(){const h=document.getElementById('hub');if(!h)return;const z=Math.max(1,Math.min(size(),innerWidth/300));document.documentElement.style.setProperty('--jz',z);h.style.zoom=z===1?'':z;
+  if(!TVZ)frameZ(z)}
+let TVZ=0;
+function frameZ(z,tv){const f=document.getElementById('frame');TVZ=tv?1:0;if(f)f.style.cssText=z===1?'':`left:0;right:auto;width:${100/z}%;height:${100/z}%;transform:scale(${z});transform-origin:0 0`}
+function sizeBtn(){const b=document.createElement('button');b.type='button';b.className='jxth jxsz';b.textContent='أ+';b.setAttribute('aria-label','حجم الخط');b.onclick=()=>{const z=SZ[(SZ.indexOf(size())+1)%SZ.length];ls.set('jm_size',z);sizeApply();toast(z===1?'الخط: عادي':z<1.2?'الخط: كبير':'الخط: أكبر')};sizeApply();return b}
+addEventListener('resize',sizeApply);
+
 const CSS=`.jxa:not(.av){width:34px;height:34px;border-radius:50%;border:2px solid #1d1630}.jxa{display:inline-grid;place-items:center;overflow:hidden;flex:none;vertical-align:middle;line-height:0}.jxa svg{width:82%;height:82%;display:block}.jxa.xs{width:26px;height:26px}.av.jxa{border:2px solid #1d1630!important}.jxa.jxi{width:26px;height:26px;margin-inline-end:6px}
 .jxov{position:fixed;inset:0;z-index:99999;background:rgba(20,14,40,.6);display:grid;place-items:center;padding:14px;direction:rtl}.jxbox{width:min(420px,100%);max-height:calc(100dvh - 28px);overflow:auto;background:#fff;color:#1d1630;border:3px solid #1d1630;border-radius:22px;padding:16px;display:grid;gap:10px;text-align:center;font-family:"Readex Pro",system-ui,sans-serif;box-sizing:border-box}.jxbox h3{margin:0;font:800 21px/1.4 Changa,"Readex Pro",sans-serif}.jxbig .jxa{width:92px;height:92px;border-width:3px}
 .jxhm{margin:0 auto;width:max-content;font-weight:800;background:#1d1630;color:#fff;border-radius:999px;padding:3px 14px}.jxhow ol{margin:0;padding:0;list-style:none;display:grid;gap:8px;text-align:start;counter-reset:j}.jxhow li{counter-increment:j;display:grid;grid-template-columns:30px 1fr;gap:2px 10px;background:#f3f1f8;border-radius:14px;padding:9px 11px}.jxhow li::before{content:counter(j);grid-row:span 2;width:28px;height:28px;border-radius:50%;background:#ffc93c;color:#1d1630;display:grid;place-items:center;font-weight:800}.jxhow li span{font-size:14.5px;line-height:1.65;color:#4a4450}.jxhow .jxbox{padding-bottom:0}.jxhow .jxb{position:sticky;bottom:14px;margin-bottom:14px}.jxhow .jxbox::after{content:'';position:sticky;bottom:0;height:14px;margin-top:-28px;background:inherit}
@@ -149,6 +242,7 @@ const CSS=`.jxa:not(.av){width:34px;height:34px;border-radius:50%;border:2px sol
 .jxpod{display:flex;align-items:flex-end;justify-content:center;gap:8px;width:100%;max-width:440px;margin:4px auto 0;padding-top:34px}.jxp{flex:1 1 0;min-width:0;max-width:140px;display:grid;justify-items:center;gap:4px;position:relative}.jxf{animation:jxdrop .6s calc(var(--d) + .25s) cubic-bezier(.3,1.5,.5,1) both}.jxf .jxa{width:58px;height:58px;border-width:3px}.jxp.r0 .jxf .jxa{width:78px;height:78px}.jxteam{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;align-content:center;width:74px;min-height:60px;padding:5px;border-radius:18px;border:3px solid #1d1630;box-sizing:border-box}.jxteam .jxa,.jxp.r0 .jxteam .jxa{width:27px;height:27px;border-width:2px}
 .jxn{font:700 14.5px/1.3 "Readex Pro",sans-serif;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jxs{width:100%;border:3px solid #1d1630;border-bottom:0;border-radius:14px 14px 0 0;color:#1d1630;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:4px;box-sizing:border-box;transform-origin:bottom;animation:jxrise .5s var(--d) cubic-bezier(.3,1.3,.5,1) both;background:#f4a261;height:62px;line-height:1.1}.r0 .jxs{height:118px;background:#ffc93c}.r1 .jxs{height:88px;background:#dee2e6}.jxs em{font:800 30px/1.1 Changa,sans-serif;font-style:normal}.jxs span{font:800 16px/1.2 Changa,sans-serif}.jxcr{position:absolute;top:-34px;font-style:normal;font-size:32px;line-height:1;animation:jxcr 2s 1.6s ease-in-out infinite}
 @keyframes jxrise{from{transform:scaleY(0)}}@keyframes jxdrop{from{opacity:0;transform:translateY(-46px) scale(.5)}}@keyframes jxcr{50%{transform:translateY(-6px) rotate(6deg)}}@media (prefers-reduced-motion:reduce){.jxpod *{animation:none!important}}
+.jxtst{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;background:#1d1630;color:#fff;font:600 15px/1.5 "Readex Pro",sans-serif;padding:12px 18px;border-radius:14px;max-width:88vw;text-align:center;box-shadow:0 0 0 2px #fff;pointer-events:none}.jxth.jxsz{inset-inline-start:52px;font:800 17px "Changa",sans-serif;color:#1d1630}.jxin{width:100%;box-sizing:border-box;font:600 16px/1.7 "Readex Pro",sans-serif;border:2.5px solid #1d1630;border-radius:14px;padding:10px 14px;background:#fff;color:#1d1630}.jxcr2{display:flex;align-items:center;gap:6px;text-align:start}.jxcr2 span{flex:1;min-width:0;display:grid}.jxcr2 .jxb{padding:4px 10px;min-height:42px;font-size:14px}.jxht{display:grid;gap:5px}.jxht div{display:grid;grid-template-columns:1fr 62px 62px;gap:6px;align-items:center;background:#f3f1f8;border-radius:12px;padding:6px 10px;font-weight:700;text-align:start}.jxht .h{background:none;padding-block:0;font-size:12.5px;color:#6b6280}.jxht i{font-style:normal;text-align:center}.jxht span{display:flex;align-items:center;gap:6px;min-width:0}.jxov{overflow:auto}.jxrl small{display:block}#hub~.jxov .jxbox,#hub~* .jxbox{zoom:var(--jz,1);max-height:calc((100dvh - 28px)/var(--jz,1))}.sbox{max-height:calc((100dvh - 24px)/var(--jz,1))!important}.jxhid{display:none!important}.jxflt{display:grid;gap:8px;margin:0 0 14px;position:relative;z-index:1}.jxfr{display:flex;flex-wrap:wrap;gap:7px;align-items:center;justify-content:center}.jxfc{font:700 14.5px "Readex Pro",sans-serif;min-height:44px;padding:0 14px;border-radius:999px;border:2.5px solid #1d1630;background:#fff;color:#1d1630;cursor:pointer}.jxfc.on{background:#4b3fd9;color:#fff}.jxfn{display:inline-flex;align-items:center;gap:8px;font:800 20px "Changa",sans-serif}.jxfn b{min-width:26px;text-align:center}.jxfn button{width:44px;height:44px;border-radius:14px;border:2.5px solid #1d1630;background:#fff;color:#1d1630;font:800 20px/1 "Readex Pro",sans-serif;cursor:pointer}.jxflt p{margin:0;text-align:center;font:600 13.5px "Readex Pro",sans-serif;color:#6b6280}
 .jxsh{font:700 15.5px "Readex Pro",sans-serif;min-height:46px;padding:8px 16px;margin:12px auto 0;border-radius:14px;border:2.5px solid #1d1630;background:#25d366;color:#08210f;cursor:pointer;display:block;position:relative;z-index:2}
 .jxrep{display:block;margin:10px auto 0;font:600 13.5px "Readex Pro",sans-serif;color:#6b6280;background:none;border:0;min-height:40px;padding:4px 14px;cursor:pointer}.jxrep:disabled{color:#2b8a3e}
 .jxth{position:absolute;top:0;inset-inline-start:0;z-index:5;width:44px;height:44px;border-radius:14px;border:2.5px solid #1d1630;background:#fff;font-size:20px;line-height:1;cursor:pointer;padding:0;display:grid;place-items:center}
@@ -161,7 +255,7 @@ function boot(){if(!document.getElementById('jxcss')){const s=document.createEle
 /* شرح اللعبة أول ما تنفتح (الألعاب الأربع الأصلية) */
 function howOpen(o){const go=()=>{const gs=new URLSearchParams(location.search).get('gs'),k='jm_how_'+o.id+'_'+gs;try{if(gs){if(sessionStorage.getItem(k))return}}catch(e){}
   const d=document.createElement('div');d.className='jxov jxhow';d.innerHTML=`<div class="jxbox"><h3>طريقة اللعب: ${esc(o.n)}</h3><p class="jxhm">${esc(o.m)}</p><ol>${o.s.map(x=>`<li><b>${esc(x[0])}</b><span>${esc(x[1])}</span></li>`).join('')}</ol><button type="button" class="jxb">فهمنا 👍</button></div>`;
-  d.addEventListener('click',e=>{e.stopPropagation();if(e.target===d||e.target.closest('button')){d.remove();try{if(gs)sessionStorage.setItem(k,'1')}catch(x){}}});document.body.appendChild(d)};document.readyState==='loading'?document.addEventListener('DOMContentLoaded',go):go()}
-window.JX={howOpen,AV,COL,av,face,of,ok,rnd,auto,pick,setLocal,ls,podium,share,card,apply,setMode,mode,dark,themeBtn,tip,repBtn,addReport,reports,openReports,grab};
+  d.addEventListener('click',e=>{e.stopPropagation();if(e.target===d||e.target.closest('button')){d.remove();try{if(gs)sessionStorage.setItem(k,'1')}catch(x){}}});document.body.appendChild(d);/* على شاشة العرض ما فيه أحد يضغط */if(/[?&]tv=1/.test(location.search)){d.querySelector('button').hidden=true;setTimeout(()=>d.remove(),20000)}};document.readyState==='loading'?document.addEventListener('DOMContentLoaded',go):go()}
+window.JX={custNorm,cust,custCats,custItems,custHuruf,custSheet,hallSheet,durAdd,est,estSum,estTxt,plan,PLANS,sizeBtn,sizeApply,frameZ,toast,shuf,howOpen,AV,COL,av,face,of,ok,rnd,auto,pick,setLocal,ls,podium,share,card,apply,setMode,mode,dark,themeBtn,tip,repBtn,addReport,reports,openReports,grab,hall,hallAdd,hallTour,hallSync,tonight,champHTML,nightOf,tourGet,tourOn,soloResult,tourSeed,filter,RK};
 boot();
 })();
