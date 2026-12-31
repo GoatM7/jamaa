@@ -8,7 +8,7 @@ d.innerHTML='<div style="max-width:340px;width:100%;text-align:center"><div styl
 document.body.appendChild(d);var i=d.querySelector('#jmlk');function go(){var v=(i.value||'').replace(/[٠-٩]/g,function(c){return '٠١٢٣٤٥٦٧٨٩'.indexOf(c)});if(h('jamaa-solo:'+v)===H){try{localStorage.setItem(K,H)}catch(e){}d.remove()}else{d.querySelector('#jmle').textContent='الرمز غلط';i.value='';i.focus()}}
 d.querySelector('#jmlb').onclick=go;i.onkeydown=function(e){if(e.key==='Enter')go()};setTimeout(function(){i.focus()},50)}
 if(document.body)show();else document.addEventListener('DOMContentLoaded',show)})();</script>
-<meta charset="utf-8"><script src="../jx.js?v=1798721513"></script>
+<meta charset="utf-8"><script src="../jx.js?v=1798722540"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>مثّلها</title>
@@ -454,8 +454,8 @@ const BANK=[
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const TC=['#ff4d6d','#3bb8ff','#7b5cff','#2ed47a'];
-const KC=['#ff4d6d','#3bb8ff','#7b5cff','#2ed47a','#ff8c2b','#e94fd0','#00b8a9','#f5a700'];
+const TC=['#e6304f','#1479c9','#7350f0','#12834f'];
+const KC=['#e6304f','#1479c9','#7350f0','#12834f','#c4560a','#c22fa8','#007f75','#a16207'];
 const CATS=BANK.map((c,i)=>({id:c.id,n:c.n,k:KC[i%KC.length],w:c.w.split('/').map(x=>x.trim()).filter(Boolean)}));
 if(window.JX)JX.custCats().reverse().forEach(c=>{const w=c.w;if(w.length>=5&&!CATS.some(k=>k.id===c.id))CATS.unshift({id:c.id,n:'⭐ '+c.n,k:'#f5b301',w})});
 const cat=id=>CATS.find(c=>c.id===id);
