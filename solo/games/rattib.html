@@ -8,7 +8,7 @@ d.innerHTML='<div style="max-width:340px;width:100%;text-align:center"><div styl
 document.body.appendChild(d);var i=d.querySelector('#jmlk');function go(){var v=(i.value||'').replace(/[٠-٩]/g,function(c){return '٠١٢٣٤٥٦٧٨٩'.indexOf(c)});if(h('jamaa-solo:'+v)===H){try{localStorage.setItem(K,H)}catch(e){}d.remove()}else{d.querySelector('#jmle').textContent='الرمز غلط';i.value='';i.focus()}}
 d.querySelector('#jmlb').onclick=go;i.onkeydown=function(e){if(e.key==='Enter')go()};setTimeout(function(){i.focus()},50)}
 if(document.body)show();else document.addEventListener('DOMContentLoaded',show)})();</script>
-<meta charset="utf-8"><script src="../jx.js?v=1798718698"></script>
+<meta charset="utf-8"><script src="../jx.js?v=1798721074"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#eafaf1">
 <title>رتّبها</title>
@@ -351,7 +351,7 @@ K.openSettings=function(){const S=K.G.settings||[];
 /* الشرح حسب الوضع المختار: كل خطوة إما للكل أو معلّمة s/t/c */
 K.openHow=function(then,md){const G=K.G,ms=G.modes||['teams'];let m=md||(ms.includes(K.mode)?K.mode:null)||ls.get('jm_solo_mode_'+G.id,ms[0]);if(!ms.includes(m))m=ms[0];const cd={solo:'s',teams:'t',coop:'c'}[m];
   const LB={solo:'👤 كل واحد لحاله',teams:'👥 فريقين',coop:'🤝 كلنا فريق واحد'};const tie=m==='coop'?null:['التعادل',m==='teams'?(G.tieTxt||'لو تعادل الفريقين نلعب زيادة ونكمل لين يتقدم فريق.'):'لو تعادل الأول مع أحد نلعب جولة زيادة والكل يلعب، ونكمل لين يتقدم واحد.'];
-  const L=G.how.filter(h=>!h[2]||h[2]===cd).concat(tie?[tie]:[]);const s=K.sheet('طريقة اللعب',`${!then&&ms.length>1?`<div class="chips howt">${ms.map(x=>`<button class="chip ${x===m?'on':''}" data-hm="${x}">${LB[x]}</button>`).join('')}</div>`:`<p class="howm">${LB[m]}</p>`}<ol class="steps">${L.map((h,i)=>`<li><b>${i+1}</b><div><h4>${esc(h[0])}</h4><p>${esc(h[1])}</p></div></li>`).join('')}</ol><div class="foot"><button class="btn" data-close>${then?'فهمنا، يلا نبدأ':'فهمت'}</button></div>`,{onClose:then||null});
+  const L=G.how.filter(h=>(!h[2]||h[2]===cd)&&!(String(K.cfg.dbl)==='0'&&/الجولة الدبل/.test(h[0]))).concat(tie?[tie]:[]);const s=K.sheet('طريقة اللعب',`${!then&&ms.length>1?`<div class="chips howt">${ms.map(x=>`<button class="chip ${x===m?'on':''}" data-hm="${x}">${LB[x]}</button>`).join('')}</div>`:`<p class="howm">${LB[m]}</p>`}<ol class="steps">${L.map((h,i)=>`<li><b>${i+1}</b><div><h4>${esc(h[0])}</h4><p>${esc(h[1])}</p></div></li>`).join('')}</ol><div class="foot"><button class="btn" data-close>${then?'فهمنا، يلا نبدأ':'فهمت'}</button></div>`,{onClose:then||null});
   s.querySelectorAll('[data-hm]').forEach(b=>b.onclick=()=>{snd('tap');s.remove();K.openHow(null,b.dataset.hm)})};
 
 /* الرئيسية */
@@ -535,7 +535,7 @@ function draw(){const S=K.S,c=S.c,q=c.q,cat=D.cats.find(x=>x.id===q.c)||{};const
     const mine=c.done&&c.pick[k]!==undefined?c.items[c.pick[k]]:null;return `<button class="slot ${cls}" data-s="${k}" ${c.done||!it?'disabled':''}><b>${k+1}</b><span>${it?esc(it.t):''}${c.done&&cls==='f no'?`<small class="mine">${mine?'رتّبتها: '+esc(mine.t):'ما انحطّ شي هنا'}</small>`:''}</span>${c.done?`<em>${fmt(it.v)} ${esc(q.vl||'')}</em>`:''}</button>`}).join('')}</div>
   ${c.done?`<div class="res"><b><bdi dir="ltr">&lrm;+${c.got}</bdi></b>${c.got===6?'ترتيب كامل! 🔥':c.got?'عناصر في مكانها: '+c.hit:'ولا عنصر في مكانه'}${c.done&&c.pick.length===4?'':' (ما كمل الترتيب)'}</div>${q.src&&q.src!=='مرجع عام'?`<p class="src">المصدر: ${esc(q.src)}</p>`:''}`:
    `<div class="pool">${c.items.map((it,j)=>`<button class="ri ${c.pick.includes(j)?'used':''}" data-j="${j}">${esc(it.t)}</button>`).join('')}</div>`}
-  <div class="foot">${c.done?`<button class="btn" id="qN">${S.i+1>=nu()*K.cfg.rounds?'النتيجة':'التالي'}</button>`:`<div class="row"><button class="btn" id="qOk" ${c.pick.length===4?'':'disabled'}>اعتمد الترتيب</button>${S.skd!==S.i?`<button class="btn alt sm" id="qSk">⏭ سؤال ثاني</button>`:''}</div>`}</div>`;
+  <div class="foot">${c.done?`<button class="btn" id="qN">${S.i+1>=nu()*(K.cfg.rounds+(S.xr||0))?'النتيجة':'التالي'}</button>`:`<div class="row"><button class="btn" id="qOk" ${c.pick.length===4?'':'disabled'}>اعتمد الترتيب</button>${S.skd!==S.i?`<button class="btn alt sm" id="qSk">⏭ سؤال ثاني</button>`:''}</div>`}</div>`;
   K.bindExit(v);$('#qSk')&&($('#qSk').onclick=()=>{S.skd=S.i;K.stopTimer();snd('flip');ask()});
   $$('.ri:not(.used)',v).forEach(b=>b.onclick=()=>{snd('pick');c.pick.push(+b.dataset.j);draw()});
   $$('.slot.f:not([disabled])',v).forEach(b=>b.onclick=()=>{snd('tap');c.pick.splice(+b.dataset.s,1);draw()});
