@@ -17,7 +17,7 @@ const css=`.tcard{border:var(--ol);border-radius:18px;overflow:hidden;box-shadow
 .bsheet{display:grid;gap:8px}`;
 document.getElementById('gamecss').textContent=css;
 const D=()=>window.TG_DATA_taboo||{c:[]};
-function pool(ctx){const c=ctx.cfg();let p=D().c;if(c.cats&&c.cats.length)p=p.filter(x=>c.cats.includes(x.c));if(c.diff&&c.diff!=='mix')p=p.filter(x=>x.d===({easy:1,mid:2,hard:3})[c.diff]);if(Array.isArray(c.custom)&&(c.cats||[]).includes('custom'))p=p.concat(c.custom.map((w,i)=>({id:'cu'+i+'_'+String(w).slice(0,12),c:'custom',d:1,w:String(w),b:[]})));return p}
+function pool(ctx){const c=ctx.cfg();let p=D().c;if(c.cats&&c.cats.length)p=p.filter(x=>c.cats.includes(x.c));if(c.diff&&c.diff!=='mix')p=p.filter(x=>x.d===({easy:1,mid:2,hard:3})[c.diff]);if(Array.isArray(c.custom))p=p.concat(JX.custItems(JX.custNorm(c.custom)));/* خلصت كلمات الفئة؟ نكمل من الباقي بدل ما يوقف الدور */return ctx.unseen(p,1).length?p:D().c}
 function draw(E,ctx){const it=ctx.pick(pool(ctx),1)[0];if(!it){return null}return {id:it.id,w:it.w,b:it.b}}
 function show(E,ctx){const T=E.pub.turn;const c=E.eng.cur;const opp=1-T.t;
   Object.keys(E.priv).forEach(u=>{if(E.priv[u])delete E.priv[u].card});

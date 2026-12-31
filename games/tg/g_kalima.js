@@ -15,7 +15,7 @@ function startTurn(E,ctx){E.pub.k++;if(E.pub.k>=E.pub.n)return finish(E,ctx);
   if(!g)return finish(E,ctx);
   begin(E,ctx,t,g)}
 function begin(E,ctx,t,g){
-  const w=ctx.pick(Dt().q,1)[0];if(!w)return finish(E,ctx);E.eng.word=w;
+  const c=ctx.cfg();let p=Dt().q;if(c.cats&&c.cats.length)p=p.filter(x=>c.cats.includes(x.c));if(Array.isArray(c.custom))p=p.concat(JX.custItems(JX.custNorm(c.custom)));const w=ctx.pick(ctx.unseen(p,1).length?p:Dt().q,1)[0];if(!w)return finish(E,ctx);E.eng.word=w;
   E.pub.turn={t,g,no:E.pub.k+1,wc:String(w.w).trim().split(/\s+/).length};E.pub.phase='clue';E.pub.done={};TG.ED.reset(E);E.eng.clues={};E.pub.clues=null;E.pub.rev=null;
   writers(E,ctx).forEach(p=>E.priv[p.uid]={...(E.priv[p.uid]||{}),word:w.w});if(E.priv[E.pub.turn.g])delete E.priv[E.pub.turn.g].word;
   ctx.setTimer(+E.pub.cfg.time||60,'clue')}

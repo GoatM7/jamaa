@@ -6,7 +6,7 @@ function scramble(w,ctx){const ch=Array.from(w.replace(/ /g,''));let s;for(let i
 /* النقاط حسب سرعة الحل: الثلث الأول من الوقت 3، الثاني 2، الأخير 1، وأول واحد يحلها +1 */
 const val=(q,ts)=>{const e=(ts-q.start)/1000,T=q.lim||45;return e<=T/3?3:e<=T*2/3?2:1};
 const G=TGROUND({cd:true,showTries:true,teamAvg:true,ovrPts:(q,o)=>{const v=val(q,o.ts);return v===1?'نقطة':v===2?'نقطتين':v+' نقاط'},kind:'text',each:true,icon:'🔤',
-  pool(ctx){const c=ctx.cfg();let p=Dt().q;if(c.cats&&c.cats.length)p=p.filter(x=>c.cats.includes(x.c));if(c.diff&&c.diff!=='mix')p=p.filter(x=>x.d===({easy:1,mid:2,hard:3})[c.diff]);return p},
+  pool(ctx){const c=ctx.cfg();let p=Dt().q;if(c.cats&&c.cats.length)p=p.filter(x=>c.cats.includes(x.c));if(c.diff&&c.diff!=='mix')p=p.filter(x=>x.d===({easy:1,mid:2,hard:3})[c.diff]);if(Array.isArray(c.custom))p=p.concat(JX.custHuruf(JX.custNorm(c.custom)));return ctx.unseen(p,1).length?p:Dt().q},
   prep(E,it,ctx){return {pub:{letters:scramble(it.w,ctx),cat:it.cn||'',lim:+E.pub.cfg.time||45,len:Array.from(it.w.replace(/ /g,'')).length},secret:{w:it.w,alt:it.alt||[]}}},
   retry(E,v,ctx){return ctx.AR.check(v,[E.eng.sec.w].concat(E.eng.sec.alt||[]),{keepAl:true,noSpace:true})==='yes'},
   score(E,subs,ctx){const L=Object.entries(subs).sort((a,b)=>a[1].ts-b[1].ts);const pts={},secs={};
