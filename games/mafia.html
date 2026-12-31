@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><script src="../jx.js?v=1798722540"></script>
+<meta charset="utf-8"><script src="../jx.js?v=1798723734"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>المافيا</title>
 <meta name="claude:search" content="لعبة المافيا الجماعية على جوال واحد يمر على الكل: كل لاعب يشوف دوره بسرية، وبالليل تختار المافيا ضحية والدكتور يحمي والمحقق يكشف، وبالنهار نقاش بمؤقت وتصويت. أدوار اختيارية مثل الجوكر والقنّاص والعرّاب والعمدة، وشاشة عامة للتلفزيون. تصميم فاتح بشخصية رجل مافيا كرتوني. تشبه Werewolf و Mafia.">
@@ -351,7 +351,7 @@ body.night .stars{opacity:1}
 <div class="sheet" id="sheet" hidden></div>
 <div class="toast" id="toast" role="status"></div>
 <div class="flash" id="flash"></div>
-<script src="net.js?v=1798722540"></script>
+<script src="net.js?v=1798723734"></script>
 <script>
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -1031,6 +1031,8 @@ function tvPaint(){
 function tvBars(t){const mx=Math.max(1,...t.map(x=>x.v));return `<div class="bars" style="width:100%;max-width:900px">${t.map(x=>`<div class="bar" style="--k:${PC[x.c%PC.length]}"><span class="nm">${esc(x.n)}</span><span class="tr"><span class="fl" data-w="${x.v/mx*100}"></span></span><span class="v">${x.v}</span></div>`).join('')}</div>`}
 function tvTimer(){const d=tvData,e=$('#tvt');if(!d||!d.t||!e)return;const left=d.t.run?Math.max(0,d.t.left-(Date.now()-tvRecv)/1000):d.t.left;const s=Math.ceil(left);e.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;e.classList.toggle('low',left<=30);const sb=$('#tvs');if(sb)sb.textContent=left<=0?'انتهى الوقت!':d.t.run?'':'متوقف'}
 
+/* البداية من شاشة الإعدادات المشتركة */
+window.__quick=c=>{if(c.P)S.players=c.P.map((n,i)=>({name:n,c:i}));const f=S.cfg,R0=c.roles||[];f.mafia=Math.min(maxM(S.players.length),+c.mafia);OPT_ROLES.forEach(k=>f.roles[k]=R0.includes(k));f.reveal=!!+c.reveal;f.docSelf=!!+c.docSelf;f.vote=c.vote;f.timer=+c.timer;if(c.snd!=null)f.sound=c.snd;S.g=null;save();if(setupErr()){toast(setupErr());S.view='p2';render();return}startGame()};
 /* بدء */
 if(location.hash==='#tv')S.view='tv';
 addEventListener('hashchange',()=>{if(location.hash==='#tv'&&S.view!=='tv'){S.view='tv';render()}});
@@ -1166,9 +1168,14 @@ if(N.player){
   N.onPub(p=>{PUBS=p;renderPlayer()});
   renderPlayer();
 }
+if(N.host){
+  /* الرئيسية وتعديل اللاعبين: من الغرفة، مثل بقية الألعاب */
+  const _r=render;render=function(){if(['home','p1','p2'].includes(S.view)&&N.cfg()&&S._up){const live=G()&&G().active&&G().phase!=='over';if(live){S.view='game';_r();parent.__hub.home();return}S._up=0;S.g=null;N.pub({v:'_idle'});N.reopen();return}return _r()};
+  N.auto(S,()=>LS.set('mafia1',S),c=>{S.players=N.players().map(p=>({name:p.name,c:p.c,uid:p.uid}));__quick(c)});S._up=1;
+}
 })(window.NET)}
 
 }
 </script>
-<script>window.JX&&JX.howOpen({"id": "mafia", "n": "المافيا", "m": "🔪 المدينة ضد المافيا", "s": [["كل واحد له دور سري", "كل واحد يشوف دوره على جواله."], ["بالليل", "كل واحد يسوي اختياره من جواله، حتى المواطن يختار مين يشك فيه عشان محد ينكشف."], ["بالصباح", "يطلع الإعلان، تتناقشون بالمؤقت، وبعدين تصوّتون على واحد يطلع."], ["التصويت", "\"ما أبي أصوّت\" ينحسب صوت: إذا كان الأكثر ما أحد يطلع. ولو تعادلت الأصوات ينعاد التصويت بين المتعادلين."], ["الفوز", "المدينة تفوز إذا طلّعت كل المافيا. والمافيا تفوز إذا صار عددها يساوي الباقين. وتفاصيل كل دور في صفحة \"طريقة اللعب\"."]]})</script></body>
+<script>window.JX&&JX.howOpen({"id": "mafia", "n": "المافيا", "m": "🔪 المدينة ضد المافيا", "s": [["كل واحد له دور سري", "كل واحد يشوف دوره على جواله."], ["بالليل", "كل واحد يسوي اختياره من جواله، حتى المواطن يختار مين يشك فيه عشان محد ينكشف."], ["بالصباح", "يطلع الإعلان، تتناقشون بالمؤقت، وبعدين تصوّتون على واحد يطلع."], ["التصويت", "\"ما أبي أصوّت\" ينحسب صوت: إذا كان الأكثر ما أحد يطلع. ولو تعادلت الأصوات ينعاد التصويت بين المتعادلين."], ["الفوز", "المدينة تفوز إذا طلّعت كل المافيا. والمافيا تفوز إذا صار عددها يساوي الباقين. وتفاصيل كل دور في صفحة \"طريقة اللعب\"."]], "k": ["#d0213f", "#fff"], "art": "<svg viewBox=\"0 0 240 230\">\n<ellipse cx=\"120\" cy=\"214\" rx=\"74\" ry=\"10\" fill=\"#1d1a22\" opacity=\".12\"/>\n<path d=\"M46 214c4-44 34-64 74-64s70 20 74 64z\" fill=\"#2c2240\"/>\n<path d=\"M104 150l16 34 16-34z\" fill=\"#fff\"/><path d=\"M114 160l6 30 6-30-6-6z\" fill=\"#d0213f\"/>\n<path d=\"M92 152l28 40-12-40zM148 152l-28 40 12-40z\" fill=\"#3a2f54\"/>\n<circle cx=\"120\" cy=\"104\" r=\"52\" fill=\"#ffe1cc\"/>\n<path d=\"M68 96c-6 0-9 6-7 12s7 9 10 8M172 96c6 0 9 6 7 12s-7 9-10 8\" fill=\"#ffd2b5\"/>\n<g class=\"brow\"><path d=\"M86 90q12-8 24 0M130 90q12-8 24 0\" stroke=\"#1d1a22\" stroke-width=\"6\" fill=\"none\" stroke-linecap=\"round\"/><\/g>\n<g class=\"eye\"><circle cx=\"98\" cy=\"104\" r=\"6\" fill=\"#1d1a22\"/><circle cx=\"142\" cy=\"104\" r=\"6\" fill=\"#1d1a22\"/><circle cx=\"100\" cy=\"102\" r=\"2\" fill=\"#fff\"/><circle cx=\"144\" cy=\"102\" r=\"2\" fill=\"#fff\"/><\/g>\n<path d=\"M92 128c10-6 20-6 28 0 8-6 18-6 28 0-4 10-16 10-28 4-12 6-24 6-28-4z\" fill=\"#1d1a22\"/>\n<path d=\"M30 70c18 10 162 10 180 0-6 10-30 18-90 18S36 80 30 70z\" fill=\"#2c2240\"/>\n<path d=\"M60 72l10-42c3-12 15-16 25-10l25 12 25-12c10-6 22-2 25 10l10 42c-34 8-86 8-120 0z\" fill=\"#3a2f54\"/>\n<path d=\"M63 62c34 8 80 8 114 0l3 10c-36 8-84 8-120 0z\" fill=\"#d0213f\"/>\n<path d=\"M78 40c6-8 14-10 20-6\" stroke=\"#5a4c78\" stroke-width=\"5\" fill=\"none\" stroke-linecap=\"round\"/>\n<\/svg>"})</script></body>
 </html>

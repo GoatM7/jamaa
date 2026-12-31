@@ -45,6 +45,10 @@ window.NET=(function(){
   N.onPub=f=>{N._pb.push(f);if(hasPub)setTimeout(()=>f(lastPubV),0)};
   if(N.player)R.onPub(p=>{hasPub=true;lastPubV=p;N._pb.forEach(f=>{try{f(p)}catch(e){console.error(e)}})});
   N.onPlayers=f=>R.onPlayers(f);
+  /* الألعاب الأربع تبدأ من شاشة الإعدادات المشتركة في الغرفة: نطبّق الإعدادات مرة وحدة لكل فتحة لعبة (تحديث الصفحة ما يعيدها) */
+  N.cfg=()=>{const m=R.meta&&R.meta();return m&&m.cfg&&m.cfg._old?m.cfg:null};
+  N.auto=(S,save,run)=>{if(!N.host)return;const c=N.cfg(),gs=q.get('gs')+'@'+(R.code||'');if(!c||S._gs===gs)return;S._gs=gs;const live=S.g&&S.g.active&&S._room===R.code;S._room=R.code||null;save();if(c._resume&&live)return;run(c)};
+  N.reopen=()=>{const id=location.pathname.split('/').pop().replace('.html','');R.reopen?R.reopen(id):parent.__hub.home()};
 
   /* ستايل مشترك */
   const st=document.createElement('style');
