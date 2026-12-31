@@ -8,7 +8,7 @@ d.innerHTML='<div style="max-width:340px;width:100%;text-align:center"><div styl
 document.body.appendChild(d);var i=d.querySelector('#jmlk');function go(){var v=(i.value||'').replace(/[٠-٩]/g,function(c){return '٠١٢٣٤٥٦٧٨٩'.indexOf(c)});if(h('jamaa-solo:'+v)===H){try{localStorage.setItem(K,H)}catch(e){}d.remove()}else{d.querySelector('#jmle').textContent='الرمز غلط';i.value='';i.focus()}}
 d.querySelector('#jmlb').onclick=go;i.onkeydown=function(e){if(e.key==='Enter')go()};setTimeout(function(){i.focus()},50)}
 if(document.body)show();else document.addEventListener('DOMContentLoaded',show)})();</script>
-<meta charset="utf-8"><script src="../jx.js?v=1798721074"></script>
+<meta charset="utf-8"><script src="../jx.js?v=1798721513"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>مثّلها</title>
@@ -457,6 +457,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const TC=['#ff4d6d','#3bb8ff','#7b5cff','#2ed47a'];
 const KC=['#ff4d6d','#3bb8ff','#7b5cff','#2ed47a','#ff8c2b','#e94fd0','#00b8a9','#f5a700'];
 const CATS=BANK.map((c,i)=>({id:c.id,n:c.n,k:KC[i%KC.length],w:c.w.split('/').map(x=>x.trim()).filter(Boolean)}));
+if(window.JX)JX.custCats().reverse().forEach(c=>{const w=c.w;if(w.length>=5&&!CATS.some(k=>k.id===c.id))CATS.unshift({id:c.id,n:'⭐ '+c.n,k:'#f5b301',w})});
 const cat=id=>CATS.find(c=>c.id===id);
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -477,7 +478,7 @@ const fresh=c=>c.w.filter(w=>!used.has(c.id+':'+w)).length;
 const defCfg=()=>({catN:6,cats:[],time:60,endType:'rounds',endN:5,pts:1,sound:true,fast:true,pickCat:false});
 const defTeams=()=>[{name:'الفريق الأول',color:0,players:[],score:0,next:0},{name:'الفريق الثاني',color:1,players:[],score:0,next:0}];
 let S=LS.get('mt2',null);
-if(!S||!S.cfg)S={teams:defTeams(),cfg:defCfg(),g:null,step:1};
+if(!S||!S.cfg)S={teams:defTeams(),cfg:defCfg(),g:null,step:1};if(Array.isArray(S.cfg.cats))S.cfg.cats=S.cfg.cats.filter(cat);
 if(!S.pool){S.pool=[];S.teams.forEach((t,i)=>(t.players||[]).forEach(n=>S.pool.push({n,t:i})))}
 S.cfg={...defCfg(),...S.cfg};
 const save=()=>LS.set('mt2',S);
@@ -824,6 +825,9 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
 /* boot */
 if(S.g&&S.g.active){S.g.cur=null;board()}else home();
+/* الجوال الواحد: لاعبي البطولة، والنتيجة تروح للبطولة وسجل الأبطال */
+if(window.JX&&JX.soloResult){const sd=JX.tourSeed('mathalha');if(sd&&sd.P.length&&!(S.g&&S.g.active)){S.teams.splice(2);S.pool=sd.P.slice(0,30).map(n=>({n,t:sd.tm[1].includes(n)?1:0}));S.teams.forEach((t,i)=>{if(sd.tn[i])t.name=sd.tn[i];t.players=S.pool.filter(p=>p.t===i).map(p=>p.n)});save()}
+ const _w=win;win=function(){const r=_w.apply(this,arguments);JX.soloResult({g:'mathalha',name:'mathalha',old:1,teams:S.teams.map((t,i)=>({s:t.score,m:S.pool.filter(p=>p.t===i).map(p=>p.n)}))});return r}}
 }
 </script>
 <style>.hubb{padding-inline:12px!important}.hubb svg{flex:none}@media(max-width:380px){.hubb span{display:none}}.hubb.ico span{display:none}</style>

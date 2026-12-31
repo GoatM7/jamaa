@@ -8,7 +8,7 @@ d.innerHTML='<div style="max-width:340px;width:100%;text-align:center"><div styl
 document.body.appendChild(d);var i=d.querySelector('#jmlk');function go(){var v=(i.value||'').replace(/[٠-٩]/g,function(c){return '٠١٢٣٤٥٦٧٨٩'.indexOf(c)});if(h('jamaa-solo:'+v)===H){try{localStorage.setItem(K,H)}catch(e){}d.remove()}else{d.querySelector('#jmle').textContent='الرمز غلط';i.value='';i.focus()}}
 d.querySelector('#jmlb').onclick=go;i.onkeydown=function(e){if(e.key==='Enter')go()};setTimeout(function(){i.focus()},50)}
 if(document.body)show();else document.addEventListener('DOMContentLoaded',show)})();</script>
-<meta charset="utf-8"><script src="../jx.js?v=1798721074"></script>
+<meta charset="utf-8"><script src="../jx.js?v=1798721513"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f6f8ff">
 <title>برا السالفة</title>
@@ -369,6 +369,7 @@ const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math
 const PC=['#4b3fd9','#10bfa4','#ff5f45','#8b5cf6','#f59e0b','#0ea5e9','#e2489f','#16a34a','#ef4444','#6366f1','#14b8a6','#a855f7'];
 const SKIP=['prov','acts','feel'];
 const CATS=BANK.filter(c=>!SKIP.includes(c.id)).map(c=>({id:c.id,n:c.n,w:c.w.split('/').map(x=>x.trim()).filter(Boolean)})).filter(c=>c.w.length>=5);
+if(window.JX)JX.custCats().reverse().forEach(c=>{const w=c.w;if(w.length>=5&&!CATS.some(k=>k.id===c.id))CATS.unshift({id:c.id,n:'⭐ '+c.n,k:'#f5b301',w})});
 const ptsT=n=>n===1?'نقطة':n===2?'نقطتين':(n>=3&&n<=10?n+' نقاط':n+' نقطة');
 const av=(p,cls)=>window.JX?JX.av(p.name,'av '+(cls||'')):`<span class="av ${cls||''}" style="--k:${PC[p.c%PC.length]}">${esc((p.name||'?').trim().charAt(0))}</span>`;
 const FP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M6.5 7.5A7 7 0 0 1 19 11v2"/><path d="M5 11a7 7 0 0 1 .3-2M5 14c0 2 .5 3.6 1.4 5"/><path d="M9 20c-1-1.6-1.5-3.6-1.5-6a4.5 4.5 0 0 1 9 0v1"/><path d="M12 13.5c0 3 .7 5.5 2 7.5"/><path d="M16.5 17.5c.2 1 .5 2 1 2.8"/><path d="M9.5 4.6A7 7 0 0 1 12 4"/></svg>';
@@ -387,7 +388,7 @@ const nmList=a=>a.map(i=>esc(P(i).name)).join('، ');
 const VV=x=>x==null?[]:Array.isArray(x)?x:[x];
 const needV=r=>Math.min(IMPS(r).length,S.players.length-1);
 const selCats=()=>{const c=S.cfg.cats;return Array.isArray(c)&&c.length?CATS.filter(k=>c.includes(k.id)):CATS};
-let S=LS.get('bs1',null);
+let S=LS.get('bs1',null);if(S&&S.cfg&&Array.isArray(S.cfg.cats)){S.cfg.cats=S.cfg.cats.filter(i=>CATS.some(c=>c.id===i));if(!S.cfg.cats.length)S.cfg.cats=null}
 if(!S||!S.cfg)S={players:[],cfg:defCfg(),g:null};
 S.cfg={...defCfg(),...S.cfg};
 const save=()=>LS.set('bs1',S);
@@ -647,6 +648,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='pin'
 
 /* boot: an unfinished round restarts from the board */
 if(S.g&&S.g.active){S.g.r=null;board()}else home();
+/* الجوال الواحد: لاعبي البطولة، والنتيجة تروح للبطولة وسجل الأبطال */
+if(window.JX&&JX.soloResult){const sd=JX.tourSeed('bara');if(sd&&sd.P.length&&!(S.g&&S.g.active)){S.players=sd.P.slice(0,12).map((n,i)=>({name:n,c:i,score:0,caught:0,survived:0,guessed:0}));save()}
+ const _w=win;win=function(){const r=_w.apply(this,arguments);JX.soloResult({g:'bara',name:'برا السالفة',rows:S.players.map(p=>[p.name,p.score])});return r}}
 }
 </script>
 <style>.hubb{padding-inline:12px!important}.hubb svg{flex:none}@media(max-width:380px){.hubb span{display:none}}.hubb.ico span{display:none}</style>

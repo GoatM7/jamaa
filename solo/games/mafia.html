@@ -8,7 +8,7 @@ d.innerHTML='<div style="max-width:340px;width:100%;text-align:center"><div styl
 document.body.appendChild(d);var i=d.querySelector('#jmlk');function go(){var v=(i.value||'').replace(/[٠-٩]/g,function(c){return '٠١٢٣٤٥٦٧٨٩'.indexOf(c)});if(h('jamaa-solo:'+v)===H){try{localStorage.setItem(K,H)}catch(e){}d.remove()}else{d.querySelector('#jmle').textContent='الرمز غلط';i.value='';i.focus()}}
 d.querySelector('#jmlb').onclick=go;i.onkeydown=function(e){if(e.key==='Enter')go()};setTimeout(function(){i.focus()},50)}
 if(document.body)show();else document.addEventListener('DOMContentLoaded',show)})();</script>
-<meta charset="utf-8"><script src="../jx.js?v=1798721074"></script>
+<meta charset="utf-8"><script src="../jx.js?v=1798721513"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>المافيا</title>
 <meta name="claude:search" content="لعبة المافيا الجماعية على جوال واحد يمر على الكل: كل لاعب يشوف دوره بسرية، وبالليل تختار المافيا ضحية والدكتور يحمي والمحقق يكشف، وبالنهار نقاش بمؤقت وتصويت. أدوار اختيارية مثل الجوكر والقنّاص والعرّاب والعمدة، وشاشة عامة للتلفزيون. تصميم فاتح بشخصية رجل مافيا كرتوني. تشبه Werewolf و Mafia.">
@@ -1044,6 +1044,9 @@ if(S.g&&S.g.flow){const f=S.g.flow;if(!f.intro)f.cover=true;f.flip=false;if(f.st
 if(S.view==='game'&&!(S.g&&S.g.active))S.view='home';
 render();
 window.__mafia={get S(){return S},render};window.__ch=charSVG;
+/* الجوال الواحد: لاعبي البطولة، والنتيجة تروح للبطولة وسجل الأبطال */
+if(window.JX&&JX.soloResult){const sd=JX.tourSeed('mafia');if(sd&&sd.P.length&&!(S.g&&S.g.active)){S.players=sd.P.slice(0,16).map((n,i)=>({name:n,c:i}));save()}
+ const _go=goOver;goOver=function(w){const g=G(),first=g&&g.phase!=='over';const r=_go.apply(this,arguments);if(first){const M=p=>p.role==='mafia'||p.role==='god',ok=p=>w==='j'?p.role==='jok':w==='m'?M(p):!M(p)&&p.role!=='jok';JX.soloResult({g:'mafia',name:'المافيا',win:g.ps.filter(ok).map(p=>p.name),all:g.ps.map(p=>p.name)})}return r}}
 }
 </script>
 <script>window.JX&&JX.howOpen({"id": "mafia", "n": "المافيا", "m": "🔪 المدينة ضد المافيا", "s": [["كل واحد له دور سري", "جوال واحد يمر على الكل، وكل واحد يشوف دوره لحاله."], ["بالليل", "الجوال يمر على كل الأحياء، وكل واحد يسوي اختياره بسرعة (حتى المواطن يختار مين يشك فيه، عشان محد ينكشف من وقته)."], ["بالصباح", "يطلع الإعلان، تتناقشون بالمؤقت، وبعدين تصوّتون على واحد يطلع."], ["التصويت", "\"ما أبي أصوّت\" ينحسب صوت: إذا كان الأكثر ما أحد يطلع. ولو تعادلت الأصوات ينعاد التصويت بين المتعادلين."], ["الفوز", "المدينة تفوز إذا طلّعت كل المافيا. والمافيا تفوز إذا صار عددها يساوي الباقين. وتفاصيل كل دور في صفحة \"طريقة اللعب\"."]]})</script></body>
