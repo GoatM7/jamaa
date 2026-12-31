@@ -85,43 +85,51 @@ const prs=s=>{let m;if(s==='white')return[255,255,255,1];if(s==='black')return[0
 const lum=(r,g,b)=>{const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(r)+.7152*f(g)+.0722*f(b)};
 const hsl=(r,g,b)=>{r/=255;g/=255;b/=255;const M=Math.max(r,g,b),m=Math.min(r,g,b),l=(M+m)/2,d=M-m;if(!d)return[0,0,l];const s=d/(1-Math.abs(2*l-1));const h=M===r?((g-b)/d+6)%6:M===g?(b-r)/d+2:(r-g)/d+4;return[h*60,s,l]};
 const out=(h,s,l,a)=>`hsla(${Math.round(h)},${Math.round(s*100)}%,${Math.round(l*100)}%,${+a.toFixed(3)})`;
-const memo={};
+let memo={},RV={},INK=[29,22,48];
 function mp(tok,role){const key=role+tok;if(memo[key])return memo[key];const c=prs(tok);let r=tok;if(c&&c[3]>0){const [R,G,B,A]=c,Y=lum(R,G,B),[h,s0,l]=hsl(R,G,B);const chr=(Math.max(R,G,B)-Math.min(R,G,B))/255;const lo=chr<.16;
-    if(role==='bg'){if(Y>.4)r=lo?out(252,.2,.115+(1-l)*.55,A):out(h,Math.min(.6,s0*.6),.15+(1-l)*.32,A)}
+    if(role==='bg'){if(A===1&&R===INK[0]&&G===INK[1]&&B===INK[2])r=out(252,.36,.37,1);else if(Y>.4)r=lo?out(252,.2,.115+(1-l)*.55,A):h>=62&&h<105?out(250,.42,.16+(1-l)*.34,A):h>=20&&h<62?out(Math.max(22,h-10),.5,.13+(1-l)*.2,A):out(h,Math.min(.5,s0*.55),.14+(1-l)*.22,A)}
     else if(role==='fg'){if(Y<.4)r=l<.25?out(252,.25,.94,A):lo?out(252,.14,.74,A):out(h,Math.min(.9,s0),.74,A)}
     else if(role==='bd'){if(Y<.12&&lo||l<.2)r=out(252,.16,.46,A);else if(Y>.6&&lo)r=out(252,.14,.32,A)}
     else if(role==='sh'){if(Y>.4)r=out(h,s0*.5,.25,A);else if(l<.3)r=`rgba(0,0,0,${A})`}}
   return memo[key]=r}
 const TOK=/url\((?:"[^"]*"|'[^']*'|[^)]*)\)|var\(\s*--([\w-]+)|#[0-9a-f]{3,8}\b|rgba?\([^)]*\)|hsla?\([^)]*\)|\bwhite\b|\bblack\b/gi;
 let GV={};
+const FGH=[...new Set('#4b3fd9 #8b5cf6 #6366f1 #a855f7 #be185d #65a30d #16a34a #0891b2 #d97706 #364153 #e03131 #1971c2 #2f9e44 #9c36b5 #0c8599 #c2255c #5c940d #e8590c #3b5bdb #862e9c #087f5b #6c2bd9 #c79500 #1098ad #d6336c #7b5cff #1479c9 #7350f0 #12834f #c4560a #c22fa8 #007f75 #a16207 #0ca678 #1c7ed6 #5f3dc4 #2b8a3e #364fc7 #d0213f #2463eb #0f9d8a #9b3fd6 #e4572e #15803d #7c3aed #475569 #4f46e5 #be123c #0d9488 #6d28d9 #c2410c #1d4ed8 #2f6bff #c92a2a #2e2f73 #ef3b3b #ef4444 #ff6a2c'.split(' '))];
 const conv=(v,role)=>{const u=role==='fg'&&/^var\(\s*--([\w-]+)[^()]*\)( !important)?$/.exec(v);if(u&&!GV[u[1]])return `color-mix(in srgb,${v.replace(' !important','')} 55%,#fff)`+(u[2]||'');return v.replace(TOK,(m,n)=>{if(/^url/i.test(m))return m;if(n)return GV[n]?`var(--${n}-${role}`:m;if(/^hsl/i.test(m))return m;return mp(m,role)})};
+/* خلفية تبقى مثل ما هي بالليلي ← نصها يبقى مثل ما هو */
+const res=(v,d)=>d>6?v:v.replace(/var\(\s*--([\w-]+)\s*(?:,([^()]*))?\)/g,(m,n,f)=>RV[n]!=null?res(RV[n],(d||0)+1):f||m);
+const keeps=v=>{if(/url\(/i.test(v))return false;const L=res(v).match(/var\(\s*--[\w-]+|#[0-9a-f]{3,8}\b|rgba?\([^)]*\)|\bwhite\b|\bblack\b/gi);return !!L&&L.every(t=>{if(/^var/.test(t))return true;const c=prs(t);return c&&c[3]>.6&&mp(t,'bg')===t})};
 function decls(t){const o=[];let d=0,q='',s=0;for(let i=0;i<=t.length;i++){const c=t[i];if(q){if(c===q)q='';continue}if(c==='"'||c==="'"){q=c;continue}if(c==='(')d++;else if(c===')')d--;else if((c===';'&&!d)||i===t.length){const x=t.slice(s,i),k=x.indexOf(':');if(k>0)o.push([x.slice(0,k).trim(),x.slice(k+1).trim()]);s=i+1}}return o}
 const roleOf=p=>/^background/.test(p)&&!/size|position|repeat|clip|origin|attach/.test(p)?'bg':p==='color'||/^(caret-color|-webkit-text-fill)/.test(p)?'fg':/^(border|outline)/.test(p)&&!/radius|spacing|collapse|image|width|style/.test(p)?'bd':/^(box|text)-shadow$/.test(p)?'sh':'';
 const isRoot=s=>/^(:root|html|body)(\.[\w-]+|\[[^\]]+\])*$/.test(s.trim());
 const pre=s=>s.split(/,(?![^(]*\))/).map(x=>{x=x.trim();if(/^:root/.test(x))return x.replace(/^:root/,':root.jxdk');if(/^html/.test(x))return x.replace(/^html/,'html.jxdk');return 'html.jxdk '+x}).join(',');
 const SKIP=/jxdk|jxsh|\.jxs\b|jxa|jxpod|jxcols|\.qrw|\.conf\b|\.scanw|\.zimg|\.lgrid|\.lawn/;
-function build(){GV={};const sheets=[...document.styleSheets].filter(s=>{if(s.ownerNode&&s.ownerNode.id==='jxdark')return false;try{return !!s.cssRules}catch(e){return false}});
+function build(){GV={};RV={};memo={};const sheets=[...document.styleSheets].filter(s=>{if(s.ownerNode&&s.ownerNode.id==='jxdark')return false;try{return !!s.cssRules}catch(e){return false}});
   const walk=(rs,f)=>{for(const r of rs){if(r.type===1)f(r);else if(r.cssRules&&r.type===4)walk(r.cssRules,f)}};
   const rootV=[];const addV=(n,v)=>{if(/#[0-9a-f]{3,8}\b|rgba?\(|var\(|\bwhite\b|\bblack\b/i.test(v)){GV[n]=1;return true}return false};
-  sheets.forEach(s=>walk(s.cssRules,r=>{if(r.selectorText&&r.selectorText.split(',').some(isRoot))decls(r.style.cssText).forEach(([p,v])=>{if(p.startsWith('--')&&addV(p.slice(2),v))rootV.push([r.selectorText,p.slice(2),v])})}));
+  sheets.forEach(s=>walk(s.cssRules,r=>{if(r.selectorText&&r.selectorText.split(',').some(isRoot)){const on=document.documentElement.matches(r.selectorText)||document.body&&document.body.matches(r.selectorText);decls(r.style.cssText).forEach(([p,v])=>{if(p.startsWith('--')&&addV(p.slice(2),v)){rootV.push([r.selectorText,p.slice(2),v]);if(on)RV[p.slice(2)]=v}})}}));
   const hs=decls(document.documentElement.getAttribute('style')||'').filter(([p,v])=>p.startsWith('--')&&addV(p.slice(2),v)).map(([p,v])=>[p.slice(2),v]);
+  hs.forEach(([n,v])=>RV[n]=v);const ik=RV.ink&&prs(res(RV.ink).trim());INK=ik?ik.slice(0,3):[29,22,48];
   let css='html.jxdk{color-scheme:dark}\n';rootV.forEach(([sel,n,v])=>{css+=pre(sel)+'{'+['bg','fg','bd','sh'].map(R=>`--${n}-${R}:${conv(v,R)}`).join(';')+'}\n'});
   if(hs.length)css+='html.jxdk.jxdk.jxdk{'+hs.map(([n,v])=>['bg','fg','bd','sh'].map(R=>`--${n}-${R}:${conv(v,R)}`).join(';')).join(';')+'}\n';
   ['ink','mut'].forEach(n=>{if(GV[n])css+=`html.jxdk{--${n}:var(--${n}-fg)!important}\n`});
-  const emit=rs=>{let o='';for(const r of rs){if(r.type===4){const x=emit(r.cssRules);if(x)o+=`@media ${r.conditionText||r.media.mediaText}{${x}}\n`;continue}if(r.type!==1||SKIP.test(r.selectorText))continue;let d='';const clip=/background-clip:[^;]*text/.test(r.style.cssText);for(const [p,v] of decls(r.style.cssText)){let R=roleOf(p);if(!R)continue;if(clip&&R==='bg')R='fg';d+=`${p}:${conv(v,R)};`}if(d)o+=pre(r.selectorText)+'{'+d+'}\n'}return o};
+  const emit=rs=>{let o='';for(const r of rs){if(r.type===4){const x=emit(r.cssRules);if(x)o+=`@media ${r.conditionText||r.media.mediaText}{${x}}\n`;continue}if(r.type!==1||SKIP.test(r.selectorText))continue;let d='';const clip=/background-clip:[^;]*text/.test(r.style.cssText);const D=decls(r.style.cssText),bgd=D.filter(([p,v])=>roleOf(p)==='bg'&&!/^(none|transparent|initial)$/.test(v)),kp=!clip&&bgd.length&&bgd.every(([p,v])=>keeps(v));for(const [p,v] of D){let R=roleOf(p);if(!R)continue;if(R==='fg'&&kp){d+=`${p}:${res(v)};`;continue}if(clip&&R==='bg')R='fg';d+=`${p}:${conv(v,R)};`}if(d)o+=pre(r.selectorText)+'{'+d+'}\n'}return o};
   sheets.forEach(s=>css+=emit(s.cssRules));
-  css+=['#fff','#ffffff','#FFF','white','#f8f7fb','#f3f1f8','#fff9db','#fff3bf','#ffe3e3','#fff0f0','#e6fcf5','#ebfbee','#fff5f5'].map(c=>`html.jxdk [style*="background:${c};"],html.jxdk [style$="background:${c}"]{background:${mp(c,'bg')}!important}`).join('\n');
-  css+='\n'+['lime','sun','acc2'].map(n=>`html.jxdk [style*="background:var(--${n})"],html.jxdk [style*="background:var(--${n})"] :not(.av):not(button):not(em){color:#1d1630!important}`).join('\n');
+  css+=['#fff','#ffffff','#FFF','white','#f8f7fb','#f3f1f8','#fff9db','#fff3bf','#ffe3e3','#fff0f0','#e6fcf5','#ebfbee','#fff5f5','#ffd6d6','#ffd8a8','#eee'].map(c=>`html.jxdk [style*="background:${c};"],html.jxdk [style$="background:${c}"]{background:${mp(c,'bg')}!important}`).join('\n');
+  css+='\n'+['lime','sun','acc2'].filter(n=>GV[n]).map(n=>`html.jxdk [style*="background:var(--${n})"]{background:var(--${n}-bg)!important;color:var(--ink)!important}`).join('\n');
+  css+='\n'+FGH.map(c=>`html.jxdk [style^="color:${c}"],html.jxdk [style*=";color:${c}"]{color:${mp(c,'fg')}!important}`).join('\n')+'\nhtml.jxdk #stage,html.jxdk .boot{background:#17141f!important}';
   css+='\n'+['ind','ok','bad','no','A','B','acc','red'].map(n=>['[style^="color:var(--'+n+')"]','[style*=";color:var(--'+n+')"]'].map(q=>'html.jxdk '+q).join(',')+`{color:color-mix(in srgb,var(--${n}) 55%,#fff)!important}`).join('\n');
   return css}
 let bT=0;
 function apply(){const d=dark(),h=document.documentElement;h.classList.toggle('jxdk',d);let s=document.getElementById('jxdark');if(!d){if(s)s.remove();}else{const c=build();if(!s){s=document.createElement('style');s.id='jxdark'}if(s.textContent!==c)s.textContent=c;if(s.parentNode!==document.body&&document.body)document.body.appendChild(s);else if(!s.parentNode)document.head.appendChild(s)}
-  const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=d?'#17141f':'#ffffff';document.querySelectorAll('[data-jxth]').forEach(b=>{b.textContent={auto:'🌓',light:'☀️',dark:'🌙'}[mode()]})}
+  const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=d?'#17141f':'#ffffff';document.querySelectorAll('[data-jxth]').forEach(b=>{b.textContent={auto:'📱',light:'☀️',dark:'🌙'}[mode()]})}
 const later=()=>{clearTimeout(bT);bT=setTimeout(()=>{if(dark())apply()},20)};
 function setMode(m){ls.set('jm_theme',m);const go=w=>{try{w.JX&&w.JX.apply()}catch(e){}for(let i=0;i<w.frames.length;i++)try{go(w.frames[i])}catch(e){}};go(window)}
 mq.addEventListener&&mq.addEventListener('change',apply);
 window.addEventListener('storage',e=>{if(e.key==='jm_theme')apply()});
-function themeBtn(){const b=document.createElement('button');b.type='button';b.className='jxth';b.setAttribute('data-jxth','');b.setAttribute('aria-label','الوضع الليلي');b.onclick=()=>{const n={auto:'dark',dark:'light',light:'auto'}[mode()];setMode(n);tip({auto:'🌓 حسب إعداد جوالك',dark:'🌙 وضع ليلي',light:'☀️ وضع نهاري'}[n])};return b}
+function themeBtn(){const b=document.createElement('button');b.type='button';b.className='jxth';b.setAttribute('data-jxth','');b.setAttribute('aria-label','الوضع الليلي');b.onclick=themePick;return b}
+function themePick(){const o=document.createElement('div');o.className='jxov';const draw=()=>{o.innerHTML=`<div class="jxbox"><h3>شكل الموقع</h3>${[['light','☀️ نهاري',''],['dark','🌙 ليلي',''],['auto','📱 تلقائي','يمشي مع إعداد جوالك، والحين '+(mq.matches?'ليلي':'نهاري')]].map(([k,t,d])=>`<button type="button" class="jxb alt jxtm${mode()===k?' on':''}" data-tm="${k}" aria-pressed="${mode()===k}"><span>${t}</span>${d?`<small>${d}</small>`:''}</button>`).join('')}<button type="button" class="jxb lt" data-x>تم</button></div>`};draw();mq.addEventListener&&mq.addEventListener('change',draw);
+  o.addEventListener('click',e=>{e.stopPropagation();const m=e.target.closest('[data-tm]');if(m){setMode(m.dataset.tm);draw();return}if(e.target===o||e.target.closest('[data-x]'))o.remove()});document.body.appendChild(o)}
 function tip(t){document.querySelectorAll('.jxtip').forEach(x=>x.remove());const d=document.createElement('div');d.className='jxtip';d.setAttribute('role','status');d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
 
 /* ================= بلّغ عن سؤال ================= */
@@ -247,7 +255,8 @@ const CSS=`.jxa:not(.av){width:34px;height:34px;border-radius:50%;border:2px sol
 .jxrep{display:block;margin:10px auto 0;font:600 13.5px "Readex Pro",sans-serif;color:#6b6280;background:none;border:0;min-height:40px;padding:4px 14px;cursor:pointer}.jxrep:disabled{color:#2b8a3e}
 .jxth{position:absolute;top:0;inset-inline-start:0;z-index:5;width:44px;height:44px;border-radius:14px;border:2.5px solid #1d1630;background:#fff;font-size:20px;line-height:1;cursor:pointer;padding:0;display:grid;place-items:center}
 .jxtip{position:fixed;inset-inline:0;bottom:80px;margin:auto;width:max-content;z-index:99999;background:#1d1630;color:#fff;border-radius:999px;padding:9px 18px;font:600 15px "Readex Pro",sans-serif}
-html.jxdk .jxs,html.jxdk .jxsh{color:#1d1630!important}html.jxdk .r0 .jxs{background:#ffc93c!important}html.jxdk .r1 .jxs{background:#dee2e6!important}html.jxdk .r2 .jxs{background:#f4a261!important}html.jxdk .jxsh{background:#25d366!important}`;
+.jxtm small{font-weight:500;font-size:13px;opacity:.85}.jxtm.on{background:#ffc93c;box-shadow:inset 0 0 0 2px #1d1630}
+html:not(.jxdk){color-scheme:only light}html.jxdk .jxs,html.jxdk .jxsh{color:#1d1630!important}html.jxdk .r0 .jxs{background:#ffc93c!important}html.jxdk .r1 .jxs{background:#dee2e6!important}html.jxdk .r2 .jxs{background:#f4a261!important}html.jxdk .jxsh{background:#25d366!important}`;
 function boot(){if(!document.getElementById('jxcss')){const s=document.createElement('style');s.id='jxcss';s.textContent=CSS;document.head.appendChild(s)}apply();
   const bd=()=>{if(!document.getElementById('jxspr'))document.body.insertAdjacentHTML('afterbegin',SPR);apply();new MutationObserver(m=>{if(m.some(x=>{const t=x.target;if(t===document.documentElement)return x.attributeName==='style';const el=t.nodeType===3?t.parentNode:t;if(el&&el.id==='jxdark')return false;return el&&(el.tagName==='STYLE'||[...x.addedNodes].some(n=>n.tagName==='STYLE'&&n.id!=='jxdark'||n.tagName==='LINK'))}))later()}).observe(document.documentElement,{subtree:false,attributes:true,attributeFilter:['style']});
     const mo=new MutationObserver(m=>{if(m.some(x=>[...x.addedNodes].some(n=>(n.tagName==='STYLE'&&n.id!=='jxdark')||(n.nodeType===3&&x.target.tagName==='STYLE'&&x.target.id!=='jxdark'))))later()});mo.observe(document.head,{childList:true,subtree:true});mo.observe(document.body,{childList:true});document.querySelectorAll('style').forEach(s=>s.id!=='jxdark'&&mo.observe(s,{childList:true}))};
