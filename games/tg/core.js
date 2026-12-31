@@ -240,7 +240,7 @@ function handleAct(u,a){const E=ENG.E;if(!E)return;const host=meta().host;
   if(a.k==='vote'){const vt=E.pub.vote,j=E.pub.judge;if(!vt||vt.id!==a.id||!j)return;if(u===j.by)return;delete vt.y[u];delete vt.n[u];(a.v?vt.y:vt.n)[u]=1;flush();return}
   if(E.pub.holdAt&&typeof a._ts==='number'&&a._ts>E.pub.holdAt)a._ts=E.pub.holdAt;
   G.act(E,u,a,ctx);flush()}
-function loadData(){return new Promise(ok=>{if(window['TG_DATA_'+GID]||!G.data){ok();return}const s=document.createElement('script');s.src='data/'+GID+'.js?v=1798718698';s.onload=ok;s.onerror=()=>{console.error('data');ok()};document.head.appendChild(s)})}
+function loadData(){return new Promise(ok=>{if(window['TG_DATA_'+GID]||!G.data){ok();return}const s=document.createElement('script');s.src='data/'+GID+'.js?v=1798719928';s.onload=ok;s.onerror=()=>{console.error('data');ok()};document.head.appendChild(s)})}
 
 /* ---- تعديل الجواب بعد الإرسال: P.ed = من يعدّل الحين، P.gr = مهلة الخمس ثواني قبل الكشف ---- */
 const EDX={
